@@ -1,5 +1,10 @@
 # Session handoff — 29 November 2026
 
+Latest: CI workflow creation and push are explicitly authorized. See [CI](ci.md) and
+[current status](implementation-status.md) for local validation and unresolved dependency advisories.
+Hosted CI result has not yet been observed. User reports local testing; exact scenarios unspecified.
+The backend JAR has now been rebuilt during CI preparation. No deployment is authorized.
+
 ## Latest local change: clean URLs
 
 Verification for this change: `npm test` passed 21 frontend tests; `npm run build` passed;
@@ -16,7 +21,8 @@ static hosting must provide an index.html fallback for frontend routes. Browser 
 > SSH origin configured. Google credentials moved to ignored `backend/.private/google.properties`,
 > shared placeholders/imports restored, both launch directories verified. Fresh run passed
 > 19 unit/API + 15 MySQL tests, 20 frontend tests and both builds; JAR credential scan passed.
-> CI/deployment remain unauthorized and unimplemented. Browser acceptance/audit remain pending.
+> Superseded for CI: the user subsequently authorized the CI workflow and push. Deployment remains
+> unauthorized and unimplemented. See current status for verification and dependency findings.
 
 
 Read [AGENTS.md](../AGENTS.md), [README](../README.md), [current status](implementation-status.md),
@@ -37,7 +43,7 @@ Shared/local/google Spring settings use `.properties`. Keep the existing North T
 
 The user authorized local app implementation and verification. Their latest request was to
 update docs first. Complete browser verification/fix actual findings when continuing app work;
-CI and external actions are separate later work, not implied by the plans.
+CI workflow creation and push are explicitly authorized; infrastructure/deployment remain later work.
 
 ## Verified results, with limits
 
@@ -90,4 +96,4 @@ restrictions remain. Recheck effective policy after restart and request narrowly
 for blocked authorized commands. Do not loosen reference-project boundaries.
 
 User-created private repo: `https://github.com/ZininCode/north-webshop`; user now explicitly
-requested commit/push, superseding the earlier hold. This does not authorize CI/provisioning/deployment. SNPVars remains read-only: no edits/builds/tests/secrets/services/databases/production actions.
+requested commit/push, superseding the earlier hold. CI is separately authorized; provisioning/deployment remain unauthorized. SNPVars remains read-only: no edits/builds/tests/secrets/services/databases/production actions.

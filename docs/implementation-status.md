@@ -1,5 +1,26 @@
 # Current implementation status
 
+## CI preparation — 29 November 2026
+
+The user explicitly authorized adding GitHub Actions CI and pushing it to private
+`ZininCode/north-webshop` main. The workflow runs backend unit/API and disposable MySQL tests,
+frontend tests and both builds; see [CI documentation](ci.md). Staging/production are not configured.
+A hosted run has not yet been observed; local checks do not establish a successful GitHub run.
+Each successful job saves its own build artifact; only a fully green workflow is a usable build pair.
+
+Local agent checks: `npm ci` passed after scoped approval resolved an esbuild sandbox restriction;
+`npm test` passed 21 tests and `npm run build` passed. Backend
+`SPRING_PROFILES_ACTIVE= ./gradlew test localIntegrationTest bootJar --no-daemon` passed:
+15 MySQL tests reran successfully, the unchanged 19 unit/API results were UP-TO-DATE, and the JAR
+was rebuilt. `actionlint` 1.7.12 validated workflow syntax. No production credentials enter CI.
+
+`npm audit --json` reported 8 vulnerable packages (2 low, 1 moderate, 5 high), including direct
+build/development dependencies Vite and esbuild and transitive tooling. No dependency versions
+were changed in this CI task; advisories remain unresolved. This is not a clean security audit.
+The user reports having tested locally, without specifying individual scenarios/results;
+that report does not mark every browser checklist item as passed.
+
+
 ## Clean URL navigation
 
 Verification for this change: `npm test` passed 21 frontend tests; `npm run build` passed;
@@ -13,8 +34,7 @@ Future static hosting needs an index.html fallback for frontend routes. Browser 
 
 
 Reconciled on **29 November 2026** after clean URL navigation. Routing checks are recorded above;
-JAR credential scans and MySQL results below are historical first-commit evidence. The existing
-backend JAR predates the clean URL redirect change; no new JAR was built for that change.
+JAR credential scans and MySQL results below are historical first-commit evidence. The backend JAR was subsequently rebuilt during CI preparation, including clean URL redirects.
 See [setup](../README.md), [application plan](project-plan.md), [DevOps plan](devops-plan.md),
 [verification checklist](app-verification.md) and [change history](changelog.md).
 
@@ -29,7 +49,7 @@ The user created private [ZininCode/north-webshop](https://github.com/ZininCode/
 and now explicitly authorized the first commit/push, superseding their earlier hold. Local `main`
 is initialized with SSH origin `git@github.com:ZininCode/north-webshop.git`; the remote was empty
 before preparation. Initial source commit `ba7c9c1` was pushed successfully to origin/main using
-`git push -u origin main`. No CI, staging or external deployment is configured. SNPVars remains read-only.
+`git push -u origin main`. GitHub Actions CI is now configured; staging and external deployment are not configured. SNPVars remains read-only.
 
 ## Implemented application
 
@@ -127,15 +147,15 @@ Admin UI/browser acceptance remains pending. No tests rerun for this runtime-onl
 1. Browser verification: session refresh/logout, cart persistence across login, profile saving,
    checkout/history/cancellation, customer isolation/admin workflows, desktop/mobile/keyboard
    behaviour and browser console/network errors. Fix findings within the authorized app scope.
-2. Fresh dependency audit and a normal clean frontend install. Earlier network/install restrictions
-   do not prove a current dependency problem or a clean security audit.
+2. Clean frontend installation and a fresh audit are complete. Assess/fix the 8 reported
+   dependency vulnerabilities (2 low, 1 moderate, 5 high); see CI preparation evidence above.
 3. Keep private credentials out of tracking/packaging and preserve separate JAR/static artifacts.
    Credential cleanup and a fresh safe JAR are complete; full release readiness still depends on
    the remaining browser and dependency checks.
 
 ## Future DevOps work
 
-The first source commit was pushed successfully to GitHub main. CI, staging, controlled delivery,
+The source is pushed to GitHub main and CI is configured (see above). Staging, controlled delivery,
 versioned releases, health/watchdog,
 backups/restore, rollback/recovery and operational monitoring are unimplemented. Terraform is
 later; Docker/Kubernetes are not defaults. Follow the [phased plan](devops-plan.md) only when

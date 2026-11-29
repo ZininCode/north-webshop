@@ -7,6 +7,15 @@ No formal release or external deployment has been performed.
 
 ## 2026-11-29
 
+- Added authorized GitHub Actions CI for main pushes, pull requests targeting main and manual runs.
+  Separate jobs run backend unit/API and temporary MySQL tests, frontend tests and both builds;
+  reports and commit-labelled build artifacts include checksums and seven-day retention.
+  Workflow has read-only repository permissions and no deployment credentials/actions.
+  Local verification: actionlint 1.7.12 passed; clean npm install, 21 frontend tests/build passed;
+  15 MySQL tests reran, 19 unit/API results were reused by Gradle, backend JAR rebuilt.
+  Fresh npm audit reported 8 vulnerable packages (2 low, 1 moderate, 5 high), unresolved.
+  Hosted CI result not yet observed. User reported local testing without scenario-level results.
+
 - Replaced hashbang navigation with clean browser history paths, including catalogue filters,
   cart/order/admin links and Google return URLs. Old hash bookmarks convert to clean paths.
   The earlier claim that the original app required hashbang URLs was not verified.

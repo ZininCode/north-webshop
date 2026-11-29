@@ -16,7 +16,8 @@ Backend JAR and static frontend output are separate artifacts.
 Repository: [ZininCode/north-webshop](https://github.com/ZininCode/north-webshop), created private
 by the user. The first source commit (`ba7c9c1`) was pushed successfully to `main`; SSH origin
 is configured and local main tracks origin/main.
-No CI or deployment is configured. SNPVars remains an independent read-only reference.
+GitHub Actions CI is configured in [.github/workflows/ci.yml](.github/workflows/ci.yml);
+see [CI checks and artifacts](docs/ci.md). No deployment is configured. SNPVars remains an independent read-only reference.
 
 ## Database and configuration
 

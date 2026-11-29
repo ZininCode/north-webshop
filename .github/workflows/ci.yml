@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend tests and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+        shell: bash
+    env:
+      SPRING_PROFILES_ACTIVE: ''
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+          cache-dependency-path: |
+            backend/*.gradle
+            backend/gradle/wrapper/gradle-wrapper.properties
+      - name: Install MySQL test binaries
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y mysql-server mysql-client
+          mysqld --version
+          mysql --version
+      - name: Unit/API tests, isolated MySQL tests and executable JAR
+        run: ./gradlew test localIntegrationTest bootJar --no-daemon
+      - name: Checksum backend artifact
+        working-directory: backend/build/libs
+        run: sha256sum *.jar > SHA256SUMS
+      - name: Save backend reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: backend-reports-${{ github.sha }}
+          path: |
+            backend/build/reports/tests/
+            backend/build/test-results/
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Save backend build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: backend-${{ github.sha }}
+          path: |
+            backend/build/libs/*.jar
+            backend/build/libs/SHA256SUMS
+          retention-days: 7
+          if-no-files-found: error
+
+  frontend:
+    name: Frontend tests and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '22.22.2'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Clean dependency install
+        run: npm ci
+      - name: Frontend tests
+        run: npm test 2>&1 | tee test-results.tap
+      - name: TypeScript check and production build
+        run: npm run build
+      - name: Package frontend artifact
+        run: |
+          tar -czf frontend.tar.gz -C dist .
+          sha256sum frontend.tar.gz > SHA256SUMS
+      - name: Save frontend test output
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: frontend-reports-${{ github.sha }}
+          path: frontend/test-results.tap
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Save frontend build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: frontend-${{ github.sha }}
+          path: |
+            frontend/frontend.tar.gz
+            frontend/SHA256SUMS
+          retention-days: 7
+          if-no-files-found: error

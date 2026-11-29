@@ -5,7 +5,8 @@
 > SSH origin configured. Google credentials moved to ignored `backend/.private/google.properties`,
 > shared placeholders/imports restored, both launch directories verified. Fresh run passed
 > 19 unit/API + 15 MySQL tests, 20 frontend tests and both builds; JAR credential scan passed.
-> CI/deployment remain unauthorized and unimplemented. Browser acceptance/audit remain pending.
+> Superseded for CI: the user subsequently authorized the CI workflow and push. Deployment remains
+> unauthorized and unimplemented. See current status for verification and dependency findings.
 
 
 Updated **29 November 2026** to reflect implemented source and accepted decisions. Earlier
@@ -23,8 +24,7 @@ customer history, admin management and app verification. Those features exist. F
 verification and release preparation remain. Clean browser history URLs are implemented;
 routing browser acceptance remains pending.
 The user has now explicitly requested Git commit/push to private `ZininCode/north-webshop`.
-Local main and SSH origin are configured; the earlier hold is superseded. CI/deployment are not
-authorized by this Git request.
+Local main and SSH origin are configured; the earlier hold is superseded. CI is now separately authorized by the user; deployment remains unauthorized.
 
 ## Confirmed implementation decisions
 
@@ -54,8 +54,8 @@ only when requested or necessary for an actual finding, with suitable checks.
 | Accounts/security | Google OIDC, issuer/subject identity, sessions/CSRF, profiles/ownership/roles; basic Google login user-confirmed after secret replacement | Session refresh/logout, profile persistence and multiple-customer browser checks |
 | Cart/orders | Persistent cart, server totals/snapshots, atomic stock, locks/idempotency and cancellation; MySQL correctness/concurrency tests pass | Full browser cart-to-order/failure/retry/history/cancellation journey |
 | Administration | Product/category/stock/order services and screens; authorization/CRUD/stale-stock checks pass | Explicit intended-admin setup and browser walkthrough |
-| Release preparation | Private credential migration, both builds and artifact scan passed | Fresh dependency audit/clean install and remaining browser acceptance |
-| CI/CD/operations | Planned only | Explicit authorization, then staged delivery in [DevOps plan](devops-plan.md) |
+| Release preparation | Private credential migration, both builds and artifact scan passed | Resolve eight audited dependency vulnerabilities and remaining browser acceptance |
+| CI/CD/operations | CI workflow implemented; hosted result not yet observed | First hosted run; staging/delivery/operations remain future work in [DevOps plan](devops-plan.md) |
 
 First-commit preparation passed all 19 unit/API and 15 MySQL tests, 20 frontend tests and both
 builds. See status for commands, artifact checks and browser limits.
@@ -91,7 +91,7 @@ exact money, accessibility, synthetic fixtures and bounded pagination.
    unsupported security fixes.
 4. Preserve the completed private-configuration migration and verified separate artifacts.
    Never track or package the ignored credential overrides.
-5. Reconcile acceptance evidence before moving to CI/CD. No CI/deployment work is implied now.
+5. Reconcile acceptance evidence before moving to CI/CD. CI is separately authorized; no deployment is authorized.
 
 ## Future deployment design — not provisioned
 

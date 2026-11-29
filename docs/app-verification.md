@@ -5,7 +5,9 @@
 > SSH origin configured. Google credentials moved to ignored `backend/.private/google.properties`,
 > shared placeholders/imports restored, both launch directories verified. Fresh run passed
 > 19 unit/API + 15 MySQL tests, 20 frontend tests and both builds; JAR credential scan passed.
-> CI/deployment remain unauthorized and unimplemented. Browser acceptance/audit remain pending.
+> CI is now separately authorized and configured; see [CI](ci.md). Deployment remains
+> unauthorized. User reports local testing without scenario-level results. Fresh audit found
+> eight vulnerable packages; these remain unresolved.
 
 
 Use only synthetic accounts/data in the new webshop database. No reference-project services,
@@ -22,7 +24,7 @@ These are recorded results from 29 November 2026, not new runs in the documentat
 | MySQL integration | 15 passed, zero failures/errors/skips in the preceding `test localIntegrationTest` run; database code unchanged by subsequent diagnostics/routing edits |
 | Frontend | Clean URL change: `npm test` passed 21 tests; `npm run build` passed. Model/API/server markup and simulated history checks, not browser interaction |
 | Google browser login | User reported success after client secret replacement; not observed by the agent |
-| Backend JAR | First-commit build/credential scan passed; this artifact predates clean URL redirects and was not rebuilt for that change |
+| Backend JAR | Rebuilt during CI preparation, including clean URL redirects; first-commit credential scan is historical evidence |
 
 Existing MySQL checks cover schema/seed/constraints, 14-product/eight-category catalogue, exact
 money/snapshots, rollback after a forced mid-write failure, stock races, retry mismatch/concurrent

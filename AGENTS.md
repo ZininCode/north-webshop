@@ -31,13 +31,16 @@ and clean install/audit. The commit-preparation run passed 19 unit/API plus 15 M
 
 The user created private `ZininCode/north-webshop` and has now explicitly requested committing
 and pushing this project, superseding the earlier no-repository-work instruction. Initial source commit `ba7c9c1` was pushed successfully. Local branch is `main`, tracking origin/main,
-with SSH origin `git@github.com:ZininCode/north-webshop.git`. This does not authorize
-CI setup, provisioning or deployment.
+with SSH origin `git@github.com:ZininCode/north-webshop.git`. The user subsequently authorized GitHub Actions CI setup and pushing its workflow.
+Provisioning and deployment remain unauthorized. See docs/ci.md and current status.
+CI preparation passed 15 rerun MySQL tests, clean frontend install, 21 frontend tests/build, and
+workflow actionlint validation; Gradle reused 19 unit/API results and rebuilt the JAR. Fresh npm
+audit found eight vulnerable packages, unresolved. Hosted CI results have not yet been observed.
+The user reports local testing without specifying scenarios; do not infer all browser checks passed.
 
 Latest local routing change replaced hashbang links with browser history paths and `/account`
 Google return URLs. Passed 21 frontend tests/build and 19 backend unit/API tests; MySQL was not
-rerun. Browser checks remain pending. Restart backend for redirect changes; the first-commit JAR
-predates them. Routing source/docs are included in the user-requested follow-up commit. Future static hosting needs index.html
+rerun. Browser checks remain pending. Restart backend for redirect changes; the JAR was subsequently rebuilt during CI preparation. Routing source/docs are included in the user-requested follow-up commit. Future static hosting needs index.html
 fallback for frontend routes while preserving API/OAuth routes.
 
 ## Credential and artifact handling

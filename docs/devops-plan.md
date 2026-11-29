@@ -5,7 +5,8 @@
 > SSH origin configured. Google credentials moved to ignored `backend/.private/google.properties`,
 > shared placeholders/imports restored, both launch directories verified. Fresh run passed
 > 19 unit/API + 15 MySQL tests, 20 frontend tests and both builds; JAR credential scan passed.
-> CI/deployment remain unauthorized and unimplemented. Browser acceptance/audit remain pending.
+> Superseded for CI: the user subsequently authorized the CI workflow and push. Deployment remains
+> unauthorized and unimplemented. See current status for verification and dependency findings.
 
 
 Updated **29 November 2026**. Current stack is Java/Spring Boot/Gradle plus React/TypeScript/Vite
@@ -16,12 +17,14 @@ and MySQL. Earlier Maven/Angular recommendations are superseded. See
 
 The local app is implemented; basic Google login is user-confirmed. First-commit preparation
 passed all 19 unit/API + 15 MySQL tests, 20 frontend tests and both builds. Private credentials
-were externalized and the fresh JAR scanned. Browser acceptance and clean install/audit remain.
+were externalized and the fresh JAR scanned. Clean install/audit subsequently completed during CI
+preparation; eight vulnerable packages remain unresolved. Browser results lack scenario-level detail.
 
 The user has now authorized the first Git commit/push to private `ZininCode/north-webshop`.
-Local main and SSH origin are configured. No workflow, CI run, staging, deployment, health service,
-backup/restore automation or release record exists. CI/infrastructure/deployment require their own
-explicit next-phase request.
+Local main and SSH origin are configured. The user separately authorized CI creation and push.
+The workflow is implemented; see [CI checks](ci.md). A hosted run has not yet been observed.
+Staging, deployment, health service, backup/restore automation and releases remain unimplemented
+and require separate authorization.
 
 ## Learning goals
 
@@ -44,12 +47,12 @@ Remaining gate:
 
 - Verify clean URL direct loads, refresh, Back/Forward, bookmark conversion and Google returns
   after backend restart. Future static hosting must fall back to index.html for frontend paths
-  while retaining API/OAuth routing. Current JAR predates the routing change; rebuild before release.
+  while retaining API/OAuth routing. The JAR was rebuilt during CI preparation; use a fully passing CI build pair for future delivery.
 
 - Verify session/logout, cart across login, profiles, checkout/failure/history/cancellation and
   admin flows in Chrome; check desktop/mobile/keyboard behaviour and fix findings.
-- Complete normal clean frontend installation and a fresh dependency audit; record actual
-  advisories/results, not an assumption of safety.
+- Clean frontend installation and audit completed during CI preparation; assess/fix the eight
+  reported vulnerable packages before release (see ci.md).
 - Preserve the completed private credential migration and fresh safe JAR. Shared placeholders and
   both local launch paths were verified; artifact/staged-content credential scans are part of the
   first commit. Keep private overrides out of source tracking and packaging.
@@ -70,7 +73,8 @@ Initialize/connect and push only when explicitly requested. Practise branch -> p
 checks -> review -> merge. Do not rewrite history, force-push, reconnect old repos or repeat any
 past SNPVars history cleanup. Inspect actual remotes and pending files/commits before each push.
 
-Proposed GitHub Actions workflow:
+Implemented GitHub Actions workflow is documented in [CI checks](ci.md). The original design
+recommendations below remain guidance for future extensions:
 
 - Backend and frontend jobs on pushes/PRs, with manual trigger if useful; operational-script job
   when those scripts exist. Pin compatible Java/Node and use Gradle/npm caching deliberately.

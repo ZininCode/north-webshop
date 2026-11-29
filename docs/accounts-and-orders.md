@@ -48,7 +48,7 @@ origins can stay empty because this is backend OAuth, without Google's browser J
 Login success returns to `/account`; failure returns to `/account?login=failed&reason=<safe-code>`.
 These are frontend paths. The Google callback above is unchanged by clean URL navigation, so
 this routing change does not require editing the Google client configuration. Restart the backend
-to load the updated return destinations; the first-commit JAR predates this change.
+to load the updated return destinations; the JAR was subsequently rebuilt during CI preparation.
 
 Without the `google` profile, public browsing and the cart work; the account page explains that
 Google login is unavailable. There is no fallback password, fake login or automatic administrator.
