@@ -10,7 +10,9 @@
 
 Read [AGENTS.md](../AGENTS.md), [README](../README.md), [current status](implementation-status.md),
 [app plan](project-plan.md), [DevOps plan](devops-plan.md) and [browser checklist](app-verification.md).
-The latest task reconciled documentation/plans/instructions only; no app checks rerun.
+The latest task committed/pushed source to GitHub and safely externalized local credentials.
+Initial source commit `ba7c9c1` reached origin/main. Private imports, all checks and the fresh JAR
+were verified; source remains separate from ignored runtime/build/IDE data.
 
 ## Preserve the implemented app
 

@@ -21,8 +21,8 @@ work and verification. React/TypeScript/Vite replaces AngularJS; Gradle replaces
 Spring shared/local/google configuration uses `.properties`, not YAML. Preserve those decisions.
 Read current status before selecting work; do not scaffold the app again.
 
-Latest recorded checks: 19 unit/API tests, a preceding 15-test MySQL integration run and 20
-frontend tests/build passed. These are separate runs; do not claim they were rerun together.
+First-commit verification: all 19 unit/API plus 15 MySQL tests passed in one approved Gradle run;
+20 frontend tests and the frontend build passed separately. Both artifacts were built.
 Google login and earlier catalogue operation are user-confirmed, not agent-observed browser
 checks. Google secret replacement resolved the earlier credential rejection. Credential migration and
 a fresh safe JAR were completed for the first commit; remaining app work is browser acceptance
@@ -30,8 +30,8 @@ and clean install/audit. The commit-preparation run passed 19 unit/API plus 15 M
 20 frontend tests and both builds.
 
 The user created private `ZininCode/north-webshop` and has now explicitly requested committing
-and pushing this project, superseding the earlier no-repository-work instruction. Local branch
-is `main`, with SSH origin `git@github.com:ZininCode/north-webshop.git`. This does not authorize
+and pushing this project, superseding the earlier no-repository-work instruction. Initial source commit `ba7c9c1` was pushed successfully. Local branch is `main`, tracking origin/main,
+with SSH origin `git@github.com:ZininCode/north-webshop.git`. This does not authorize
 CI setup, provisioning or deployment.
 
 ## Credential and artifact handling

@@ -14,7 +14,8 @@ Spring configuration uses `.properties`, not YAML. React/Gradle supersede earlie
 Backend JAR and static frontend output are separate artifacts.
 
 Repository: [ZininCode/north-webshop](https://github.com/ZininCode/north-webshop), created private
-by the user. The user authorized the first commit/push; local `main` is connected over SSH.
+by the user. The first source commit (`ba7c9c1`) was pushed successfully to `main`; SSH origin
+is configured and local main tracks origin/main.
 No CI or deployment is configured. SNPVars remains an independent read-only reference.
 
 ## Database and configuration

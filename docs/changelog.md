@@ -200,6 +200,16 @@ No pushes, external deployments or SNPVars modifications were performed.
   Source/docs/assets and the necessary Gradle wrapper are selected; build outputs, dependencies
   and local tools are excluded. Git commit/push outcomes are recorded separately after execution.
 
+### First source push completed
+
+- Created initial commit `ba7c9c1` (86 source/documentation/asset files) and successfully ran
+  `git push -u origin main` to `ZininCode/north-webshop`. Local main tracks origin/main.
+- Exact staged-content checks passed before commit: no configured credential bytes, known
+  secret patterns, private/generated paths or files over 50 MiB. Largest file was 3.20 MiB.
+  The credential override and tools/dependencies/builds/IDE/screenshots remain ignored locally.
+- Recorded the completed push in status/handoff/instructions. No CI, deployment or reference
+  mutation occurred. No application checks rerun for this follow-up documentation record.
+
 ## Asset generation record
 
 Built-in image generation/editing was used; no CLI/API fallback was used.

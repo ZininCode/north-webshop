@@ -1,7 +1,7 @@
 # Current implementation status
 
-Reconciled on **29 November 2026** with source, migrations, existing test reports and the user's
-runtime reports. This task updates documentation only; it does not rerun application checks.
+Reconciled on **29 November 2026** after the authorized first commit/push and credential migration.
+Current verification below includes freshly rerun backend/frontend checks and artifact scans.
 See [setup](../README.md), [application plan](project-plan.md), [DevOps plan](devops-plan.md),
 [verification checklist](app-verification.md) and [change history](changelog.md).
 
@@ -9,12 +9,13 @@ See [setup](../README.md), [application plan](project-plan.md), [DevOps plan](de
 
 North Trade is the independent WebshopNew learning project. The user authorized the local
 catalogue, React migration, Google accounts, cart, checkout/orders, customer history, admin
-management and app verification. Their latest request is documentation/plans/instructions upkeep.
+management and app verification. Their latest request authorized committing and pushing the project.
 
 The user created private [ZininCode/north-webshop](https://github.com/ZininCode/north-webshop)
 and now explicitly authorized the first commit/push, superseding their earlier hold. Local `main`
 is initialized with SSH origin `git@github.com:ZininCode/north-webshop.git`; the remote was empty
-before preparation. No CI, staging or external deployment is configured. SNPVars remains read-only.
+before preparation. Initial source commit `ba7c9c1` was pushed successfully to origin/main using
+`git push -u origin main`. No CI, staging or external deployment is configured. SNPVars remains read-only.
 
 ## Implemented application
 
@@ -108,7 +109,7 @@ CSRF, cart restoration and React server markup, not interactive browser flows.
 
 ## Future DevOps work
 
-The first Git commit/push is now authorized and being prepared. CI, staging, controlled delivery,
+The first source commit was pushed successfully to GitHub main. CI, staging, controlled delivery,
 versioned releases, health/watchdog,
 backups/restore, rollback/recovery and operational monitoring are unimplemented. Terraform is
 later; Docker/Kubernetes are not defaults. Follow the [phased plan](devops-plan.md) only when
