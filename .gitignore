@@ -1,0 +1,19 @@
+.tools/
+.gradle/
+**/build/
+frontend/node_modules/
+frontend/dist/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+
+# Private runtime/IDE/agent files and local screenshots
+**/.private/
+.idea/
+*.iml
+screens/
+.codex/
+.agents/
+.aws/

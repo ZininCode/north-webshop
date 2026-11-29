@@ -1,0 +1,74 @@
+# Session handoff — 29 November 2026
+
+> **First-commit update, 29 November 2026:** the user now authorizes Git commit/push to private
+> `ZininCode/north-webshop`; the earlier hold on repository work is superseded. Local `main` has
+> SSH origin configured. Google credentials moved to ignored `backend/.private/google.properties`,
+> shared placeholders/imports restored, both launch directories verified. Fresh run passed
+> 19 unit/API + 15 MySQL tests, 20 frontend tests and both builds; JAR credential scan passed.
+> CI/deployment remain unauthorized and unimplemented. Browser acceptance/audit remain pending.
+
+
+Read [AGENTS.md](../AGENTS.md), [README](../README.md), [current status](implementation-status.md),
+[app plan](project-plan.md), [DevOps plan](devops-plan.md) and [browser checklist](app-verification.md).
+The latest task reconciled documentation/plans/instructions only; no app checks rerun.
+
+## Preserve the implemented app
+
+North Trade already has React/TypeScript/Vite catalogue and 14 synthetic products across 8
+categories, Google accounts, profiles, browser-persisted cart, transactional/idempotent checkout,
+customer history/cancellation and admin products/categories/stock/orders. Java 21/Spring Boot/
+Gradle/MySQL/Flyway backend. Do not scaffold a second app or revert to Angular/Maven/YAML.
+Shared/local/google Spring settings use `.properties`. Keep the existing North Trade design/assets.
+
+The user authorized local app implementation and verification. Their latest request was to
+update docs first. Complete browser verification/fix actual findings when continuing app work;
+CI and external actions are separate later work, not implied by the plans.
+
+## Verified results, with limits
+
+- Latest normal Gradle unit/API run: **19 passed**, zero failures/errors/skips.
+- Preceding MySQL run: **15 passed**, including catalogue, transaction rollback, ownership,
+  stock races, same-key checkout and admin management. Not rerun after diagnostic-only changes.
+- Frontend: **20 tests and TypeScript/Vite build passed**. These are model/API/server markup
+  tests, not interactive browser verification.
+- **User confirmed local Google sign-in works after replacing the secret.** Earlier Chrome
+  catalogue operation was user-reported too. Do not treat login as still blocked.
+- First-commit preparation reran all 19 unit/API and 15 MySQL tests, 20 frontend tests and both
+  builds successfully. The fresh JAR includes login fixes and passed a credential-content scan.
+
+The wrong-port Google return was fixed using explicit frontend URL (default port 3000).
+Earlier synthetic probes found 401 `invalid_client`; secret replacement resolved it. Do not repeat
+probes or ask for credentials without a new reason. Safe OAuth/transport error categories remain.
+
+## Credentials and runtime
+
+Google credentials are preserved in ignored `backend/.private/google.properties`, outside
+packaged resources. Shared Google properties contain placeholders/private imports, verified
+from backend/ and root launch directories. Do not print, track, overwrite or package the private
+file. Fresh clones need their own private runtime configuration.
+
+Backend `127.0.0.1:8090`, frontend `127.0.0.1:3000`, profiles `local,google`.
+Callback `http://127.0.0.1:3000/login/oauth2/code/google`. Backend and frontend are separate
+processes. One persistent webshop DB; integration tests own temporary DB processes. Do not
+inspect live customer records for convenience or stop an unrelated server.
+
+## Next bounded work
+
+1. Recheck permissions and Git state; local main and SSH origin are configured for the authorized first push.
+2. Verify session refresh/logout, cart across login, profile persistence and full checkout/history/
+   cancellation/admin flows in Chrome; record user vs agent checks separately. Explicitly
+   identify the intended account before any admin bootstrap; never guess or auto-promote.
+3. Check mobile/keyboard/error states and fix actual findings, then run relevant checks.
+4. Complete clean frontend install/audit. Credential externalization and a fresh scanned JAR
+   are complete; maintain private imports and keep credentials outside tracking/artifacts.
+5. Keep status/history synchronized; do not mark unchecked walkthrough items complete.
+
+## Permissions and external boundaries
+
+The user selected **1. Ask for approval**. Approved backend execution outside the sandbox worked;
+earlier cache/wildcard-IP and disabled-approval failures are historical. Default sandbox/network
+restrictions remain. Recheck effective policy after restart and request narrowly scoped approval
+for blocked authorized commands. Do not loosen reference-project boundaries.
+
+User-created private repo: `https://github.com/ZininCode/north-webshop`; user now explicitly
+requested commit/push, superseding the earlier hold. This does not authorize CI/provisioning/deployment. SNPVars remains read-only: no edits/builds/tests/secrets/services/databases/production actions.

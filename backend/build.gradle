@@ -1,0 +1,59 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.5.16'
+}
+
+group = 'nz.webshop'
+version = '0.1.0-SNAPSHOT'
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+repositories { mavenCentral() }
+
+dependencies {
+    implementation platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
+    implementation 'org.flywaydb:flyway-core'
+    runtimeOnly 'org.flywaydb:flyway-mysql'
+    runtimeOnly 'com.mysql:mysql-connector-j'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.security:spring-security-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform { excludeTags 'mysql' }
+}
+
+tasks.register('integrationTest', Test) {
+    description = 'Runs catalogue and Flyway tests against an explicitly supplied isolated MySQL database.'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform { includeTags 'mysql' }
+    doFirst {
+        if (!System.getenv('WEBSHOP_TEST_DB_URL') || !System.getenv('WEBSHOP_TEST_DB_USERNAME') ||
+            !System.getenv('WEBSHOP_TEST_DB_PASSWORD')) {
+            throw new GradleException('Set WEBSHOP_TEST_DB_URL, WEBSHOP_TEST_DB_USERNAME and WEBSHOP_TEST_DB_PASSWORD for an isolated test database. Flyway will create tables and synthetic data there.')
+        }
+    }
+    shouldRunAfter tasks.named('test')
+}
+
+tasks.register('localIntegrationTest', Test) {
+    description = 'Starts a disposable MySQL 8 instance under the temp directory and tests the catalogue.'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform { includeTags 'mysql' }
+    systemProperty 'webshop.test.isolatedMysql', 'true'
+    shouldRunAfter tasks.named('test')
+}
+
+tasks.named('jar') { enabled = false }

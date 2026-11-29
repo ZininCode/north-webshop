@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="152" height="172" viewBox="0 0 152 172">
+  <defs>
+    <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#f3d575"/><stop offset=".5" stop-color="#bd861d"/><stop offset="1" stop-color="#e9bf54"/></linearGradient>
+    <clipPath id="shield"><path d="M34 45Q59 43 76 31Q93 43 118 45V94Q118 123 76 145Q34 123 34 94Z"/></clipPath>
+  </defs>
+  <!-- An original shop crest: laurel branches, a divided shield and a cart. -->
+  <g fill="none" stroke="#315b49" stroke-width="2.5">
+    <path d="M71 151Q15 128 20 60M81 151Q137 128 132 60"/>
+  </g>
+  <g fill="#315b49" stroke="#d0a443" stroke-width=".7">
+    <path d="M23 106Q4 101 6 84Q23 86 23 106M19 87Q5 76 12 60Q27 68 19 87M23 69Q13 52 26 39Q36 55 23 69M31 123Q11 122 10 106Q29 105 31 123M47 139Q27 143 22 127Q39 120 47 139M65 150Q47 158 37 144Q53 132 65 150"/>
+    <path d="M129 106Q148 101 146 84Q129 86 129 106M133 87Q147 76 140 60Q125 68 133 87M129 69Q139 52 126 39Q116 55 129 69M121 123Q141 122 142 106Q123 105 121 123M105 139Q125 143 130 127Q113 120 105 139M87 150Q105 158 115 144Q99 132 87 150"/>
+  </g>
+  <path d="M76 10L84 22L80 30H72L68 22Z" fill="url(#gold)"/>
+  <path d="M30 42Q57 40 76 26Q95 40 122 42V94Q122 127 76 151Q30 127 30 94Z" fill="url(#gold)"/>
+  <g clip-path="url(#shield)">
+    <path d="M34 31H118V145H34Z" fill="#fbf6e7"/>
+    <path d="M34 31H76V88H34Z" fill="#174d73"/>
+    <path d="M76 88H118V145H76Z" fill="#688a67"/>
+    <path d="M76 30V146M33 88H119" stroke="#d0a443" stroke-width="2"/>
+    <circle cx="76" cy="86" r="31" fill="#fbf6e7" stroke="#c59935" stroke-width="2"/>
+    <g fill="none" stroke="#244f43" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M53 68H60L66 93H91L98 75H63M68 94L66 100H92M72 77V89M82 77V89M91 77L88 89M64 83H94"/>
+      <circle cx="70" cy="106" r="2.8" fill="#244f43" stroke-width="1"/>
+      <circle cx="89" cy="106" r="2.8" fill="#244f43" stroke-width="1"/>
+    </g>
+  </g>
+  <path d="M34 45Q59 43 76 31Q93 43 118 45V94Q118 123 76 145Q34 123 34 94Z" fill="none" stroke="#fff9e9" stroke-width="2"/>
+  <path d="M68 155L76 163L84 155" fill="url(#gold)"/>
+</svg>
