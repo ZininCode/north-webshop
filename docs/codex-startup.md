@@ -33,8 +33,13 @@ needed for comparisons. An approved command is scoped to its task, not unrelated
 
 ## Current app state
 
+Navigation uses clean browser history paths. Old hash bookmarks convert automatically. Restart
+backend for `/account` Google return URLs; first-commit JAR predates this change. Static hosting
+will need an index.html fallback for frontend paths, preserving API/OAuth routes. Browser checks
+remain pending; routing source/docs are included in the user-requested follow-up commit.
+
 - Latest unit/API result: 19 passing tests. Prior MySQL result: 15 passing tests. Frontend:
-  20 passing tests and production build. These were separate runs; see status for evidence.
+  21 passing tests and production build after clean URL navigation. These were separate runs; see status for evidence.
 - User confirmed Google login works after secret replacement. No need to repeat credential
   probes. Session/cart/checkout/admin browser verification and fresh install/audit remain.
 - Spring uses shared/local/google `.properties` files. The user's Google file currently contains

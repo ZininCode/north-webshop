@@ -20,7 +20,8 @@ and `docs/`; future workflows belong in `.github/workflows/`.
 
 The user authorized local catalogue, Google accounts, cart, demonstration checkout/orders,
 customer history, admin management and app verification. Those features exist. Full browser
-verification and release preparation remain. The present request updates documentation only.
+verification and release preparation remain. Clean browser history URLs are implemented;
+routing browser acceptance remains pending.
 The user has now explicitly requested Git commit/push to private `ZininCode/north-webshop`.
 Local main and SSH origin are configured; the earlier hold is superseded. CI/deployment are not
 authorized by this Git request.
@@ -34,6 +35,7 @@ authorized by this Git request.
 | Runtime tools | Node 22.22.2 / npm 10.9.7 |
 | Database | One dedicated webshop MySQL database; JPA/JDBC, Flyway migrations and schema validation |
 | Configuration | Shared/local/google `.properties` files; runtime credentials must be external before packaging/Git |
+| Navigation | Clean browser history paths and query filters; old hash bookmarks convert automatically |
 | Local addresses | Frontend `127.0.0.1:3000`; backend `127.0.0.1:8090` |
 | Money | NZD, exact decimals; item-price sum only, no shipping/tax/payment calculation |
 | Sample catalogue | 14 synthetic products, 8 categories; bundled generated product images |

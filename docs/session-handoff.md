@@ -1,5 +1,16 @@
 # Session handoff — 29 November 2026
 
+## Latest local change: clean URLs
+
+Verification for this change: `npm test` passed 21 frontend tests; `npm run build` passed;
+`./gradlew test --no-daemon` from backend passed 19 unit/API tests. MySQL tests were not rerun.
+These checks do not constitute browser verification.
+
+Frontend navigation now uses browser history paths instead of hashbang links. Existing hash
+bookmarks convert to paths. Google redirects now use `/account`; restart the backend. Future
+static hosting must provide an index.html fallback for frontend routes. Browser verification pending.
+
+
 > **First-commit update, 29 November 2026:** the user now authorizes Git commit/push to private
 > `ZininCode/north-webshop`; the earlier hold on repository work is superseded. Local `main` has
 > SSH origin configured. Google credentials moved to ignored `backend/.private/google.properties`,
@@ -10,7 +21,9 @@
 
 Read [AGENTS.md](../AGENTS.md), [README](../README.md), [current status](implementation-status.md),
 [app plan](project-plan.md), [DevOps plan](devops-plan.md) and [browser checklist](app-verification.md).
-The latest task committed/pushed source to GitHub and safely externalized local credentials.
+The latest implementation replaced hashbang routing with clean URLs; this follow-up reconciled docs.
+The user requested committing and pushing those changes. Earlier work committed/pushed the initial source and
+safely externalized local credentials.
 Initial source commit `ba7c9c1` reached origin/main. Private imports, all checks and the fresh JAR
 were verified; source remains separate from ignored runtime/build/IDE data.
 
@@ -30,13 +43,14 @@ CI and external actions are separate later work, not implied by the plans.
 
 - Latest normal Gradle unit/API run: **19 passed**, zero failures/errors/skips.
 - Preceding MySQL run: **15 passed**, including catalogue, transaction rollback, ownership,
-  stock races, same-key checkout and admin management. Not rerun after diagnostic-only changes.
-- Frontend: **20 tests and TypeScript/Vite build passed**. These are model/API/server markup
-  tests, not interactive browser verification.
+  stock races, same-key checkout and admin management. Not rerun for the routing change.
+- Frontend: **21 tests and TypeScript/Vite build passed** for clean URL navigation. Coverage
+  includes history events/bookmark migration with simulated browser objects, model/API and server
+  markup; it is not interactive browser verification.
 - **User confirmed local Google sign-in works after replacing the secret.** Earlier Chrome
   catalogue operation was user-reported too. Do not treat login as still blocked.
 - First-commit preparation reran all 19 unit/API and 15 MySQL tests, 20 frontend tests and both
-  builds successfully. The fresh JAR includes login fixes and passed a credential-content scan.
+  builds successfully. The first-commit JAR passed a credential-content scan but predates the clean URL redirect change.
 
 The wrong-port Google return was fixed using explicit frontend URL (default port 3000).
 Earlier synthetic probes found 401 `invalid_client`; secret replacement resolved it. Do not repeat
@@ -56,10 +70,13 @@ inspect live customer records for convenience or stop an unrelated server.
 
 ## Next bounded work
 
-1. Recheck permissions and Git state; local main and SSH origin are configured for the authorized first push.
+1. Recheck permissions and Git state; the first push is complete. Preserve uncommitted clean URL
+   source/documentation changes. Restart backend to load `/account` redirects before browser checks.
 2. Verify session refresh/logout, cart across login, profile persistence and full checkout/history/
    cancellation/admin flows in Chrome; record user vs agent checks separately. Explicitly
-   identify the intended account before any admin bootstrap; never guess or auto-promote.
+   identify any future target account before changing roles. The user-requested initial admin
+   grant is complete and verified for exactly one matching Google account; refresh UI for Admin.
+   No private account identifiers are stored in these records.
 3. Check mobile/keyboard/error states and fix actual findings, then run relevant checks.
 4. Complete clean frontend install/audit. Credential externalization and a fresh scanned JAR
    are complete; maintain private imports and keep credentials outside tracking/artifacts.

@@ -23,13 +23,13 @@ class GoogleLoginRedirectsTest {
     @Test void successfulLoginReturnsToFrontendDespiteBackendHost() throws Exception {
         var response = new MockHttpServletResponse();
         redirects.onAuthenticationSuccess(backendRequest(), response, new TestingAuthenticationToken("synthetic", null));
-        assertThat(response.getRedirectedUrl()).isEqualTo("http://127.0.0.1:3000/#!/account");
+        assertThat(response.getRedirectedUrl()).isEqualTo("http://127.0.0.1:3000/account");
     }
     @Test void failureReturnsToFrontendWithSafeCodeWithoutProviderDetails(CapturedOutput output) throws Exception {
         var response = new MockHttpServletResponse();
         var error = new OAuth2Error("invalid_token_response", "SYNTHETIC_PRIVATE_PROVIDER_DETAIL", null);
         redirects.onAuthenticationFailure(backendRequest(), response, new OAuth2AuthenticationException(error));
-        assertThat(response.getRedirectedUrl()).isEqualTo("http://127.0.0.1:3000/#!/account?login=failed&reason=invalid_token_response");
+        assertThat(response.getRedirectedUrl()).isEqualTo("http://127.0.0.1:3000/account?login=failed&reason=invalid_token_response");
         assertThat(output.getAll()).contains("invalid_token_response").doesNotContain("SYNTHETIC_PRIVATE_PROVIDER_DETAIL");
     }
     @Test void unrecognizedProviderCodesAreNotExposedOrLogged(CapturedOutput output) throws Exception {
@@ -43,7 +43,7 @@ class GoogleLoginRedirectsTest {
         var response = new MockHttpServletResponse();
         new GoogleLoginRedirects("http://127.0.0.1:3300/").onAuthenticationSuccess(backendRequest(), response,
             new TestingAuthenticationToken("synthetic", null));
-        assertThat(response.getRedirectedUrl()).isEqualTo("http://127.0.0.1:3300/#!/account");
+        assertThat(response.getRedirectedUrl()).isEqualTo("http://127.0.0.1:3300/account");
     }
 
     @Test void wrappedGoogleRejectionExposesOnlyTheStandardErrorCode(CapturedOutput output) throws Exception {

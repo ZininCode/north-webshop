@@ -21,7 +21,7 @@ export function money(amount: string): string {
 }
 
 export function parseRoute(hash: string): Route {
-  // Keep existing #!/ links/bookmarks; accept plain #/ links as well.
+  // Accept legacy hash bookmarks as well as clean paths.
   const url = new URL(hash.replace(/^#!?/, '') || '/', 'https://local.invalid');
   const match = /^\/products\/([^/]+)$/.exec(url.pathname);
   if (match) return { kind: 'product', id: match[1] };
@@ -39,7 +39,7 @@ export function catalogueHref(filters: Filters): string {
   if (filters.query.trim()) params.set('q', filters.query.trim().slice(0, 120));
   if (filters.categoryId) params.set('categoryId', String(filters.categoryId));
   if (filters.page) params.set('page', String(filters.page));
-  return '#!/' + (params.size ? '?' + params : '');
+  return '/' + (params.size ? '?' + params : '');
 }
 
 export class ApiError extends Error {

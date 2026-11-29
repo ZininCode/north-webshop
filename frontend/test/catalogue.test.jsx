@@ -1,3 +1,4 @@
+import { currentPath, installNavigation, navigate } from '../src/navigation.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -18,23 +19,23 @@ test('money preserves cents and the largest schema value without floating point'
   assert.equal(money(24.9), '');
 });
 
-test('old catalogue links restore search, category and pagination', () => {
-  assert.deepEqual(parseRoute('#!/?q=blue%20mug&categoryId=1&page=2'), {
+test('clean catalogue links restore search, category and pagination', () => {
+  assert.deepEqual(parseRoute('/?q=blue%20mug&categoryId=1&page=2'), {
     kind: 'catalogue', filters: { query: 'blue mug', categoryId: 1, page: 2 }
   });
   assert.deepEqual(parseRoute('#/products/4'), { kind: 'product', id: '4' });
 });
 
 test('invalid URL parameters are normalized and long queries bounded', () => {
-  assert.deepEqual(parseRoute('#!/?page=-2&categoryId=invalid').filters, filters);
-  assert.equal(parseRoute('#!/?page=10001').filters.page, 0);
-  assert.equal(parseRoute('#!/?q=' + 'a'.repeat(121)).filters.query.length, 120);
+  assert.deepEqual(parseRoute('/?page=-2&categoryId=invalid').filters, filters);
+  assert.equal(parseRoute('/?page=10001').filters.page, 0);
+  assert.equal(parseRoute('/?q=' + 'a'.repeat(121)).filters.query.length, 120);
 });
 
 test('filter navigation trims and encodes queries and supports clearing/page reset', () => {
-  assert.equal(catalogueHref({ query: '  mug & tea  ', categoryId: 1, page: 0 }), '#!/?q=mug+%26+tea&categoryId=1');
-  assert.equal(catalogueHref(filters), '#!/');
-  assert.equal(catalogueHref({ ...filters, page: 1 }), '#!/?page=1');
+  assert.equal(catalogueHref({ query: '  mug & tea  ', categoryId: 1, page: 0 }), '/?q=mug+%26+tea&categoryId=1');
+  assert.equal(catalogueHref(filters), '/');
+  assert.equal(catalogueHref({ ...filters, page: 1 }), '/?page=1');
 });
 
 test('API requests preserve filters, exact price strings and cancellation signal', async () => {
@@ -101,7 +102,7 @@ test('real React product rendering retains exact price, stock, image and links',
   const html = renderToStaticMarkup(<ProductRow product={product} />);
   assert.match(html, /24\.90:-/);
   assert.match(html, /18 in stock/);
-  assert.match(html, /href="#!\/products\/1"/);
+  assert.match(html, /href="\/products\/1"/);
   assert.match(html, /src="\/assets\/mug.svg"/);
   assert.doesNotMatch(html, /NZD|ng-/);
 });
@@ -194,4 +195,47 @@ test('failed CSRF establishment does not submit checkout and server stock errors
     globalThis.fetch = async () => ({ ok: false, status: 409, json: async () => ({ detail: 'Insufficient stock.' }) });
     await assert.rejects(request('/api/orders'), /Insufficient stock/);
   } finally { globalThis.fetch = original; }
+});
+
+
+test('history navigation migrates bookmarks, preserves queries and handles back/forward events', () => {
+  const previousWindow = globalThis.window;
+  const previousDocument = globalThis.document;
+  const previousPopStateEvent = globalThis.PopStateEvent;
+  const events = new EventTarget();
+  const documentEvents = new EventTarget();
+  let url = new URL('http://127.0.0.1:3000/#!/orders/12');
+  const entries = [];
+  globalThis.window = {
+    get location() { return url; },
+    history: {
+      replaceState(_state, _title, path) { url = new URL(path, url); },
+      pushState(_state, _title, path) { entries.push(path); url = new URL(path, url); }
+    },
+    addEventListener: events.addEventListener.bind(events),
+    removeEventListener: events.removeEventListener.bind(events),
+    dispatchEvent: events.dispatchEvent.bind(events)
+  };
+  globalThis.document = documentEvents;
+  globalThis.PopStateEvent = Event;
+  let changes = 0;
+  try {
+    const cleanup = installNavigation(() => changes++);
+    assert.equal(currentPath(), '/orders/12');
+    assert.equal(url.hash, '');
+    navigate('/?q=blue&page=2');
+    assert.equal(currentPath(), '/?q=blue&page=2');
+    assert.deepEqual(entries, ['/?q=blue&page=2']);
+    url = new URL('/cart', url);
+    events.dispatchEvent(new Event('popstate'));
+    assert.equal(currentPath(), '/cart');
+    assert.equal(changes, 3);
+    cleanup();
+    events.dispatchEvent(new Event('popstate'));
+    assert.equal(changes, 3);
+  } finally {
+    globalThis.window = previousWindow;
+    globalThis.document = previousDocument;
+    globalThis.PopStateEvent = previousPopStateEvent;
+  }
 });

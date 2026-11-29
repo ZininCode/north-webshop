@@ -26,7 +26,7 @@ public class GoogleLoginRedirects extends SimpleUrlAuthenticationSuccessHandler 
     private final String accountUrl;
 
     public GoogleLoginRedirects(String frontendUrl) {
-        accountUrl = frontendUrl.replaceAll("/+$", "") + "/#!/account";
+        accountUrl = frontendUrl.replaceAll("/+$", "") + "/account";
         setDefaultTargetUrl(accountUrl);
         setAlwaysUseDefaultTargetUrl(true);
     }

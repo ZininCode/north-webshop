@@ -83,7 +83,9 @@ npm run dev
 ```
 
 Keep both processes running and open **http://127.0.0.1:3000**. Vite proxies `/api`, `/oauth2`
-and `/login/oauth2` to backend. Existing `#!/` routes remain supported. The dev server is local;
+and `/login/oauth2` to backend. Navigation uses clean paths such as `/products/1`, `/cart` and `/account`. Old hash bookmarks
+are converted to clean paths. Vite supports direct page loads and refreshes. Future static hosting
+must serve `index.html` for frontend routes while preserving API/OAuth proxy routes. The dev server is local;
 production hosting is future work. `npm run preview` serves built frontend output locally.
 
 Google authorized callback:
@@ -91,6 +93,9 @@ Google authorized callback:
 ```text
 http://127.0.0.1:3000/login/oauth2/code/google
 ```
+
+After login, the app returns to `/account`; failures use `/account?login=failed&reason=<safe-code>`.
+Restart the backend to apply the clean URL redirect change. The Google callback above is unchanged.
 
 Use this origin consistently. Authorized JavaScript origins can remain empty for this backend
 OAuth flow. Login returns to `WEBSHOP_FRONTEND_URL` (default `http://127.0.0.1:3000`), with optional

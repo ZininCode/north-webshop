@@ -1,7 +1,20 @@
 # Current implementation status
 
-Reconciled on **29 November 2026** after the authorized first commit/push and credential migration.
-Current verification below includes freshly rerun backend/frontend checks and artifact scans.
+## Clean URL navigation
+
+Verification for this change: `npm test` passed 21 frontend tests; `npm run build` passed;
+`./gradlew test --no-daemon` from backend passed 19 unit/API tests. MySQL tests were not rerun.
+These checks do not constitute browser verification.
+
+Replaced hash routing with browser history paths for catalogue, products, cart, accounts, orders
+and admin. Filters use normal query parameters; old hash bookmarks convert automatically.
+Google success/failure returns now target `/account`; restart the backend to apply that change.
+Future static hosting needs an index.html fallback for frontend routes. Browser acceptance remains pending.
+
+
+Reconciled on **29 November 2026** after clean URL navigation. Routing checks are recorded above;
+JAR credential scans and MySQL results below are historical first-commit evidence. The existing
+backend JAR predates the clean URL redirect change; no new JAR was built for that change.
 See [setup](../README.md), [application plan](project-plan.md), [DevOps plan](devops-plan.md),
 [verification checklist](app-verification.md) and [change history](changelog.md).
 
@@ -9,7 +22,8 @@ See [setup](../README.md), [application plan](project-plan.md), [DevOps plan](de
 
 North Trade is the independent WebshopNew learning project. The user authorized the local
 catalogue, React migration, Google accounts, cart, checkout/orders, customer history, admin
-management and app verification. Their latest request authorized committing and pushing the project.
+management and app verification, followed by clean URL navigation and documentation updates.
+The earlier first commit/push request was completed; the user subsequently requested committing and pushing the routing/documentation changes.
 
 The user created private [ZininCode/north-webshop](https://github.com/ZininCode/north-webshop)
 and now explicitly authorized the first commit/push, superseding their earlier hold. Local `main`
@@ -45,7 +59,8 @@ V1 creates categories/products; V2 adds customers/orders/lines. Prices use `DECI
 order totals `DECIMAL(16,2)`, and Java `BigDecimal`; API prices are decimal strings and cart
 arithmetic uses integer cents. JDBC sessions initialize UTC. The browser displays local order time.
 Flyway migrations and the expanded seed passed against disposable MySQL databases. The agent
-has not applied migrations to the user's running shop database or inspected its private records.
+has not applied migrations to the user's running shop database. The explicit admin request below
+required only the matching account lookup/role update; no unrelated records were inspected.
 
 ## Design and seed behaviour
 
@@ -95,6 +110,17 @@ Reports: `backend/build/test-results/test/` and `localIntegrationTest/`. The uni
 8 redirect/diagnostic tests. MySQL tests cover migrations/seed, ownership/admin, exact totals,
 mid-write rollback, stock races, retries, CRUD and cancellation. Frontend tests cover models/API,
 CSRF, cart restoration and React server markup, not interactive browser flows.
+
+## Explicit administrator bootstrap
+
+The user explicitly identified their intended Google account and requested administrator access.
+The agent confirmed the running process belongs to this project, used only its dedicated local
+DB configuration privately, checked the webshop migration, locked the matching account and
+required exactly one match. The grant targeted that row's ID/issuer/subject and was committed
+and verified as ADMIN. No credential values or private identity identifiers are recorded here.
+No other account, stock/order data, reference database or source configuration was changed.
+Refresh the frontend to reload its role/navigation; backend authorization reads the database role.
+Admin UI/browser acceptance remains pending. No tests rerun for this runtime-only role change.
 
 ## Remaining application work
 

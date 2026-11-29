@@ -2,10 +2,16 @@
 
 Dated summaries of meaningful changes. This is not a release/deployment record.
 For what exists now and its verification limits, read [current implementation status](implementation-status.md).
-Entries below consolidate the work from the planning/implementation session; no Git commit
-identifiers or formal releases exist yet.
+Entries record implementation history, including initial source commit `ba7c9c1`.
+No formal release or external deployment has been performed.
 
 ## 2026-11-29
+
+- Replaced hashbang navigation with clean browser history paths, including catalogue filters,
+  cart/order/admin links and Google return URLs. Old hash bookmarks convert to clean paths.
+  The earlier claim that the original app required hashbang URLs was not verified.
+  Validation: 21 frontend tests, TypeScript/Vite build and 19 backend unit/API tests passed.
+  Browser checks remain pending; MySQL integration tests were not rerun for routing changes.
 
 - Recorded the independent webshop and DevOps scope, read-only SNPVars boundary and phased plan.
 - Confirmed AngularJS 1.8.x (pinned to 1.8.3) and Gradle instead of the initial Angular/Maven
@@ -28,7 +34,7 @@ identifiers or formal releases exist yet.
 - Established documentation policy: current implementation snapshot, separate dated change
   history, evidence-labelled verification and updates after meaningful changes.
 
-No pushes, external deployments or SNPVars modifications were performed.
+At the initial catalogue stage, no pushes, external deployments or SNPVars modifications were performed.
 
 ### React migration
 
@@ -209,6 +215,30 @@ No pushes, external deployments or SNPVars modifications were performed.
   The credential override and tools/dependencies/builds/IDE/screenshots remain ignored locally.
 - Recorded the completed push in status/handoff/instructions. No CI, deployment or reference
   mutation occurred. No application checks rerun for this follow-up documentation record.
+
+### Clean URL commit review
+
+- User requested a follow-up commit/push to `ZininCode/north-webshop` main. Review caught and
+  corrected a duplicate slash in the Google account return URL and its expected test values.
+  Reran `./gradlew test --no-daemon`: 19 unit/API tests passed after correction.
+
+### Clean URL documentation reconciliation
+
+- Updated setup/account guidance, current status, handoff/startup instructions, plans and browser
+  checklist for clean paths, backend restart, unchanged OAuth callback and future static fallback.
+- Recorded 21 frontend and 19 backend tests as prior routing-task results, with MySQL and JAR
+  checks retained as first-commit evidence. The JAR predates routing changes; browser checks remain pending.
+- Documentation-only follow-up: checked local Markdown links and formatting; no application tests
+  rerun, commit/push, server restart or deployment performed.
+
+### Explicit administrator grant
+
+- User explicitly requested ADMIN for their identified Google account. Agent verified project
+  process/database scope, expected migration and exactly one matching identity, then updated
+  only that row by ID/issuer/subject in a transaction and verified ADMIN before commit.
+- No credential/private account values recorded. No unrelated account, inventory/order data,
+  reference service, source configuration or GitHub change. Admin browser walkthrough remains
+  pending; application tests were not rerun for this runtime-only role change.
 
 ## Asset generation record
 

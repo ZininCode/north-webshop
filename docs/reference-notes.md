@@ -2,7 +2,7 @@
 
 > **Historical reference inspection, not the current implementation plan.** The current app uses
 > React/TypeScript/Vite, Java 21/Spring Boot/Gradle and `.properties`. Google sign-in is user-confirmed;
-> latest unit/API result is 19 passing tests, with a preceding 15-test MySQL run and 20 frontend tests.
+> latest routing checks passed 19 unit/API and 21 frontend tests; the preceding MySQL run passed 15 tests.
 > See [current status](implementation-status.md) and the reconciled [application plan](project-plan.md).
 > Old Angular/Maven observations below describe the references only. No external action is authorized.
 

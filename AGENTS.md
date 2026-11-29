@@ -34,6 +34,12 @@ and pushing this project, superseding the earlier no-repository-work instruction
 with SSH origin `git@github.com:ZininCode/north-webshop.git`. This does not authorize
 CI setup, provisioning or deployment.
 
+Latest local routing change replaced hashbang links with browser history paths and `/account`
+Google return URLs. Passed 21 frontend tests/build and 19 backend unit/API tests; MySQL was not
+rerun. Browser checks remain pending. Restart backend for redirect changes; the first-commit JAR
+predates them. Routing source/docs are included in the user-requested follow-up commit. Future static hosting needs index.html
+fallback for frontend routes while preserving API/OAuth routes.
+
 ## Credential and artifact handling
 
 - Shared Google configuration now contains environment placeholders and optional imports from

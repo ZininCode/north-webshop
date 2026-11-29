@@ -1,3 +1,4 @@
+import { navigate } from './navigation';
 import { createContext, useContext, useEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import type { Product } from './catalogue';
@@ -53,7 +54,7 @@ export function ShopNotice() {
 }
 export function ShopNav() {
   const { items, identity } = useContext(ShopContext);
-  return <div className="shop-nav"><a href="#!/cart">Cart ({items.reduce((n, i) => n + i.quantity, 0)})</a><a href="#!/account">{identity?.customer?.displayName || 'Sign in'}</a>{identity?.customer?.role === 'ADMIN' && <a href="#!/admin">Admin</a>}</div>;
+  return <div className="shop-nav"><a href="/cart">Cart ({items.reduce((n, i) => n + i.quantity, 0)})</a><a href="/account">{identity?.customer?.displayName || 'Sign in'}</a>{identity?.customer?.role === 'ADMIN' && <a href="/admin">Admin</a>}</div>;
 }
 export function AddToCart({ product }: { product: Product }) {
   const { items, setItems } = useContext(ShopContext);
@@ -75,10 +76,10 @@ function Delivery({ customer }: { customer?: Customer }) {
 function Account() {
   const { identity, refresh, error } = useContext(ShopContext); const action = useAction();
   if (!identity) return <p role="status">{error || 'Loading account…'}</p>;
-  if (!identity.authenticated) return <><h1>Your account</h1>{location.hash.includes('login=failed') && <p role="alert">Google sign-in failed. Please try again. Error code: {new URLSearchParams(location.hash.split('?')[1] || '').get('reason') || 'unavailable'}</p>}{identity.loginAvailable ? <a className="button" href="/oauth2/authorization/google">Continue with Google</a> : <p>Google sign-in needs to be configured for this installation.</p>}</>;
+  if (!identity.authenticated) return <><h1>Your account</h1>{new URLSearchParams(location.search).get('login') === 'failed' && <p role="alert">Google sign-in failed. Please try again. Error code: {new URLSearchParams(location.search).get('reason') || 'unavailable'}</p>}{identity.loginAvailable ? <a className="button" href="/oauth2/authorization/google">Continue with Google</a> : <p>Google sign-in needs to be configured for this installation.</p>}</>;
   return <><h1>Your account</h1><p>{identity.customer?.email}</p><form onSubmit={e => { e.preventDefault(); const data = new FormData(e.currentTarget); void action.run(async () => { await request('/api/account', 'PUT', Object.fromEntries(data)); refresh(); }); }}>
     <label>Display name<input name="displayName" required maxLength={120} defaultValue={identity.customer?.displayName} /></label><Delivery customer={identity.customer} /><button disabled={action.busy}>Save profile</button>
-  </form><p role="alert">{action.error}</p><a href="#!/orders">Your orders</a><button disabled={action.busy} onClick={() => void action.run(async () => { await request('/api/auth/logout', 'POST'); refresh(); })}>Sign out</button></>;
+  </form><p role="alert">{action.error}</p><a href="/orders">Your orders</a><button disabled={action.busy} onClick={() => void action.run(async () => { await request('/api/auth/logout', 'POST'); refresh(); })}>Sign out</button></>;
 }
 function Cart() {
   const { items, setItems, identity } = useContext(ShopContext);
@@ -97,11 +98,11 @@ function Cart() {
     const requestKey = previous?.digest === digest ? previous.key : crypto.randomUUID();
     localStorage.setItem('north-checkout', JSON.stringify({ digest, key: requestKey }));
     const order = await request<Order>('/api/orders', 'POST', { ...payload, requestKey });
-    setItems([]); location.hash = `#!/orders/${order.id}`;
+    setItems([]); navigate(`/orders/${order.id}`);
   }
-  return <><h1>Your cart</h1><p>Demonstration orders only. No payment is collected.</p>{!items.length && <p>Your cart is empty. <a href="#!/">Browse products</a></p>}
-    <p role="alert">{loadError}</p>{items.map(item => { const product = products.find(p => p.id === item.productId); return <div className="cart-line" key={item.productId}><a href={`#!/products/${item.productId}`}>{product?.name || `Product ${item.productId}`}</a><label>Quantity<input type="number" min="1" max="99" value={item.quantity} onChange={e => { const q = Number(e.target.value); if(Number.isInteger(q) && q >= 1 && q <= 99) setItems(items.map(i => i.productId === item.productId ? { ...i, quantity: q } : i)); }} /></label><span>{product && money(decimal(cents(product.price) * BigInt(item.quantity)))}</span><button onClick={() => setItems(items.filter(i => i.productId !== item.productId))}>Remove</button>{product && item.quantity > product.stock && <p role="alert">Only {product.stock} available.</p>}</div>; })}
-    {!!items.length && <><p>Total: {loaded ? `${money(decimal(total))} NZD` : 'Loading prices…'}</p>{identity?.authenticated ? <form onSubmit={e => { e.preventDefault(); const data = new FormData(e.currentTarget); void action.run(() => checkout(data)); }}><Delivery customer={identity.customer} /><button disabled={action.busy || !available}>Place demonstration order</button></form> : <a href="#!/account">Sign in before checkout</a>}<p role="alert">{action.error}</p></>}
+  return <><h1>Your cart</h1><p>Demonstration orders only. No payment is collected.</p>{!items.length && <p>Your cart is empty. <a href="/">Browse products</a></p>}
+    <p role="alert">{loadError}</p>{items.map(item => { const product = products.find(p => p.id === item.productId); return <div className="cart-line" key={item.productId}><a href={`/products/${item.productId}`}>{product?.name || `Product ${item.productId}`}</a><label>Quantity<input type="number" min="1" max="99" value={item.quantity} onChange={e => { const q = Number(e.target.value); if(Number.isInteger(q) && q >= 1 && q <= 99) setItems(items.map(i => i.productId === item.productId ? { ...i, quantity: q } : i)); }} /></label><span>{product && money(decimal(cents(product.price) * BigInt(item.quantity)))}</span><button onClick={() => setItems(items.filter(i => i.productId !== item.productId))}>Remove</button>{product && item.quantity > product.stock && <p role="alert">Only {product.stock} available.</p>}</div>; })}
+    {!!items.length && <><p>Total: {loaded ? `${money(decimal(total))} NZD` : 'Loading prices…'}</p>{identity?.authenticated ? <form onSubmit={e => { e.preventDefault(); const data = new FormData(e.currentTarget); void action.run(() => checkout(data)); }}><Delivery customer={identity.customer} /><button disabled={action.busy || !available}>Place demonstration order</button></form> : <a href="/account">Sign in before checkout</a>}<p role="alert">{action.error}</p></>}
   </>;
 }
 function OrderView({ order }: { order: Order }) { return <><h2>Order #{order.id}</h2><p>{order.status} · {order.total} {order.currency}</p><p>{new Date(order.createdAt).toLocaleString()}</p><p>{order.recipient}</p><p className="address">{order.address}</p>{order.lines?.map(line => <p key={line.productId}>{line.name} × {line.quantity} · {line.unitPrice} each</p>)}</>; }
@@ -109,7 +110,7 @@ function History({ id, admin = false }: { id?: string; admin?: boolean }) {
   const [orders, setOrders] = useState<Order[]>([]); const [page, setPage] = useState(0); const [version, setVersion] = useState(0); const action = useAction();
   const base = admin ? '/api/admin/orders' : '/api/orders';
   useEffect(() => { void action.run(async () => { const result = await request<Order | Order[]>(`${base}${id ? `/${id}` : `?page=${page}`}`); setOrders(Array.isArray(result) ? result : [result]); }); }, [base, id, page, version]);
-  return <><h1>{admin ? 'Manage orders' : 'Your orders'}</h1><p>Placed orders can be cancelled. Shipped and cancelled orders are final.</p><p role="alert">{action.error}</p>{!action.busy && !orders.length && <p>No orders found.</p>}{orders.map(order => <article key={order.id}><OrderView order={order} />{!id && <a href={`#!/${admin ? 'admin/' : ''}orders/${order.id}`}>View details</a>}{order.status === 'PLACED' && <><button disabled={action.busy} onClick={() => void action.run(async () => { await request(`${base}/${order.id}${admin ? '/status' : '/cancel'}`, admin ? 'PUT' : 'POST', admin ? { status: 'CANCELLED' } : undefined); setVersion(v => v + 1); })}>Cancel order</button>{admin && <button disabled={action.busy} onClick={() => void action.run(async () => { await request(`${base}/${order.id}/status`, 'PUT', { status: 'SHIPPED' }); setVersion(v => v + 1); })}>Mark shipped</button>}</>}</article>)}{!id && <div><button disabled={!page || action.busy} onClick={() => setPage(p => p - 1)}>Previous</button><span> Page {page + 1} </span><button disabled={orders.length < 25 || action.busy} onClick={() => setPage(p => p + 1)}>Next</button></div>}</>;
+  return <><h1>{admin ? 'Manage orders' : 'Your orders'}</h1><p>Placed orders can be cancelled. Shipped and cancelled orders are final.</p><p role="alert">{action.error}</p>{!action.busy && !orders.length && <p>No orders found.</p>}{orders.map(order => <article key={order.id}><OrderView order={order} />{!id && <a href={`/${admin ? 'admin/' : ''}orders/${order.id}`}>View details</a>}{order.status === 'PLACED' && <><button disabled={action.busy} onClick={() => void action.run(async () => { await request(`${base}/${order.id}${admin ? '/status' : '/cancel'}`, admin ? 'PUT' : 'POST', admin ? { status: 'CANCELLED' } : undefined); setVersion(v => v + 1); })}>Cancel order</button>{admin && <button disabled={action.busy} onClick={() => void action.run(async () => { await request(`${base}/${order.id}/status`, 'PUT', { status: 'SHIPPED' }); setVersion(v => v + 1); })}>Mark shipped</button>}</>}</article>)}{!id && <div><button disabled={!page || action.busy} onClick={() => setPage(p => p - 1)}>Previous</button><span> Page {page + 1} </span><button disabled={orders.length < 25 || action.busy} onClick={() => setPage(p => p + 1)}>Next</button></div>}</>;
 }
 type AdminProduct = { id?: number; name: string; description: string; price: string; stock: number; imagePath: string; categoryId: number; expectedStock?: number };
 type Category = { id: number; name: string };
@@ -120,7 +121,7 @@ function Admin() {
   function reload() { setVersion(v => v + 1); }
   useEffect(() => { void action.run(async () => { const [p, c] = await Promise.all([request<AdminProduct[]>(`/api/admin/products?page=${page}`), request<Category[]>('/api/categories')]); setProducts(p); setCategories(c); }); }, [page, version]);
   function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); void action.run(async () => { const { id, ...input } = editing; await request(`/api/admin/products${id ? `/${id}` : ''}`, id ? 'PUT' : 'POST', input); setEditing(emptyProduct); reload(); }); }
-  return <><h1>Administration</h1><a href="#!/admin/orders">Manage orders</a><p role="alert">{action.error}</p>
+  return <><h1>Administration</h1><a href="/admin/orders">Manage orders</a><p role="alert">{action.error}</p>
     <h2>Products and stock</h2><p>Stock edits set the current available quantity. Products used by orders cannot be deleted.</p>
     {products.map(p => <div className="cart-line" key={p.id}><span>{p.name} · {p.price} · stock {p.stock}</span><button onClick={() => setEditing({ ...p, expectedStock: p.stock })}>Edit</button><button disabled={action.busy} onClick={() => void action.run(async () => { await request(`/api/admin/products/${p.id}`, 'DELETE'); reload(); })}>Delete</button></div>)}
     <button disabled={!page || action.busy} onClick={() => setPage(p => p - 1)}>Previous</button><span> Page {page + 1} </span><button disabled={products.length < 25 || action.busy} onClick={() => setPage(p => p + 1)}>Next</button>
@@ -136,12 +137,12 @@ function Admin() {
     <form onSubmit={e => { e.preventDefault(); const form = e.currentTarget; const name = new FormData(form).get('name'); void action.run(async () => { await request('/api/admin/categories', 'POST', { name }); form.reset(); reload(); }); }}><label>New category<input name="name" required maxLength={80} /></label><button disabled={action.busy}>Add category</button></form>
   </>;
 }
-export function ShopPage({ hash }: { hash: string }) {
+export function ShopPage({ path }: { path: string }) {
   const { identity } = useContext(ShopContext);
-  const route = hash.replace(/^#!\//, '').split('?')[0];
+  const route = path.replace(/^\//, '').split('?')[0];
   if (route === 'cart') return <section className="wrap shop-page"><Cart /></section>;
   if (route === 'account') return <section className="wrap shop-page"><Account /></section>;
-  if (!identity?.authenticated) return <section className="wrap shop-page"><p><a href="#!/account">Sign in</a> to view this page.</p></section>;
+  if (!identity?.authenticated) return <section className="wrap shop-page"><p><a href="/account">Sign in</a> to view this page.</p></section>;
   if (route.startsWith('admin') && identity.customer?.role !== 'ADMIN') return <section className="wrap shop-page"><p>Administrator access required.</p></section>;
   const match = /^(admin\/)?orders(?:\/(\d+))?$/.exec(route);
   return <section className="wrap shop-page">{match ? <History key={route} id={match[2]} admin={!!match[1]} /> : <Admin />}</section>;

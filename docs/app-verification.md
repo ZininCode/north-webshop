@@ -18,11 +18,11 @@ These are recorded results from 29 November 2026, not new runs in the documentat
 
 | Scope | Latest applicable result |
 | --- | --- |
-| Backend unit/API | 19 passed, zero failures/errors/skips: `SPRING_PROFILES_ACTIVE= ./gradlew test --no-daemon` |
-| MySQL integration | 15 passed, zero failures/errors/skips in the preceding `test localIntegrationTest` run; database code unchanged by later diagnostic-only edits |
-| Frontend | 20 tests and strict TypeScript/Vite build passed; model/API/server markup, not browser interaction |
+| Backend unit/API | Clean URL change: 19 passed, zero failures/errors/skips: `./gradlew test --no-daemon` from backend/ |
+| MySQL integration | 15 passed, zero failures/errors/skips in the preceding `test localIntegrationTest` run; database code unchanged by subsequent diagnostics/routing edits |
+| Frontend | Clean URL change: `npm test` passed 21 tests; `npm run build` passed. Model/API/server markup and simulated history checks, not browser interaction |
 | Google browser login | User reported success after client secret replacement; not observed by the agent |
-| Backend JAR | Fresh build passed after private credential migration; credential-content scan passed |
+| Backend JAR | First-commit build/credential scan passed; this artifact predates clean URL redirects and was not rebuilt for that change |
 
 Existing MySQL checks cover schema/seed/constraints, 14-product/eight-category catalogue, exact
 money/snapshots, rollback after a forced mid-write failure, stock races, retry mismatch/concurrent
@@ -63,6 +63,11 @@ The checklist below tracks browser evidence only; backend checks above do not ti
 
 - [x] Basic local Google sign-in — user reported success on 29 November 2026 after replacing
       the client secret; not observed by the agent.
+- [ ] Verify clean paths for home, products, cart, account, orders and admin, including direct
+      loads, refresh, Back/Forward, opening links in another tab and catalogue query filters.
+- [ ] Open an old `#!/` or `#/` bookmark; confirm conversion to the corresponding clean path.
+- [ ] Restart backend and verify Google success returns to `/account`; verify safe failure-code
+      display at `/account?login=failed&reason=access_denied` without triggering credential probes.
 - [ ] Browse catalogue, search/filter/page, open a product, inspect console/network errors.
 - [ ] Add two different products, change quantities/remove, check exact totals, reload the page.
 - [ ] Start Google login, return to account, verify the cart survived. Reload to restore session.
@@ -76,8 +81,10 @@ The checklist below tracks browser evidence only; backend checks above do not ti
 - [ ] Verify a customer gets 403 on admin routes, even when navigation or role data is forged.
 - [ ] Omit/change CSRF on a mutation; expect 403 and no change.
 - [ ] Cancel a placed order, repeat the request and verify stock restored once.
-- [ ] Bootstrap one administrator explicitly. Add/edit/delete an unused category/product and
-      change stock; confirm the public catalogue reflects changes.
+- [x] Explicit administrator bootstrap — user identified the intended account; agent granted and
+      verified ADMIN for exactly one Google identity in the webshop DB. No UI verification implied.
+- [ ] As that admin, add/edit/delete an unused category/product and change stock; confirm the
+      public catalogue reflects changes.
 - [ ] Load an admin product form, then buy that product elsewhere; saving the stale form should
       conflict and require reload, preserving the checkout deduction.
 - [ ] Mark a placed order shipped; verify customer/admin cancellation is refused afterward.

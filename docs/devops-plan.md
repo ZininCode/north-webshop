@@ -42,6 +42,10 @@ separate artifacts. See [README commands](../README.md#check-and-build) and
 
 Remaining gate:
 
+- Verify clean URL direct loads, refresh, Back/Forward, bookmark conversion and Google returns
+  after backend restart. Future static hosting must fall back to index.html for frontend paths
+  while retaining API/OAuth routing. Current JAR predates the routing change; rebuild before release.
+
 - Verify session/logout, cart across login, profiles, checkout/failure/history/cancellation and
   admin flows in Chrome; check desktop/mobile/keyboard behaviour and fix findings.
 - Complete normal clean frontend installation and a fresh dependency audit; record actual
