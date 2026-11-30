@@ -1,11 +1,37 @@
 # Current implementation status
 
+## Readiness endpoint — 30 November 2026
+
+Implemented public `GET /api/health`: exact status-only UP/200 or DOWN/503 JSON and
+`Cache-Control: no-store`. Spring readiness plus a real datasource/MySQL validation ping must
+succeed. A two-second database-operation deadline, one worker and no queue bound waiting/work
+without changing business-query timeouts. Other methods/private routes retain security rules.
+Actuator was evaluated; a lightweight controller/service avoids additional management endpoints
+and dependencies. See [health design, tests and limitations](health.md).
+
+Agent-run verification: `SPRING_PROFILES_ACTIVE= ./gradlew test localIntegrationTest bootJar
+--no-daemon` from backend passed 32 unit/API and 16 disposable MySQL tests, zero failures/errors/
+skips. The JAR was rebuilt in the initial run; the final run reused that unchanged JAR and reran
+both suites after test refinements. `npm test` passed 21 frontend tests; `npm run build` passed.
+Git whitespace and local documentation link checks passed. No remote verification was performed.
+
+The user confirmed the first GitHub CI run for `76f556c` became green (user-reported, not agent
+observed). The user supplied staging infrastructure at `https://trade.northgenetics.org`, backend
+origin `https://trade-origin.northgenetics.org`, loopback port 8082, Java 21/Ubuntu/systemd,
+`northtrade_staging` MySQL DB/user, Linux user `northtrade`, `/opt/northtrade/` and
+`/etc/northtrade/`. These are supplied details, not verified infrastructure. This task did not
+access the VPS, change credentials/AWS, deploy, push, or implement CD. The new endpoint remains
+validated source work. A follow-up review authorized committing/pushing this health change to main;
+new hosted CI/artifact verification is pending authenticated GitHub access. Dependency findings are
+deliberately deferred by the user, not resolved.
+
+
 ## CI preparation — 29 November 2026
 
 The user explicitly authorized adding GitHub Actions CI and pushing it to private
 `ZininCode/north-webshop` main. The workflow runs backend unit/API and disposable MySQL tests,
 frontend tests and both builds; see [CI documentation](ci.md). Staging/production are not configured.
-A hosted run has not yet been observed; local checks do not establish a successful GitHub run.
+The user subsequently reported that the first hosted run became green; it was not agent-observed.
 Each successful job saves its own build artifact; only a fully green workflow is a usable build pair.
 
 Local agent checks: `npm ci` passed after scoped approval resolved an esbuild sandbox restriction;
@@ -49,7 +75,8 @@ The user created private [ZininCode/north-webshop](https://github.com/ZininCode/
 and now explicitly authorized the first commit/push, superseding their earlier hold. Local `main`
 is initialized with SSH origin `git@github.com:ZininCode/north-webshop.git`; the remote was empty
 before preparation. Initial source commit `ba7c9c1` was pushed successfully to origin/main using
-`git push -u origin main`. GitHub Actions CI is now configured; staging and external deployment are not configured. SNPVars remains read-only.
+`git push -u origin main`. GitHub Actions CI is configured. The user subsequently supplied staging infrastructure details
+(above); application deployment/CD have not been performed by the agent. SNPVars remains read-only.
 
 ## Implemented application
 
@@ -156,10 +183,10 @@ Admin UI/browser acceptance remains pending. No tests rerun for this runtime-onl
 ## Future DevOps work
 
 The source is pushed to GitHub main and CI is configured (see above). Staging, controlled delivery,
-versioned releases, health/watchdog,
+versioned releases, deployed health monitoring/watchdog,
 backups/restore, rollback/recovery and operational monitoring are unimplemented. Terraform is
 later; Docker/Kubernetes are not defaults. Follow the [phased plan](devops-plan.md) only when
-its next actions are explicitly authorized. No production resources have been configured.
+its next actions are explicitly authorized. No production deployment is recorded; user-supplied staging infrastructure is described above.
 
 Current session permits command-specific approved execution outside the sandbox. This resolved
 the earlier Gradle cache/wildcard-IP blocker for approved commands. Default filesystem/network

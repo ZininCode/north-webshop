@@ -22,6 +22,7 @@ public class SecurityConfig {
                                  ObjectProvider<Accounts> accounts,
                                  @Value("${webshop.frontend-url:http://127.0.0.1:3000}") String frontendUrl) throws Exception {
         http.authorizeHttpRequests(auth -> auth
+                .requestMatchers(HttpMethod.GET, "/api/health").permitAll()
                 .requestMatchers("/error", "/api/auth/me", "/api/auth/csrf", "/oauth2/**", "/login/oauth2/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/categories", "/api/products", "/api/products/*").permitAll()
                 .requestMatchers("/api/account", "/api/orders", "/api/orders/**", "/api/admin/**").authenticated()

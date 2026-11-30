@@ -35,8 +35,14 @@ with SSH origin `git@github.com:ZininCode/north-webshop.git`. The user subsequen
 Provisioning and deployment remain unauthorized. See docs/ci.md and current status.
 CI preparation passed 15 rerun MySQL tests, clean frontend install, 21 frontend tests/build, and
 workflow actionlint validation; Gradle reused 19 unit/API results and rebuilt the JAR. Fresh npm
-audit found eight vulnerable packages, unresolved. Hosted CI results have not yet been observed.
+audit found eight vulnerable packages, unresolved. The user subsequently reported the first hosted CI run green; no agent-observed remote result.
 The user reports local testing without specifying scenarios; do not infer all browser checks passed.
+
+Latest implementation (30 November): GET /api/health checks Spring readiness and MySQL with
+status-only 200/503 JSON, no-store, a two-second database-operation wait and one worker/no queue.
+Fresh checks passed 32 unit/API, 16 isolated MySQL tests, 21 frontend tests and both builds.
+See docs/health.md for cancellation/concurrency limits. No deployment/CD/remote access occurred.
+User-supplied staging details are in current status, not agent-verified. Dependency fixes are deferred.
 
 Latest local routing change replaced hashbang links with browser history paths and `/account`
 Google return URLs. Passed 21 frontend tests/build and 19 backend unit/API tests; MySQL was not

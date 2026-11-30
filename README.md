@@ -137,6 +137,10 @@ Keep credential literals out of shared resources before any packaging. Outputs:
 `backend/build/libs/webshop-backend-0.1.0-SNAPSHOT.jar`, `frontend/dist/`.
 Reports: `backend/build/reports/tests/`; XML under `backend/build/test-results/`.
 
+`GET /api/health` provides public, non-cacheable readiness: HTTP 200 `{"status":"UP"}`
+only when Spring is ready and MySQL responds; otherwise HTTP 503 `{"status":"DOWN"}`.
+The database wait is bounded to two seconds. See [health checks and limitations](docs/health.md).
+
 First-commit preparation reran 19 unit/API and 15 MySQL tests, 20 frontend tests and both builds:
 all passed. The fresh JAR includes the Google fixes and passed a credential-content check.
 Browser acceptance and fresh install/audit remain; see [evidence/limits](docs/implementation-status.md).

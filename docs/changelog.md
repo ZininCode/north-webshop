@@ -5,6 +5,18 @@ For what exists now and its verification limits, read [current implementation st
 Entries record implementation history, including initial source commit `ba7c9c1`.
 No formal release or external deployment has been performed.
 
+## 2026-11-30
+
+- Added anonymous GET `/api/health` with Spring readiness and actual MySQL validation, exact
+  UP/200 or DOWN/503 JSON, no-store responses and unchanged security for other methods/routes.
+  Chose a custom controller/service over Actuator; one worker, no queue and a two-second response
+  wait bound database probes, with best-effort cancellation. Added failure/deadline/privacy/security
+  tests and a real disposable MySQL endpoint check. Backend `test localIntegrationTest bootJar`
+  passed: 32 unit/API and 16 MySQL tests; JAR rebuilt. Frontend 21 tests and build passed.
+- Recorded the user's green first CI run and supplied staging infrastructure as user-reported
+  evidence. No remote access, deployment, CD workflow or infrastructure/credential changes.
+  Dependency findings remain deferred and unresolved.
+
 ## 2026-11-29
 
 - Added authorized GitHub Actions CI for main pushes, pull requests targeting main and manual runs.

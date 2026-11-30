@@ -1,11 +1,20 @@
-# Session handoff — 29 November 2026
+# Session handoff — 30 November 2026
 
 Latest: CI workflow creation and push are explicitly authorized. See [CI](ci.md) and
 [current status](implementation-status.md) for local validation and unresolved dependency advisories.
-Hosted CI result has not yet been observed. User reports local testing; exact scenarios unspecified.
+The user reported the first hosted CI run green; no agent-observed remote result. User reports local testing; exact scenarios unspecified.
 The backend JAR has now been rebuilt during CI preparation. No deployment is authorized.
 
-## Latest local change: clean URLs
+## Latest local change: readiness endpoint
+
+`GET /api/health` is implemented with readiness/MySQL checks, status-only JSON, 200/503,
+no-store, a two-second database wait and one worker/no queue. See [health](health.md).
+Fresh backend run passed 32 unit/API and 16 temporary MySQL tests; frontend 21 tests/build passed.
+JAR rebuilt. The follow-up review authorizes commit/push to main; new hosted CI/artifact
+verification is pending authenticated GitHub access. No deployment/CD/VPS/AWS access. Staging infrastructure was supplied
+by the user and remains unverified; see current status. Dependency fixes are deferred by the user.
+
+## Previous local change: clean URLs
 
 Verification for this change: `npm test` passed 21 frontend tests; `npm run build` passed;
 `./gradlew test --no-daemon` from backend passed 19 unit/API tests. MySQL tests were not rerun.

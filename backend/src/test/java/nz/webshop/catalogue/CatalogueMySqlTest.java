@@ -23,6 +23,13 @@ class CatalogueMySqlTest {
     @Autowired JdbcTemplate jdbc;
     @Autowired Flyway flyway;
 
+    @Test
+    void anonymousReadinessChecksTheRealIsolatedMySql() throws Exception {
+        mvc.perform(get("/api/health")).andExpect(status().isOk())
+                .andExpect(content().json("{\"status\":\"UP\"}", true))
+                .andExpect(header().string("Cache-Control", "no-store"));
+    }
+
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
         if (Boolean.getBoolean("webshop.test.isolatedMysql")) {
