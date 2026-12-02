@@ -12,6 +12,16 @@ frontend/SHA256SUMS
 *.log
 .DS_Store
 
+# Downloaded deployment artifacts and local scratch directories
+/temp/
+/tmp/
+/artifacts/
+*.zip
+*.jar
+*.tar.gz
+__pycache__/
+*.py[cod]
+
 # Private runtime/IDE/agent files and local screenshots
 **/.private/
 .idea/
@@ -20,3 +30,6 @@ screens/
 .codex/
 .agents/
 .aws/
+
+# Private staging configuration; use script/staging.env.example as the public template
+staging.env
