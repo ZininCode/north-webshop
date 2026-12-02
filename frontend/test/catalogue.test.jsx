@@ -239,3 +239,140 @@ test('history navigation migrates bookmarks, preserves queries and handles back/
     globalThis.PopStateEvent = previousPopStateEvent;
   }
 });
+
+// Browser presentation tests use synthetic windows/session responses, never real Google accounts.
+import { googleLoginUrl, startGoogleSignIn } from '../src/google-sign-in.ts';
+function signInBrowser(overrides = {}) {
+  const timers = new Map(); let id = 0;
+  const calls = [];
+  const popup = { focus() { calls.push('focus'); }, close() { calls.push('close'); } };
+  const host = { navigator: { userAgent: 'Desktop Chrome', vendor: 'Google Inc.' },
+    matchMedia: () => ({ matches: false }), screenX: 20, screenY: 10, outerWidth: 1200, outerHeight: 900,
+    location: { assign(url) { calls.push(['assign', url]); } },
+    open(...args) { calls.push(['open', ...args]); return popup; },
+    setTimeout(fn, delay) { const token = ++id; timers.set(token, { fn, delay }); return token; },
+    clearTimeout(token) { timers.delete(token); }, ...overrides };
+  function fire(delay) { const [token, task] = [...timers].find(([, task]) => task.delay === delay); timers.delete(token); return task.fn(); }
+  return { host, calls, timers, fire };
+}
+const tick = () => new Promise(resolve => setImmediate(resolve));
+
+test('desktop Google sign-in opens the existing backend route in a centered window and refreshes on session success', async () => {
+  const browser = signInBrowser(); let success = 0;
+  startGoogleSignIn({ host: browser.host, loadIdentity: async signal => { assert.equal(signal.aborted, false); return { authenticated: true }; },
+    onSuccess() { success++; }, onError(message) { assert.fail(message); } });
+  const open = browser.calls[0];
+  assert.deepEqual(open.slice(0, 3), ['open', googleLoginUrl, 'northtrade-google-signin']);
+  assert.match(open[3], /width=520,height=680,left=360,top=120/);
+  browser.fire(1000); await tick();
+  assert.equal(success, 1); assert.ok(browser.calls.includes('close')); assert.equal(browser.timers.size, 0);
+});
+
+test('mobile and Safari keep Google OAuth in the same tab without popup/session polling', () => {
+  for (const overrides of [{ matchMedia: () => ({ matches: true }) }, { navigator: { userAgent: 'Safari', vendor: 'Apple Computer, Inc.' } }]) {
+    const browser = signInBrowser(overrides);
+    startGoogleSignIn({ host: browser.host, loadIdentity() { assert.fail('unexpected polling'); }, onSuccess: noop, onError: noop });
+    assert.deepEqual(browser.calls, [['assign', googleLoginUrl]]);
+    assert.equal(browser.timers.size, 0);
+  }
+});
+
+test('blocked Google popup provides an explicit fallback error without polling', () => {
+  const browser = signInBrowser({ open: () => null }); let message = '';
+  startGoogleSignIn({ host: browser.host, loadIdentity() { assert.fail('unexpected polling'); }, onSuccess: noop, onError(value) { message = value; } });
+  assert.match(message, /blocked.*continue in this tab/); assert.equal(browser.timers.size, 0);
+});
+
+test('Google popup cancellation aborts pending identity checks and suppresses late success', async () => {
+  const browser = signInBrowser(); let resolve; let signal; let success = 0;
+  const cancel = startGoogleSignIn({ host: browser.host, loadIdentity(value) { signal = value; return new Promise(done => { resolve = done; }); },
+    onSuccess() { success++; }, onError: noop });
+  browser.fire(1000); cancel(); assert.equal(signal.aborted, true);
+  resolve({ authenticated: true }); await tick();
+  assert.equal(success, 0); assert.equal(browser.timers.size, 0);
+});
+
+test('Google popup retries transient failures and bounds the complete attempt to three minutes', async () => {
+  const browser = signInBrowser(); let message = ''; let attempts = 0;
+  startGoogleSignIn({ host: browser.host, loadIdentity: async () => { attempts++; throw new Error('synthetic transport'); },
+    onSuccess: noop, onError(value) { message = value; } });
+  browser.fire(1000); await tick(); assert.equal(attempts, 1);
+  browser.fire(180000); assert.match(message, /not completed/); assert.equal(browser.timers.size, 0);
+});
+
+import { ProductEditDialog } from '../src/shop.tsx';
+const adminProduct = { id: 1, name: 'Harbour ceramic mug', description: 'Deep blue ceramic.', price: '24.90',
+  stock: 18, imagePath: '/assets/mug.svg', categoryId: 1, expectedStock: 18 };
+const editorProps = { product: adminProduct, categories: [{ id: 1, name: 'Home & living' }], onChange: noop, onSubmit: noop, onClose: noop, busy: false, error: '' };
+
+test('product editor dialog contains selected values, accessible title and non-submitting cancel controls', () => {
+  const html = renderToStaticMarkup(<ProductEditDialog {...editorProps} />);
+  assert.match(html, /<dialog[^>]*aria-labelledby="product-edit-heading"/);
+  assert.match(html, /Edit product #1/);
+  assert.match(html, /value="Harbour ceramic mug"/);
+  assert.match(html, /value="24.90"/);
+  assert.match(html, /value="18"/);
+  assert.match(html, /<option value="1" selected="">Home &amp; living/);
+  assert.match(html, /type="submit"[^>]*>Save product/);
+  assert.match(html, /type="button"[^>]*>Cancel/);
+});
+
+test('product editor disables fields/actions during save and safely displays errors inside the dialog', () => {
+  const html = renderToStaticMarkup(<ProductEditDialog {...editorProps} busy error={'<script>stale stock</script>'} />);
+  assert.match(html, /<fieldset disabled="">/);
+  assert.match(html, /type="submit" disabled="">Saving…/);
+  assert.match(html, /type="button" disabled="">Cancel/);
+  assert.match(html, /role="alert">&lt;script&gt;stale stock&lt;\/script&gt;/);
+  assert.doesNotMatch(html, /<script>/);
+});
+
+import { adminSection } from '../src/navigation.ts';
+import { Admin, AdminNavigation } from '../src/shop.tsx';
+
+test('admin pages have dedicated routes and do not confuse order/API paths with product forms', () => {
+  assert.equal(adminSection('/admin'), 'products');
+  assert.equal(adminSection('/admin/products/new'), 'create');
+  assert.equal(adminSection('/admin/categories?from=products'), 'categories');
+  for (const path of ['/admin/orders', '/admin/orders/1', '/api/admin/products', '/admin/unknown']) assert.equal(adminSection(path), null);
+});
+
+test('admin navigation links to separate pages and keeps forms off the product listing', () => {
+  const navigation = renderToStaticMarkup(<AdminNavigation path="/admin/categories" />);
+  assert.match(navigation, /href="\/admin\/products\/new"[^>]*>Add product/);
+  assert.match(navigation, /href="\/admin\/categories" aria-current="page">Categories/);
+  assert.match(navigation, /href="\/admin\/orders"[^>]*>Manage orders/);
+  const listing = renderToStaticMarkup(<Admin />);
+  assert.doesNotMatch(listing, /<form/);
+  const create = renderToStaticMarkup(<Admin section="create" />);
+  assert.match(create, /<h1>Add product<\/h1>/);
+  assert.match(create, /<label>Name<input/);
+  assert.doesNotMatch(create, /<label>New category/);
+  const categories = renderToStaticMarkup(<Admin section="categories" />);
+  assert.match(categories, /<h1>Categories<\/h1>/);
+  assert.match(categories, /<label>New category<input/);
+  assert.doesNotMatch(categories, /<label>Name<input/);
+});
+
+test('new admin links use client navigation while API and OAuth links stay browser-owned', () => {
+  const old = { window: globalThis.window, document: globalThis.document, Element: globalThis.Element, PopStateEvent: globalThis.PopStateEvent };
+  const events = new EventTarget(); const handlers = new Map(); let url = new URL('http://127.0.0.1:3000/admin');
+  class Link { constructor(path) { this.href = new URL(path, url).href; this.target = ''; } closest() { return this; } hasAttribute() { return false; } }
+  globalThis.Element = Link; globalThis.PopStateEvent = Event;
+  globalThis.document = { addEventListener(name, callback) { handlers.set(name, callback); }, removeEventListener(name) { handlers.delete(name); } };
+  globalThis.window = { get location() { return url; }, history: { pushState(_s, _t, path) { url = new URL(path, url); } },
+    addEventListener: events.addEventListener.bind(events), removeEventListener: events.removeEventListener.bind(events), dispatchEvent: events.dispatchEvent.bind(events) };
+  let cleanup;
+  try {
+    cleanup = installNavigation(noop);
+    for (const path of ['/admin/products/new', '/admin/categories', '/admin/orders']) {
+      let prevented = false;
+      handlers.get('click')({ button: 0, target: new Link(path), preventDefault() { prevented = true; } });
+      assert.equal(prevented, true); assert.equal(currentPath(), path);
+    }
+    for (const path of ['/api/admin/products', '/oauth2/authorization/google']) {
+      let prevented = false;
+      handlers.get('click')({ button: 0, target: new Link(path), preventDefault() { prevented = true; } });
+      assert.equal(prevented, false);
+    }
+  } finally { cleanup?.(); Object.assign(globalThis, old); }
+});

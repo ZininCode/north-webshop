@@ -1,3 +1,14 @@
+export type AdminSection = 'products' | 'create' | 'categories';
+
+export function adminSection(path: string): AdminSection | null {
+  switch (path.split('?')[0]) {
+    case '/admin': return 'products';
+    case '/admin/products/new': return 'create';
+    case '/admin/categories': return 'categories';
+    default: return null;
+  }
+}
+
 export function currentPath(): string {
   return window.location.pathname + window.location.search;
 }
@@ -21,7 +32,7 @@ export function installNavigation(changed: () => void): () => void {
     const url = new URL(link.href);
     // Leave OAuth, API, assets and fragment links to the browser.
     if (url.origin !== window.location.origin || url.hash ||
-        !/^\/(?:$|products\/[^/]+$|cart$|account$|orders(?:\/\d+)?$|admin(?:\/orders(?:\/\d+)?)?$)/.test(url.pathname)) return;
+        !/^\/(?:$|products\/[^/]+$|cart$|account$|orders(?:\/\d+)?$|admin(?:\/orders(?:\/\d+)?|\/products\/new|\/categories)?$)/.test(url.pathname)) return;
     event.preventDefault();
     navigate(url.pathname + url.search);
   }
