@@ -15,39 +15,53 @@ This is a new, independent webshop modernization and DevOps learning project.
 
 ## Current decisions and authorized scope
 
-North Trade already implements catalogue, Google accounts/profiles, browser cart, transactional
-checkout/orders/history/cancellation and admin management. The user authorized this local app
-work and verification. React/TypeScript/Vite replaces AngularJS; Gradle replaces Maven;
-Spring shared/local/google configuration uses `.properties`, not YAML. Preserve those decisions.
-Read current status before selecting work; do not scaffold the app again.
+Latest local UI (2 December): smaller titles/lighter buttons, aligned profile/Edit/Delete actions,
+Google-only sign-in dialog (desktop popup/mobile-Safari same tab/session polling/fallback), modal
+product Edit and separate admin pages. /admin lists products; /admin/products/new creates;
+/admin/categories manages categories; /admin/orders manages existing status actions. Shared links,
+roles/CSRF/expectedStock preserved. Add draft is page-local; the inline/scroll-to-edit approach is
+superseded.31 frontend tests and TypeScript/Vite build passed in the last code task; do not rerun or
+call this fresh evidence in docs upkeep. Browser/native-dialog/OAuth/CRUD checks remain manual.
+UI is uncommitted/not deployed; future publication needs new successful CI artifacts. Inventory
+restore/stock 100 request still needs local-vs-staging target; do not mutate a guessed database.
 
-First-commit verification: all 19 unit/API plus 15 MySQL tests passed in one approved Gradle run;
-20 frontend tests and the frontend build passed separately. Both artifacts were built.
-Google login and earlier catalogue operation are user-confirmed, not agent-observed browser
-checks. Google secret replacement resolved the earlier credential rejection. Credential migration and
-a fresh safe JAR were completed for the first commit; remaining app work is browser acceptance
-and clean install/audit. The commit-preparation run passed 19 unit/API plus 15 MySQL tests,
-20 frontend tests and both builds.
+Current snapshot (2 December 2026): North Trade implements catalogue, Google/customer/admin access,
+browser cart, transactional checkout/orders/history/cancellation and admin management. Preserve
+React/TypeScript/Vite, Java21/Spring .properties/Gradle, standalone JAR, static frontend and Flyway;
+do not scaffold again. Full scenario-level browser acceptance remains distinct from broad user reports.
 
-The user created private `ZininCode/north-webshop` and has now explicitly requested committing
-and pushing this project, superseding the earlier no-repository-work instruction. Initial source commit `ba7c9c1` was pushed successfully. Local branch is `main`, tracking origin/main,
-with SSH origin `git@github.com:ZininCode/north-webshop.git`. The user subsequently authorized GitHub Actions CI setup and pushing its workflow.
-Provisioning and deployment remain unauthorized. See docs/ci.md and current status.
-CI preparation passed 15 rerun MySQL tests, clean frontend install, 21 frontend tests/build, and
-workflow actionlint validation; Gradle reused 19 unit/API results and rebuilt the JAR. Fresh npm
-audit found eight vulnerable packages, unresolved. The user subsequently reported the first hosted CI run green; no agent-observed remote result.
-The user reports local testing without specifying scenarios; do not infer all browser checks passed.
+CI exists at .github/workflows/ci.yml, with backend/frontend jobs only. Git HEAD is2b6783b5761420cd810bc0103a3209fc15ada3f8 on main tracking origin/main for private ZininCode/north-webshop.
+The substantial operational scripts/tests/docs worktree remains uncommitted; preserve it. Historical
+commit/push requests do not authorize a new commit/push in a documentation-only task. Operational
+regressions are local tests, not yet hosted CI jobs.
 
-Latest implementation (30 November): GET /api/health checks Spring readiness and MySQL with
-status-only 200/503 JSON, no-store, a two-second database-operation wait and one worker/no queue.
-Fresh checks passed 32 unit/API, 16 isolated MySQL tests, 21 frontend tests and both builds.
-See docs/health.md for cancellation/concurrency limits. No deployment/CD/remote access occurred.
-User-supplied staging details are in current status, not agent-verified. Dependency fixes are deferred.
+Delivery phases 1–5 implement artifact provenance/retrieval, subsequent backend/rollback, private
+configuration, restricted SSH and unified orchestration. The operator confirms staging app/OAuth/
+catalogue/admin, both identities' live authorization/denials, helper directory repair and boot
+enablement. First unified operation 945c70e2a01e461aa968d500dac2675f completed: backend already current,
+readiness passed, frontend/invalidation/27 public checks passed; diagnostic confirmed completed record,
+no active reservation and correct pointers. These are operator reports, not a new agent remote check.
 
-Latest local routing change replaced hashbang links with browser history paths and `/account`
-Google return URLs. Passed 21 frontend tests/build and 19 backend unit/API tests; MySQL was not
-rerun. Browser checks remain pending. Restart backend for redirect changes; the JAR was subsequently rebuilt during CI preparation. Routing source/docs are included in the user-requested follow-up commit. Future static hosting needs index.html
-fallback for frontend routes while preserving API/OAuth routes.
+Prepared follow-ups, execution unconfirmed: helper-only install of the stdout-to-stderr progress
+fix; separate guarded root:root 0711 identity-home parent repair, preserving both empty 0755 homes.
+Do not redeploy/replay finish/abandon/rollback the successful run or full-reprovision/regenerate keys.
+Commands and invariants: docs/unified-staging-deployment.md. Future full provisioning explicitly
+sets0711 despite umask077; helper-only mode must preserve directory permissions.
+
+Historical tests:204 pass/1 optional SQL skip for phase 5; targeted repair14 pass includes4 completion
+and2 helper-only tests already reported separately. Never sum overlapping reports or call them fresh
+runs. Do not rerun tests/builds for docs-only edits. No SQL, application rebuild or dependency update
+was part of the recent operational fixes. Vulnerabilities remain deferred, not resolved.
+
+Next goals: confirm prepared repairs; review/commit operational changes only if requested; integrate
+operational tests with CI; then phase 6 workflow_dispatch CD with restricted SSH/AWS OIDC after
+review/authorization. No CD workflow/OIDC provisioning or automatic delivery exists. Config-only,
+interruption/concurrency, genuine upgrade/paired rollback, reboot/restore drills remain unconfirmed
+live. Do not execute remote changes, inspect credentials, commit/push or infer approval from a plan.
+
+Current state/evidence: docs/implementation-status.md; goals: docs/devops-plan.md and project-plan.md;
+chronology: docs/changelog.md; next-session details: docs/session-handoff.md. Keep current documents
+consistent and historical task details in changelog, not contradictory 'latest' notes here.
 
 ## Credential and artifact handling
 

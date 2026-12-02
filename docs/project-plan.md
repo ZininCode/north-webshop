@@ -1,124 +1,104 @@
-# Application plan
+# Application and delivery plan
 
-> **First-commit update, 29 November 2026:** the user now authorizes Git commit/push to private
-> `ZininCode/north-webshop`; the earlier hold on repository work is superseded. Local `main` has
-> SSH origin configured. Google credentials moved to ignored `backend/.private/google.properties`,
-> shared placeholders/imports restored, both launch directories verified. Fresh run passed
-> 19 unit/API + 15 MySQL tests, 20 frontend tests and both builds; JAR credential scan passed.
-> Superseded for CI: the user subsequently authorized the CI workflow and push. Deployment remains
-> unauthorized and unimplemented. See current status for verification and dependency findings.
+Updated 2 December 2026 from source, Git state and operator-reported staging results. The older
+29 November assumption that staging/deployment did not exist is superseded. Current evidence is
+in [implementation status](implementation-status.md); chronology is in [changelog](changelog.md).
 
+## Project goals
 
-Updated **29 November 2026** to reflect implemented source and accepted decisions. Earlier
-Angular/AngularJS/Maven recommendations are superseded by React/TypeScript/Vite and Gradle.
-History is in [changelog](changelog.md); evidence is in [current status](implementation-status.md).
+Maintain North Trade as a modernized NZ webshop and a practical CI/CD learning project. Use one
+Java/Spring backend and one static React frontend, preserving working shop data while learning
+verified artifacts, private configuration, restricted deployment authorization, release activation,
+health verification and guarded recovery. The [DevOps plan](devops-plan.md) defines delivery phases
+1–6; these numbers replace the older roadmap. Do not scaffold the implemented app again.
 
-## Purpose and authorized scope
+## Confirmed decisions
 
-Build North Trade as a modernized version of the original NZ webshop, then use it for practical
-CI/CD and operations learning. One source project contains `backend/`, `frontend/`, `script/`
-and `docs/`; future workflows belong in `.github/workflows/`.
-
-The user authorized local catalogue, Google accounts, cart, demonstration checkout/orders,
-customer history, admin management and app verification. Those features exist. Full browser
-verification and release preparation remain. Clean browser history URLs are implemented;
-routing browser acceptance remains pending.
-The user has now explicitly requested Git commit/push to private `ZininCode/north-webshop`.
-Local main and SSH origin are configured; the earlier hold is superseded. CI is now separately authorized by the user; deployment remains unauthorized.
-
-## Confirmed implementation decisions
-
-| Decision | Current choice |
+| Area | Decision |
 | --- | --- |
-| Backend | Java 21 / Spring Boot 3.5.16 / Gradle 8.14.4 wrapper; executable JAR |
-| Frontend | React 19.2.6 / TypeScript 5.9.3 / Vite 7.3.3; static build |
-| Runtime tools | Node 22.22.2 / npm 10.9.7 |
-| Database | One dedicated webshop MySQL database; JPA/JDBC, Flyway migrations and schema validation |
-| Configuration | Shared/local/google `.properties` files; runtime credentials must be external before packaging/Git |
-| Navigation | Clean browser history paths and query filters; old hash bookmarks convert automatically |
-| Local addresses | Frontend `127.0.0.1:3000`; backend `127.0.0.1:8090` |
-| Money | NZD, exact decimals; item-price sum only, no shipping/tax/payment calculation |
-| Sample catalogue | 14 synthetic products, 8 categories; bundled generated product images |
-| Cart | Browser/origin-local IDs/quantities, 50 distinct lines, quantity 1–99; no device synchronization |
-| Cancellation | Customers cancel own PLACED orders; admins ship/cancel PLACED orders; terminal states final |
-| Administrator bootstrap | Explicit issuer/subject account selection through the webshop DB; no default admin/public role selection |
+| Source | Private ZininCode/north-webshop; local main tracks origin/main |
+| Backend | Java 21 / Spring Boot 3.5.16 / Gradle 8.14.4; executable JAR |
+| Frontend | React 19.2.6 / TypeScript 5.9.3 / Vite 7.3.3; Node 22.22.2/npm 10.9.7 |
+| Persistence | Dedicated MySQL; JPA/JDBC, Flyway schema evolution, Hibernate validation |
+| Configuration | Shared/local/google .properties; secrets outside Git and packaged resources |
+| Local execution | Backend 127.0.0.1:8090, Vite 127.0.0.1:3000; opt-in local,google profiles |
+| Staging execution | Standalone JAR, Java 21/systemd, 127.0.0.1:8082, HTTPS Caddy/CloudFront |
+| Static staging | S3/CloudFront at https://trade.northgenetics.org with SPA routing |
+| Staging database | northtrade_staging, isolated from SNPVars; google profile plus explicit synthetic Flyway location |
+| Releases | Exact successful CI backend/frontend artifacts, commit/run/checksums; no rebuild during deployment |
+| Authorization | Separate CI and local-management SSH identities; fixed root-owned helpers; no unrestricted shell/sudo |
 
-Version pins describe this implementation, not a permanent support/security assessment. Update
-only when requested or necessary for an actual finding, with suitable checks.
+Version pins describe source, not a fresh support/security audit. Architecture remains Gradle/React/
+.properties; AngularJS/Maven suggestions are historical reference material.
 
-## Milestones and acceptance
+## Implemented application and remaining acceptance
 
-| Milestone | Implementation/evidence | Remaining acceptance |
+| Area | Implemented / evidence | Remaining acceptance |
 | --- | --- | --- |
-| Catalogue/design | APIs, search/categories/pagination/details, North Trade design and clothing photos; automated catalogue tests pass; earlier Chrome operation user-confirmed | Expanded catalogue mobile/keyboard/browser walkthrough |
-| Accounts/security | Google OIDC, issuer/subject identity, sessions/CSRF, profiles/ownership/roles; basic Google login user-confirmed after secret replacement | Session refresh/logout, profile persistence and multiple-customer browser checks |
-| Cart/orders | Persistent cart, server totals/snapshots, atomic stock, locks/idempotency and cancellation; MySQL correctness/concurrency tests pass | Full browser cart-to-order/failure/retry/history/cancellation journey |
-| Administration | Product/category/stock/order services and screens; authorization/CRUD/stale-stock checks pass | Explicit intended-admin setup and browser walkthrough |
-| Release preparation | Private credential migration, both builds and artifact scan passed | Resolve eight audited dependency vulnerabilities and remaining browser acceptance |
-| CI/CD/operations | CI workflow implemented; hosted result not yet observed | First hosted run; staging/delivery/operations remain future work in [DevOps plan](devops-plan.md) |
+| Catalogue/design | Search, categories, pagination/details; 8 synthetic categories/14 products; operator reports staging catalogue working | Expanded mobile/keyboard/browser walkthrough |
+| Accounts/security | Google-only OIDC, profiles, sessions/CSRF, roles/ownership; local and staging Google login user-confirmed | Scenario-level session/logout/profile and multiple-customer browser checks |
+| Cart/orders | Browser cart; exact server totals/snapshots, transactional stock, idempotency, history/cancellation; automated correctness/concurrency checks | Full browser checkout/retry/cancellation journey |
+| Administration | Local product-list, Add product and Categories pages plus existing orders; modal product Edit; staging admin user-confirmed on the older deployed build | New-route refresh/keyboard, modal save/cancel/errors and CRUD/stale-stock/order walkthrough |
+| Health | Public GET /api/health, bounded MySQL readiness, minimal status JSON, no-store | Broader outage/watchdog/recovery exercises |
+| Delivery | CI builds/artifacts, restricted staging deployment, unified scripts and first successful live run | Follow-up helper/home repair confirmation, broader delivery recovery exercises, phase 6 CD |
 
-First-commit preparation passed all 19 unit/API and 15 MySQL tests, 20 frontend tests and both
-builds. See status for commands, artifact checks and browser limits.
+A successful login or deployment does not establish every browser workflow passed. Preserve the
+[browser acceptance checklist](app-verification.md). Dependency vulnerabilities were deferred by the
+user while focusing on CI/CD; they remain unresolved, not an automatic blocker invented by this plan.
 
-## Application rules to preserve
+## Shop invariants
 
-Public browsing does not require login. Google-only login creates a customer identified by
-issuer/subject; verified email is required. All new accounts default to customer. Database roles
-and server-derived identity guard customer/admin actions. Session cookies are HttpOnly,
-SameSite=Lax and Secure for future HTTPS hosting. CSRF protects state changes.
+Public browsing does not require login. Verified Google issuer/subject identifies customers; new
+accounts receive customer role. Existing admin elevation was explicitly authorized, not inferred
+from email. Database roles and server-derived ownership guard all customer/admin actions. Keep
+HttpOnly/SameSite cookies, staging Secure cookies, CSRF, same-origin API and forwarded-header rules.
 
-The browser sends product IDs/quantities and delivery details. The server reads current prices,
-calculates exact totals and creates immutable name/price/quantity/currency/delivery snapshots.
-One transaction creates orders/lines and deducts stock; any failure rolls it back. Lock products
-in consistent ID order; serialize each customer's submissions and enforce customer/request-key
-uniqueness. Same-key/same-payload retries reuse the order; different payloads conflict.
+The browser supplies IDs/quantities and delivery details, never authoritative prices/totals/roles.
+Use BigDecimal/DECIMAL NZD, immutable order-line/delivery snapshots, atomic stock deduction, sorted
+product locks and per-customer request-key uniqueness. Same request/payload retries reuse orders;
+conflicting payloads fail. PLACED may become SHIPPED/CANCELLED; cancellation restores stock once.
+Referenced categories/products cannot be deleted. Admin stock edits reject stale original quantities.
 
-Cancellation restores stock transactionally once. Shipped/cancelled orders cannot transition to
-another state. Referenced categories/products cannot be deleted. Admin stock updates compare
-original stock to reject stale forms. Uploaded images and product variants are not part of this
-milestone; fashion products are synthetic single-size examples.
+Cart persistence remains browser/origin-local, up to 50 distinct products and quantity 1–99.
+Keep synthetic seed repeatable without resetting accounts, orders or existing stock. Local execution
+and remote deployment use the same application; do not enable unrelated local settings on staging.
 
-Use DTO/validated service boundaries and deliberate response projections. Do not expose entity
-relationship graphs or trust submitted customer IDs/prices/totals/roles. Preserve useful failures,
-exact money, accessibility, synthetic fixtures and bounded pagination.
-
-## Next application work, in order
-
-1. Complete [browser verification](app-verification.md) while preserving the working Google setup.
-   Identify any intended admin explicitly before elevating an account. Record who ran each check.
-2. Fix actual findings; rerun checks appropriate to those changes.
-3. Complete clean dependency installation/audit and assess actual advisories, without claiming
-   unsupported security fixes.
-4. Preserve the completed private-configuration migration and verified separate artifacts.
-   Never track or package the ignored credential overrides.
-5. Reconcile acceptance evidence before moving to CI/CD. CI is separately authorized; no deployment is authorized.
-
-## Future deployment design — not provisioned
+## Current delivery architecture
 
 ```text
-Browser -> CloudFront
-             |-> private S3: React static output
-             |-> API / OAuth routes -> HTTPS Caddy on a separately configured VPS service
-                                        |-> Spring Boot under systemd
-                                        |-> dedicated MySQL on loopback
+Browser -> CloudFront -> S3 static React / SPA routes
+                    -> uncached API/OAuth/login routes -> HTTPS Caddy -> systemd JAR -> MySQL
 ```
 
-This is a proposed architecture, not an existing environment or permission to provision one.
-Confirm domain, staging/production resources, service account, ports, OAuth callbacks and access
-before external changes. Use distinct services, databases, paths, buckets/distributions and
-credentials from SNPVars. Frontend/backend artifacts remain separate despite shared source.
+This staging architecture exists per operator confirmation. Full production release/promotion is
+not claimed. Application/runtime credentials remain private; the CI identity cannot replace them.
+The unified entry supports normal deployment, optional --env-file and config-only; backend precedes
+frontend with durable reservation, health checks, retained artifacts and guarded paired recovery.
+See [the runbook](unified-staging-deployment.md) for precise limitations and prepared repair commands.
 
-Accepted operational features are Flyway, versioned releases, backup/restore, health/watchdog
-and the shop admin pattern. Backups need consistency, retention, off-server/encryption choices
-and restore tests. Code rollback does not undo schema migrations; design compatibility/recovery.
+## Latest frontend implementation
 
-## Remaining decisions and exclusions
+Shared light-grey buttons and smaller responsive page titles are implemented. Profile and product
+row actions align. Google-only account dialog/popup and centered product-edit modal reuse existing
+backend auth/CRUD semantics. Admin Add product, Categories and Manage orders are ordinary links to
+separate routes; the old inline Add/category blocks and scroll-to-edit workaround are superseded.
+Latest local run:31 frontend tests and TypeScript/Vite build passed. No backend/dependency changes,
+new CI release or deployment is claimed. Manual acceptance remains in app-verification.md.
 
-Open for the appropriate later phase: exact hosting names/resources, staging design, deployment
-access, GitHub workflow/protection capabilities, backup frequency/retention/off-server location,
-monitoring and recovery objectives. Repository name/visibility, stack, currency, cart persistence
-and cancellation rules are already decided above.
+## Next goals and scope
 
-No password registration/reset, real payment collection, support mailboxes, PDF/TSV exports,
-visitor tracking, genetics, AI interpretation, queues, microservices or separate public-demo
-mode. No Docker/Kubernetes by default. Old repositories remain references; SNPVars is read-only.
+1. Browser-check the local UI changes and confirm the prepared logging/home-parent repairs; do not
+   redeploy the successful old release just to correct its local response-format error.
+2. Review uncommitted frontend/operational work, integrate operational tests with CI and commit/push
+   only when authorized. Remote UI publication requires new successful CI artifacts, not a local build.
+3. Continue phase 6: manually triggered GitHub Actions delivery using restricted SSH and AWS OIDC.
+4. Complete remaining browser/recovery acceptance and later backup/restore/monitoring work deliberately.
+5. Revisit deferred dependency findings separately; no framework upgrade has been performed here.
+
+This documentation update authorizes no external changes. Keep SNPVars read-only and preserve the
+working staging installation. No real payments, password registration/reset, support mailboxes,
+exports, visitor tracking, genetics/AI features, queues or microservices. Docker/Kubernetes,
+Terraform and additional CI platforms are separate optional future decisions.
+
+Inventory follow-up: restoring deleted samples and setting every stock value to100 remains pending
+confirmation of local versus staging target. Preserve existing catalogue/account/order data meanwhile.

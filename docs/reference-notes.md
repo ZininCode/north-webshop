@@ -1,10 +1,10 @@
 # Reference inspection notes
 
-> **Historical reference inspection, not the current implementation plan.** The current app uses
-> React/TypeScript/Vite, Java 21/Spring Boot/Gradle and `.properties`. Google sign-in is user-confirmed;
-> latest routing checks passed 19 unit/API and 21 frontend tests; the preceding MySQL run passed 15 tests.
-> See [current status](implementation-status.md) and the reconciled [application plan](project-plan.md).
-> Old Angular/Maven observations below describe the references only. No external action is authorized.
+> **Historical reference inspection, not the current implementation plan.** Old Angular/Maven
+> observations below describe reference repositories only. North Trade now uses React/TypeScript/
+> Vite, Java21/Spring Boot/Gradle and .properties, with implemented staging delivery. See
+> [current status](implementation-status.md) and [current goals](devops-plan.md) for evidence and scope.
+> Historical inspection does not authorize external actions or further reference-project access.
 
 Inspected 29 November 2026 from temporary Git clones. These findings describe source inspection,
 not a successful runtime test, vulnerability assessment, or production verification.

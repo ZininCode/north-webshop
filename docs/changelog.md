@@ -1,11 +1,500 @@
 # Change history
 
+## Latest UI documentation reconciled — 2 December 2026
+
+Documentation-only review matched README/status/plans, account/admin guide, browser checklist,
+startup/agent instructions and session handoff to current frontend source. Canonical admin route
+map records separate product creation, categories and orders with shared links; product Edit is
+modal, replacing the old scroll-to-inline-form approach. Add draft is page-local. Styling, Google
+popup/dialog behavior and unchanged backend constraints are described together rather than as
+conflicting incremental 'latest' notes. Historical change entries below remain chronological.
+
+Latest implementation evidence is31frontend tests plus TypeScript/Vite build from the previous code
+task, not a new run. Browser/real-OAuth/CRUD checks remain pending and the UI has not been deployed.
+Logging/home-parent repairs remain prepared, operator execution unconfirmed. Inventory restore and
+stock100 remain pending target clarification; no DB change. Source work is uncommitted and requires
+review/new successful CI before approved publication. No source changes, tests/builds, runtime log
+reads, remote actions, credential inspection, commits or pushes in this documentation task.
+Validation: local Markdown links/anchors, route consistency and whitespace only.
+
+## Separate administration pages — 2 December 2026
+
+Administration now presents Products and stock with ordinary links to Add product
+(/admin/products/new), Categories (/admin/categories) and Manage orders (/admin/orders). Add and
+category forms moved off the listing; shared admin navigation provides return links on all admin
+pages. Product Edit remains modal. Categories/create pages do not request the product listing;
+creation selects an existing category and is disabled when no category exists. API/roles/CSRF,
+stock checks and order-status operations are unchanged. Client-side navigation supports the new
+paths without intercepting API/OAuth URLs; no server or hosting changes were made.
+
+Fresh local validation:31frontend tests and TypeScript/Vite build passed, including3new route,
+page-separation and navigation tests. Real-browser/direct-refresh/CRUD checks remain manual.
+No database changes, backend build, deployment or commit. The earlier request to restore deleted
+sample products and set all stock100 remains pending local-vs-staging clarification; no inventory
+operation has been executed.
+
+## Product editing modal — 2 December 2026
+
+Replaced the off-screen/scroll-to-form product editor with a centered native dialog. It opens with
+selected product values and Name focused; Add product remains inline with a separate preserved
+draft. Existing fields/validation are shared. Successful Save closes/reloads; failures remain in
+the dialog. Cancel, Escape and backdrop dismiss without saving while idle; busy requests disable
+fields/actions/dismissal. Native focus handling returns to the Edit trigger. No backend API, CSRF,
+stock concurrency, order management, reference project or staging changes.
+
+Fresh local validation:28frontend tests passed (including2new dialog rendering/busy/error tests);
+TypeScript/Vite build passed. No browser is available for interactive focus/backdrop/real-save
+checks; those are manual acceptance, not covered by static rendering. No deployment or commit.
+
+## Light-grey buttons and Google sign-in dialog — 2 December 2026
+
+Admin product Edit now reveals the existing populated editor, scrolls its heading into view and
+focuses Name after React commits the selection (including repeated clicks). Reduced-motion users
+get immediate scrolling; busy actions disable Edit. This does not add order-content editing to
+/admin/orders, which only supports details/shipping/cancellation. TypeScript and26frontend tests
+passed; real-browser confirmation and the reported screen path are pending. No deployment.
+
+Admin product rows now use a flexible text column and fixed action columns so Edit/Delete align
+across products, including wrapped names. TypeScript/whitespace checked; no deployment.
+
+Profile actions: the Your orders link now occupies its own paragraph, so Save profile and Sign out
+stack with the same left alignment. TypeScript checked; no deployment.
+
+Button shades were lightened further to #eeeeee at rest and #e2e2e2 on hover; Search and
+secondary hover now share those tokens. Source/whitespace checked; no new tests/build/deployment.
+
+Page titles were also reduced: general h1 2.4rem desktop/2.1rem tablet/1.9rem mobile,
+product titles 2.2rem desktop/1.9rem narrow screens. This CSS-only follow-up used source/whitespace
+checks; earlier test/build results below precede the title-size change.
+
+Changed frontend source: shared button colours now match Home's light-grey Search button across
+other routes. Header/account/cart/protected-route sign-in opens a native dialog styled after the read-only SNPVars
+AuthPanel reference. Google-only login uses a centered desktop popup, same-tab mobile/Safari
+navigation and a blocked-popup fallback. Existing backend OIDC/session/CSRF are reused; bounded,
+cancellable same-origin polling refreshes the parent after login (3 minutes, 5 seconds/request).
+No reference assets, email/password flows, backend code, credentials or SNPVars resources changed.
+
+Fresh local validation: npm test passed 26 frontend tests, including 5 new popup/fallback/cancel/timeout
+cases; npm run build passed TypeScript/Vite. Test windows/session responses are synthetic. No browser
+is available for visual/native-dialog/live Google checks; those remain manual. No backend tests/build,
+deployment, CI-artifact replacement, commit or push. Generated frontend dist remains ignored.
+
+## Documentation and goals reconciled — 2 December 2026
+
+Reviewed the working tree, existing CI workflow, delivery interfaces and prior reported evidence.
+The project contains substantial operational implementation, not just tests; backend/frontend/workflow
+source have no pending diff, while most delivery scripts/tests/docs are still uncommitted. HEAD is
+2b6783b5761420cd810bc0103a3209fc15ada3f8. No GitHub query or commit/push occurred.
+
+Reconciled current status, handoff, README, application/DevOps plans, CI guide, startup/agent notes
+and relevant runbook introductions. Replaced the obsolete staging-unimplemented roadmap with the
+agreed delivery phases 1–6, measurable next goals and remaining acceptance. The first unified run
+is correctly recorded as operator-confirmed completed, with backend no-op, frontend/invalidation/
+27 public checks and durable completion; the local JSON error is not marked a failed deployment.
+Logging and parent-0711 repairs remain prepared, execution unconfirmed. Full config/concurrency/
+interruption/upgrade/rollback/reboot/restore live coverage is not inferred.
+
+Recorded next gates: confirm targeted repairs; review/commit source only when requested; add
+operational regressions to hosted CI (current ci.yml only has backend/frontend jobs); then phase 6
+workflow_dispatch CD with restricted SSH/AWS OIDC. Automatic main delivery and broader recovery/
+production work remain later decisions. Deferred dependency findings are not presented as fixed.
+Historical test counts retain their provenance/overlap; none were rerun for this docs-only task.
+Validation: local document links/anchors, consistency and whitespace. No builds, deployment, actual
+credential inspection or AWS/VPS changes. This changelog is the project progress log, not a new
+runtime/system log or monitoring service.
+
+## Targeted logging/identity-parent repair prepared — 2 December 2026
+
+Operator read-only diagnostic confirms operation945c70e2a01e461aa968d500dac2675f completed, no active
+reservation and correct backend/frontend pointers. The live deployment succeeded. Installed helper
+still logs verify_active to stdout (local stderr fix already tested). Identity parent root:root0700
+blocks both known root:root0755 homes. Prepared two operator steps: existing --helpers-only update
+(installs stderr fix, protected helper backup; no policies/keys/services/directory-mode changes), then
+repair_staging_identity_parent.py. The new shared provisioning function explicitly fchmods0711 after
+ownership/content/no-symlink checks, unaffected by umask077. Repair requires exactly both empty
+root-owned0755 homes and reviewed parent modes; changes only parent, uses existing pinned admin SSH,
+shared flock and no-active-reservation check. Fourteen focused tests pass (8identity,4completion,
+2helper-only preservation); no unrelated tests/app builds or remote execution/commit/push. Existing
+SSH restrictions/keys/sudo/credentials/services remain untouched. Await operator repair/verification.
+
+## First live unified run: completed-response parsing defect — 2 December 2026
+
+Operator reports CI retrieval verified, current backend readiness/no-op passed, frontend publication,
+completed invalidation and all27 public checks passed. Operation945c70e2a01e461aa968d500dac2675f then
+returned invalid structured response; --status showed active:null. Source establishes finish calls
+verify_active, whose progress print polluted stdout before the final JSON. The client reached JSON
+parsing only after SSH exit0; finish saves completed/pointer state and removes the reservation before
+returning that JSON. This strongly establishes successful server completion, not a deployment failure;
+the authoritative saved VPS record has not been inspected by the agent.
+
+Moved that one progress print to stderr locally; strict JSON parsing is unchanged. Four focused tests
+pass, including real synthetic durable finish/unlock and separate stderr home-warning acceptance.
+No deployment/replay/rollback/reservation release, remote permission change or helper update executed.
+Prepared read-only operator command:
+`bash script/diagnose-staging-access.sh --operation 945c70e2a01e461aa968d500dac2675f`.
+It checks saved completed state/pointer, installed stdout-log source, status stdout/stderr separation
+and identity-home ancestor modes/as-user traversal. No runtime configuration, secrets or DB reads.
+Home warnings can result from the provisioner's identities-parent mkdir under umask077; actual modes
+await that diagnostic. Requests use SSH-T and capture stderr separately, so a stderr home warning
+cannot explain this JSON stdout contamination. Do not repair permissions or rerun finish/deployment.
+The local log-stream fix needs a separately authorized helper update later, after state review.
+
+## Helper-only update preparation — 2 December 2026
+
+Operator requested the command only; no update executed. Reviewed helper-only path now strictly
+validates existing root:root0755 helper directories without chmod/creation, requires existing accounts
+and policy, and prints the retained root-only helper backup path. Two focused permission-preservation/
+reject-without-repair tests pass. No remote calls, artifact deployment, service/policy/key changes,
+commit or push. Next: operator helper-only execution, then restricted authorization verification.
+
+## Unified staging deployment — 2 December 2026
+
+The operator confirms backend/frontend staging, Google OAuth, synthetic catalogue and administrator
+access work. Phase 4 is complete: both restricted SSH identities passed live authorization and
+forbidden-operation checks, helper-directory permissions were repaired and northtrade.service is
+enabled at boot. These are operator reports, not a new agent remote inspection. The deployed CI
+release is 2b6783b5761420cd810bc0103a3209fc15ada3f8, successful run46494995206. Explicit/latest artifact
+retrieval and local archive/manifest inspection were previously verified; downloaded data stays ignored.
+
+Phase 5 is now implemented locally in deploy-staging.sh/deploy_staging.py. It reuses the CI resolver,
+restricted backend/frontend/configuration components, exact artifacts, backups, Flyway checks,
+atomic backend activation and guarded rollback. Three normal/configuration modes, explicit CI run,
+durable actor-bound VPS reservation, retained frontend archives, partial-failure state, frontend
+resume and compatible paired rollback are implemented. Omitted --env-file preserves runtime
+configuration; configuration-only does not use GitHub/artifacts/AWS. Backend precedes frontend;
+full CloudFront invalidation/wait and exact-byte public checks remain. No app build is performed.
+
+Root protocol/dispatcher/operation helpers require a reviewed one-time --helpers-only update before
+live phase5 use. That administrative maintenance preserves users/keys/SSH/sudo/environment/service
+settings; routine deployments use restricted identities without personal sudo. No update, deployment,
+VPS/AWS change, rebuild, commit or push occurred in this task. Phase6 workflow_dispatch/OIDC and
+subsequent automatic delivery remain unimplemented and unauthorized for execution.
+
+Validation: 204 focused/component tests pass (30 pipeline,80 backend,25 configuration,15 frontend,
+19 authorization,17 provisioning,6 resolver,12 release). One opt-in MySQL/Flyway test skipped: no SQL
+or migrations changed. Actual flock inheritance is tested locally; SSH/systemd/AWS use fixtures.
+Shell/Python syntax, whitespace and relevant documentation links pass. No live phase5 result claimed.
+
+See [unified deployment/live-validation plan](unified-staging-deployment.md) for commands, privileged
+helper update and limits. Persistent reservation has no automatic expiry. Ambiguous backend/config
+interruption needs operator review; frontend recovery requires prior publisher stopped. No DB
+restore/force rollback or retention cleanup. First frontend baseline requires its CI metadata and
+available trusted artifacts; raw AWS/admin operations are outside cooperative script locking.
+Previous operational investigations and test histories are consolidated in [changelog](changelog.md).
+
+## Confirmed gateway directory-mode fix — 2 December 2026
+
+Operator confirms CI SSH authentication and root capabilities pass; root:root0700 libexec/helper
+directories block CI traversal/unprivileged gateway. Provisioning now explicitly sets only the two
+helper directories0755 using no-follow directory FDs after root:root/non-writable checks. Other
+ancestors remain untouched. Six focused regressions pass, including umask077. Added operator-only
+`python3 script/repair_staging_helper_permissions.py`: pinned personal-admin SSH/sudo, both existing
+targets checked before fchmod, no recursion/chown/policy/service/deployment changes. A private shared
+libexec containing unrelated entries stops for review before either mode is changed. No agent remote
+repair, unrelated tests, keys/credentials changes, provisioning retry, deployment or commit. Operator
+repair and subsequent authorization verification remain pending.
+
+## CI capabilities failure: targeted gateway diagnosis — 2 December 2026
+
+Operator reports CI identity capabilities exits 1, before the protected local key is involved.
+Agent setup is not the explanation. Source reveals provisioner umask077 plus mkdir0755 can create
+root-only0700 helper directories; five focused tests reproduce mode masking and validate sanitized
+CI-authentication/gateway/dispatcher diagnostics. Actual VPS component/modes remain unconfirmed.
+Added diagnose-staging-access.sh --gateway: captures CI OpenSSH auth/remote-exit markers, then
+personal admin sudo for metadata/access and read-only nt-capabilities probes at gateway and sudo
+layers. No staging.env/credential/DB reads, remote uploads or mutations. No agent remote calls,
+provisioning fixes/retries, permissions changes, unrelated tests, deployment or commit. Await
+operator output before correcting the confirmed target. See the provisioning guide.
+
+## Provisioning succeeded; verification diagnostics improved — 2 December 2026
+
+Operator confirms restricted SSH provisioning and boot enablement succeeded. Authorization verifier
+returned its old generic error; the exact failed identity/stage remains unknown. BatchMode=yes
+prevents SSH passphrase prompting: encrypted local key needs ssh-agent/ssh-add; unencrypted CI key
+does not. IdentitiesOnly still permits the agent to sign with the selected key. No SSH options or
+server restrictions weakened. Verifier now reports identity/stage and static sanitized authentication,
+host-key, sudo, JSON/status, timeout and forbidden-operation errors without remote output leakage.
+Ten focused synthetic verifier tests pass; no unrelated checks, actual key/agent inspection, remote
+operations, provisioning, key regeneration, deployment or commit. Operator should ssh-add the existing
+local key (start agent only if absent) and rerun verification; keep administrative recovery access.
+
+## Sudo validator fixed; provisioning retry prepared — 2 December 2026
+
+Operator confirms sudo 1.9.15p5 native NOSETENV/NOPASSWD reordering, wrapped command and exact empty
+arguments, and successful SSH/sudo file rollback/syntax checks. SSH reload/boot enablement were not
+reached. Provisioning now validates the complete normalized C-locale grant section: exactly one
+root-only dispatcher, NOPASSWD+NOSETENV in either order, empty arguments, no additional commands or
+grants. Generated sudoers privileges unchanged. Retained accounts can resume without the completion
+marker only after strict shell/home/UID/GID/group/password-status/root-owned policy/key checks before
+helper replacement. Valid existing keys/policy are not rewritten and passwords are not reset.
+17 focused regressions pass, including native rendering and both identities; syntax/compilation and
+whitespace checks pass. No unrelated tests/diagnostics repeated, remote changes, key generation,
+deployment or commit. Use the same provisioning command/public keys/verified host fingerprint in
+[the guide](staging-access-provisioning.md); corrected live provisioning/authorization remains pending.
+
+## Restricted staging authorization — 2 December 2026
+
+Phase 4 implemented locally: separate northtrade-ci and northtrade-config identities, closed forced
+SSH gateway, zero-argument NOSETENV passwordless dispatcher, root-owned installed helpers and
+checksummed data-only transport. CI cannot invoke configuration replacement, including through
+combined deployment tickets. Restricted backend transport is opt-in with --restricted-ssh; legacy
+first deployment/personal sudo remains available without broader sudo grants. Configuration clients
+now use the closed protocol and pinned dedicated keys.
+
+One administrative provisioning entry prepares accounts/public keys/helpers/scoped SSH/sudo policy,
+checks effective permissions and unchanged administrator SSH settings, reloads SSH and enables
+northtrade.service without starting it. Independent host fingerprint required. Read-only post-setup
+verification checks both identities and forbidden operations. No actual provisioning, credentials,
+VPS changes, deployment, rebuild or commit occurred. See [provisioning guide](staging-access-provisioning.md).
+
+Validation: 19 authorization/transport tests, 25 configuration tests, 80 deployment regressions,
+12 backend release unit tests passed; the opt-in MySQL/Flyway test was skipped (DB logic unchanged).
+Local visudo validates the exact sudo rules; shell syntax/Python compilation passed. Local sshd is
+unavailable: VPS sshd validation, live key/sudo checks and boot enablement remain pending operator
+provisioning. Unified deployment and GitHub Actions CD remain later phases.
+
+## Private staging configuration management — 2 December 2026
+
+Phase 3 implemented locally: public script/staging.env.example with empty credential fields;
+manage-staging-config.sh/Python local component; fixed-path root-owned-helper sources and an example
+caller policy; optional backend --upgrade --env-file integration. Omitting the file preserves the
+existing path without any configuration read/transfer. --config-only performs no artifact retrieval,
+JAR deployment or AWS calls. Private user files must be outside Git with owner-only permissions.
+
+Reuses native systemd validation, bounded application DB/grant-isolation checks and Flyway state.
+Stdin-only non-PTY SSH targets only an installed helper, never client-uploaded sudo code. Protected
+root-only backups, root:root 0600 atomic replacement, shared locks, one normal backend restart,
+local/public readiness, guarded configuration rollback and candidate cleanup are implemented.
+Changed Google credentials require operator verification before rollback; old DB credentials must
+still validate. Combined updates bind config state into the backend transaction and restore it
+before compatible code rollback. Unknown/migrated/concurrent states fail closed without DB restore.
+
+Verification: 25 synthetic configuration tests, 80 deployment regressions and 12 release unit tests
+passed; the existing optional MySQL integration test was not rerun (no new SQL). Filesystem, transfer,
+identity, lock, cleanup and single-restart cases are local; systemd/SSH/native DB operations are mocked.
+No actual credentials, VPS/AWS access, artifact rebuild/download/deployment or commit occurred.
+
+Remaining: phase 4 must install the fixed root-owned helpers and caller authorization before any
+live config operation; no SSH identities/sudo permissions were provisioned. The unified entry and
+CD workflow remain later phases. See [configuration management](staging-configuration-management.md).
+
+
+## Live artifact retrieval verified — 2 December 2026
+
+User configured a repository-read token privately in WSL, ran explicit CI run selection and automatic
+latest-successful selection, then unset GH_TOKEN. Agent inspected the two generated local bundles
+without authenticating again or making GitHub/VPS/AWS requests. Both complete resolver manifests
+identify ZininCode/north-webshop, .github/workflows/ci.yml, run 46494995206, attempt 1 and commit
+2b6783b5761420cd810bc0103a3209fc15ada3f8. Manifests are identical. Resolver publication occurs only
+after its successful run/provenance checks, both payload validations and final run-attempt recheck.
+
+Agent independently recomputed both ZIP and internal payload SHA-256 values in both directories.
+All match their recorded GitHub digests/internal SHA256SUMS, deployment manifests and previously
+verified CI payload hashes. Backend artifact ID 15414840787; frontend artifact ID 15413387979.
+No unexpected files; artifacts/ remains Git-ignored. Manifest paths:
+artifacts/live-explicit-46494995206/deployment-manifest.json and
+artifacts/live-latest-successful/deployment-manifest.json.
+
+This supersedes the earlier missing-authentication blocker for these operator-run live retrievals.
+Authentication was used by the operator's resolver process, not inspected by the agent. Automatic
+selection resolved to this run at retrieval time; no new claim about GitHub's current latest run.
+No downloads/offline tests repeated, application rebuild, deployment, VPS changes or commit.
+Next planned work still requires review: phase 3 configuration management; first staging upgrade/
+rollback and later restricted identities/unified deployment/CD remain separately gated.
+
+
+## Live artifact verification blocked by authentication — 2 December 2026
+
+Agent invoked the real resolver in both requested modes: explicit CI run 46494995206 to
+artifacts/live-explicit-46494995206 and automatic latest-successful to
+artifacts/live-latest-successful. Both exited 1 at the authentication gate: GH_TOKEN and
+GITHUB_TOKEN absent, gh CLI not installed. No token values inspected/printed. Neither attempt
+reached the GitHub API or downloaded artifacts/generated a manifest. Run selection, availability,
+provenance and download/checksum success remain unverified live; prior offline results are historical
+and were not rerun. No source changes, rebuild, VPS/AWS access, deployment or commit in this task.
+
+Next: operator supplies a short-lived fine-grained token restricted to this repository with Actions
+read permission through hidden WSL terminal input, then runs both modes in that same shell. An
+export in another terminal does not propagate into the already-running agent environment. Do not
+paste tokens into chat, command arguments, tracked files or staging.env. See
+[release delivery](staging-release-delivery.md#live-authentication-setup).
+
+
+## CI artifact retrieval and backend upgrades — 1 December 2026
+
+User confirms staging backend/frontend/OAuth/catalogue/admin working. Phases 1/2 implemented locally:
+script/resolve-staging-artifacts.sh selects successful trusted main ci.yml runs (latest or explicit ID),
+retrieves matching backend/frontend ZIPs, verifies API provenance/digests/internal checksums and writes
+an ignored deployment manifest. GitHub APIs/downloads are mocked in this task; no live retrieval claim.
+Existing backend scripts add --upgrade and --rollback while preserving first-deployment/resume modes.
+Protected immutable releases, consistent pre-upgrade backups, atomic activation, target-JAR Flyway
+checksums/history, local/public readiness and private previous-release state are reused/generalized.
+
+Automatic/explicit rollback requires unchanged configuration/history and no pending migrations before
+candidate startup; equal history alone cannot exclude partial MySQL DDL. Unsafe rollback stops only
+North Trade and retains state for review; no DB restore/reset. Existing app records and environment
+are preserved. Personal sudo remains; root-owned helper provisioning/config updates/unified entry/CD
+are deferred. Last planning-task boot check was disabled; not changed or rechecked this task.
+
+Verification: 6 mocked artifact tests, 80 deployment tests, 15 frontend tests, 12 release unit tests
+and one actual isolated MySQL/Flyway test pass. Flyway libraries came from the existing verified CI
+JAR, not a rebuild. No real SSH/AWS/deployment/remote changes, identity provisioning or commit.
+See [release delivery](staging-release-delivery.md) for commands, scope and remaining verification.
+
+
+## Targeted staging admin helper — 1 December 2026
+
+An explicitly identified staging account was authorized for ADMIN. SSH works but sudo requires
+interactive input; no remote account inspection/promotion was performed. Added
+script/grant-staging-admin.sh and a staging-only transactional helper: exact unique persisted Google
+identity, locked id/issuer/subject-scoped update, no-op for existing ADMIN, reject missing/ambiguous/
+non-Google accounts, private database output suppressed. No restart needed. Five offline tests and
+syntax/transaction checks pass. Operator run pending; no account details recorded here. See
+[account setup](accounts-and-orders.md#staging-operator-helper). No commit or infrastructure change.
+
+
+## Prepared synthetic staging catalogue initialization — 1 December 2026
+
+User reports staging frontend/backend, SPA routing and Google login working. Added
+`script/initialize-staging-catalogue.sh --yes` with a root-side helper: reuse the active JAR's existing
+seed, preflight ID/name/data conflicts using temporary MySQL tables, stop only North Trade, create
+a protected staging DB backup, atomically append only the approved Flyway locations, preserve all
+credential bytes/google profile, restart and verify seed history, 8 expected categories/14 synthetic
+products and local/public readiness. Existing catalogue stock and other records are preserved.
+No automatic database repair/restore; failures after stop require operator review.
+
+Runtime validator accepts the explicit schema-plus-local-data location without enabling local profile.
+Backend Flyway V1/V2 verification now permits successful repeatable history rows while rejecting
+failures. Source application resources/seed and deployed artifacts remain unchanged. See
+[catalogue initialization](staging-catalogue-initialization.md) for the execution command/limitations.
+
+Verification: 12 catalogue unit tests plus one isolated socket-only MySQL test pass; 78 existing/
+extended deployment tests pass. Local test initially hit sandbox startup restrictions and a temporary
+SQL query issue, corrected and validated in the successful isolated run. No app rebuild, live DB use,
+remote changes, initialization, credential edits, SNPVars changes or commit performed this task.
+
+
+## CachingOptimized compatibility — 1 December 2026
+
+Operator reports frontend preflight reached the intended AWS-managed CachingOptimized policy,
+with MinTTL=1 second; this supersedes the earlier operator-run access blocker. Updated the frontend
+validator to accept HTML/root minimum TTLs of zero or one second, preserving rejection of larger
+values and existing routing/header checks. A one-second edge-cache minimum despite no-cache is
+explicitly accepted; index.html still receives no-cache, assets precede index, /* invalidation and
+completion wait and exact public-content/header verification remain unchanged. No custom policy
+is needed. No AWS calls/configuration changes, rebuild, deployment or commit in this task.
+
+Verification: 15 offline frontend tests pass, including managed-policy acceptance and rejection of
+HTML MinTTL >1; shell/Python syntax, local artifact --check-only and whitespace/link checks pass.
+See [frontend deployment](staging-frontend-deployment.md).
+
+
+## Prepared first frontend staging deployment — 1 December 2026
+
+User reports backend successfully deployed, local/public health and Flyway V1/V2 passing. No new
+backend execution/check performed by the agent. Added script/deploy-staging-frontend.sh with shared
+Python implementation and 14 offline tests. It uses the existing verified CI ZIP (27 static files),
+checks payload SHA-256, uploads static assets before index.html, applies per-file Cache-Control,
+invalidates staging CloudFront, waits and checks public bytes/headers. No S3 deletion or rebuild.
+Supports --yes, --check-only, --preflight-only and existing AWS credential providers for future CD;
+no workflow implementation. See [frontend deployment](staging-frontend-deployment.md).
+
+AWS CLI/STS authentication works, but the selected SMTP-named IAM identity gets S3 HeadBucket 403
+and CloudFront GetDistribution/GetDistributionConfig AccessDenied. Permissions and live cache
+compatibility remain blocking/unverified. No AWS write or permission/policy change performed.
+The script stops before upload when read access or minimum-TTL/header policy compatibility fails.
+Real artifact local verification and 14 mocked offline tests pass; no frontend deployment or commit.
+
+
+## Prepared activation resume — 1 December 2026
+
+The operator's sudo diagnostic confirms no main-process start, no journal entries, empty staging
+schema/no Flyway history, verified retained release/JAR and protected backup, and absent current.
+Systemd v255 source confirms ResetFailedUnit does not load an unloaded unit and can return
+NoSuchUnit; systemctl propagates that failure. Inactivity alone is not an error. This explains a
+credible failure mechanism at the old unconditionally fatal reset, but its discarded stderr means
+the historical command/error cannot be proven from available records.
+
+Startup now skips reset-failed when inactive; only a genuinely failed service requires reset.
+Added `script/resume-staging-backend.sh --yes`: code-only upload, interactive sudo (or explicit
+batch option), existing immutable release/CI metadata/JAR hash and protected original dump/hash/
+completion checks, absent current/PID 0/free port and still-empty staging DB. No native credential
+probe, JAR upload/reinstall or new backup in resume mode. Existing unit/Java/path/configuration
+security guards, deployment lock, atomic activation, bounded local/public readiness, Flyway V1/V2,
+reference-origin checks and recovery remain. Startup errors print safe systemd exit metadata and
+attempt-scoped journal categories before stopping only North Trade/removing its matching pointer.
+A subsequent failure that migrates the DB blocks this empty-schema resume; review it separately.
+
+Verification: 76 offline tests passed; shell/Python syntax, whitespace and local resume --check-only
+passed. Test transport uses stubs; no real resume, SSH diagnostic, restart, rebuild, DB/credential/
+SNPVars changes or commit performed this task. See [deployment guide](staging-backend-deployment.md).
+
+
+## Failed activation investigation — 1 December 2026
+
+User reports preflights/backup complete, followed by stop/remove-current recovery. Read-only SSH
+inspection found inactive/dead, PID 0, no recorded main-process start/exit timestamps and no journal
+entries readable by the SSH account. Uploaded JAR still matches the reviewed CI hash; uploaded
+helper matched the pre-edit local helper. Exact cause remains unconfirmed: old reset-failed/start
+stderr was discarded. No service/configuration change is justified by speculation.
+
+Added read-only interactive-sudo `script/inspect-staging-deployment.sh` and server-side filtered
+journal/release/hash/backup/Flyway metadata inspection. Protected-state results await operator run.
+Deployment now reports stages and sanitized systemctl errors before unchanged recovery. Original
+release/nonempty-schema guards and --yes retained. Safe retry is documented but blocked pending
+root report and reviewed resume handling; do not delete retained state to bypass guards. Sixty-five
+offline tests pass. No deployment/restart/rebuild/DB change/SNPVars change/commit in this task.
+See [deployment guide](staging-backend-deployment.md).
+
+
 Dated summaries of meaningful changes. This is not a release/deployment record.
 For what exists now and its verification limits, read [current implementation status](implementation-status.md).
 Entries record implementation history, including initial source commit `ba7c9c1`.
 No formal release or external deployment has been performed.
 
+## 2026-12-01
+
+- Fixed MySQL grant validation false negatives from batch-output backslash escaping. Use --raw,
+  respect partial_revokes when interpreting underscore patterns, preserve strict schema/global/role
+  isolation, and emit allowlisted reason codes. Sixty-one offline tests passed, including the exact
+  reported escaped staging grant and malicious/broad scopes. User-reported credentials/native
+  connectivity already pass; no secret re-entry, grants, config edits, deployment, rebuild or commit.
+
+- Added authoritative native EnvironmentFile credential-presence/DB diagnostics and an explicit
+  hidden-input helper for genuinely missing fields. Preserve existing settings/credentials and
+  permissions; verify a protected candidate before atomic save and refuse concurrent edits.
+  No actual helper execution or staging configuration change by the agent.
+- Confirmed mysqldump's unsupported --connect-timeout flag on the VPS (option parsing exit 7),
+  removed it from diagnostic/backup commands, retained dump safeguards/deadlines and added sanitized
+  error categories without granting privileges. Corrected flags parse successfully, no dump run.
+- Fifty-three offline tests and exact CI artifact local-only validation passed. Protected native
+  results remain pending. No deployment, rebuild, DB reset, SNPVars changes or Git commit.
+
 ## 2026-11-30
+
+- Added aggregate read-only staging diagnostics and shared value-redacting runtime policy. Report
+  legacy rejection names separately from current blocking rules; check service/Java/filesystem,
+  database/grants/backup access and HTTPS without installing or starting the app. Corrected exact-
+  string JDBC/standard-override assumptions and added safe native-probe rule diagnostics. Added
+  --yes authorization with retained interactive sudo; --yes --non-interactive prepares future CD.
+  Thirty-nine offline tests and real artifact local-only validation passed. Protected VPS report
+  remains pending; no private configuration copied/edited, deployment, rebuild or Git commit.
+
+- Corrected manual staging preflight compatibility after read-only inspection confirmed the
+  intended explicit OpenJDK 21 executable and /var/lib/northtrade working directory. Retained exact
+  executable/argv/JAR validation and added selected-binary and state/config-location safeguards.
+  No unit changes. Twenty-three offline tests, syntax/security checks, actual-unit parser validation
+  and real CI artifact --check-only verification passed. Inspected retained upload without changing
+  it; no release installation/service startup/migrations occurred before the original rejection.
+
+- Added reusable manual first-backend staging scripts with CI artifact/commit/checksum parameters,
+  explicit confirmation and direct interactive SSH sudo, plus an opt-in noninteractive calling mode
+  for future CD reuse. Preserved immutable versioned releases, checksum verification, strict private
+  preflights, database backup, Flyway checks, bounded readiness and first-release failure recovery.
+  Added ignored artifact/temp paths, documentation and 15 passing offline tests; shell/Python syntax
+  and real CI ZIP local-only verification passed. No deployment or commit in this implementation task.
+- Recorded the preceding deployment attempt stopping at password-required sudo, before upload or
+  service/database changes; existing SNPVars origin health returned HTTP 200 in a read-only check.
 
 - Added anonymous GET `/api/health` with Spring readiness and actual MySQL validation, exact
   UP/200 or DOWN/503 JSON, no-store responses and unchanged security for other methods/routes.

@@ -17,7 +17,8 @@ are needed. The workflow tests/builds; it does not deploy.
 Jobs have timeouts, repository permissions are `contents: read`, checkout does not persist Git
 credentials, and actions are pinned to verified commit SHAs. Gradle and npm dependencies are cached.
 Newer runs for the same ref cancel obsolete runs. Pull requests use `pull_request`, not privileged
-`pull_request_target`. No production secrets or deployment access are configured.
+`pull_request_target`. This CI workflow itself contains no VPS deployment steps or AWS OIDC setup. Restricted deployment
+identities exist on staging, but they are not yet wired into an Actions CD workflow.
 
 ## Reports and artifacts
 
@@ -42,16 +43,30 @@ Only selected build/report paths are uploaded; private overrides and the full re
 Local preparation on 29 November 2026 passed actionlint 1.7.12, a clean `npm ci`, 21 frontend tests,
 TypeScript/Vite build and 15 rerun isolated MySQL tests. Gradle reused the unchanged 19 unit/API
 results and rebuilt the backend JAR. This does not establish the hosted run result.
-Hosted runner provisioning, download availability, account Actions allowances and repository
-Actions policy are verified by the first GitHub run. If blocked, inspect the run's actual message.
+Subsequently the operator confirmed successful run 46494995206 for commit
+2b6783b5761420cd810bc0103a3209fc15ada3f8. Both explicit/latest artifact retrieval were exercised and
+the downloaded manifests/checksums inspected locally. The first unified live deployment later
+completed with those release components; see [current status](implementation-status.md). No fresh
+GitHub query was made by the documentation review.
 
 The fresh `npm audit --json` reported 8 vulnerable packages: 2 low, 1 moderate and 5 high.
 Affected packages: `@babel/core`, `baseline-browser-mapping`, `browserslist`, `esbuild`, `nanoid`,
 `postcss`, `source-map-js`, and `vite`. These are frontend build/development dependencies;
 exposure and compatible updates need assessment. No dependencies were upgraded in this CI task.
 Audit is not an enforced CI gate in this first tests/build workflow, and passing CI is not a security
-clearance. Staging, production hosting, deployment, backups and rollback remain separate future work.
+clearance. Staging, deployment scripts, pre-deployment backups and guarded rollback are now
+implemented; broader live recovery/restore acceptance remains. Findings above are historical audit
+results, not a new advisory scan.
 
 Action references: [checkout](https://github.com/actions/checkout),
 [setup-java](https://github.com/actions/setup-java), [setup-node](https://github.com/actions/setup-node),
 and [upload-artifact](https://github.com/actions/upload-artifact).
+
+## Next CI/CD work
+
+Source inspection confirms only backend/frontend jobs in ci.yml. The operational Python/Bash
+regression tests are currently local evidence and need a reviewed hosted job before CD relies on
+them. Most operational scripts/tests/docs are still uncommitted; review and commit/push only when
+authorized. Phase 6 will add workflow_dispatch delivery using verified artifacts, restricted SSH and
+AWS OIDC. No CD workflow exists today; automatic main delivery is a later decision. See the
+[phased plan and acceptance goals](devops-plan.md).

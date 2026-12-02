@@ -17,9 +17,54 @@ Repository: [ZininCode/north-webshop](https://github.com/ZininCode/north-webshop
 by the user. The first source commit (`ba7c9c1`) was pushed successfully to `main`; SSH origin
 is configured and local main tracks origin/main.
 GitHub Actions CI is configured in [.github/workflows/ci.yml](.github/workflows/ci.yml);
-see [CI checks and artifacts](docs/ci.md). No deployment is configured. SNPVars remains an independent read-only reference.
+see [CI checks and artifacts](docs/ci.md). No automated deployment is configured. SNPVars remains an independent read-only reference.
+
+## Current interface and admin pages
+
+The latest frontend changes are local and uncommitted: smaller page titles, lighter grey buttons,
+aligned profile/product actions, a Google sign-in dialog and modal product editing. Admin navigation
+uses separate pages:
+
+| Path | Purpose |
+| --- | --- |
+| /admin | Products/stock list, aligned Edit/Delete actions; Edit opens a populated modal |
+| /admin/products/new | Add product form and clear action |
+| /admin/categories | Add, rename and delete categories |
+| /admin/orders | View orders/details, ship or cancel placed orders |
+
+These pages remain admin-only. Shared links support navigation between them. The old inline editor/
+scroll workaround is superseded; order contents/prices are not editable. Google sign-in uses a desktop
+popup with session refresh and a same-tab mobile/Safari/blocked-popup fallback. Backend auth is
+unchanged. Latest local evidence: **31 frontend tests and TypeScript/Vite build passed**; browser,
+refresh and real OAuth/CRUD acceptance is still listed in the [checklist](docs/app-verification.md).
+These UI changes are not in the previously deployed CI artifact and have not been deployed.
+
+## Staging deployment
+
+The operator confirms working backend/frontend/OAuth/catalogue/admin staging and completed restricted
+SSH authorization/boot enablement. The [unified deployment](docs/unified-staging-deployment.md) is implemented and its first live run
+completed, including frontend publication and 27 public checks (operator-reported). A logging fix
+and home-parent repair are prepared; their execution is not yet confirmed. Normal deployment
+retrieves exact artifacts from a successful CI run:
+
+```bash
+bash script/deploy-staging.sh --yes
+```
+
+Use --ci-run-id RUN_ID for reproducibility; optional --env-file supplies your external private
+configuration. --env-file with --config-only performs no artifact retrieval or AWS access. The
+unified flow coordinates backend first, then frontend, durable locking and guarded recovery.
+The [legacy backend guide](docs/staging-backend-deployment.md) remains for exceptional bootstrap;
+do not use first-deployment/resume against this initialized staging database. No automated CD
+workflow exists yet. The [release guide](docs/staging-release-delivery.md) documents resolver details.
 
 ## Database and configuration
+
+See [configuration management](docs/staging-configuration-management.md), the secret-free
+[staging.env example](script/staging.env.example) and [restricted SSH](docs/staging-access-provisioning.md).
+Keep private staging.env outside Git. Routine unified deployments use restricted identities without
+personal sudo; privileged helper maintenance remains administrative. Without --env-file, the working
+VPS configuration is preserved. No phase 5 remote changes were performed by the agent.
 
 Use the existing dedicated webshop database/account, separate from SNPVars. On a fresh setup,
 create a dedicated MySQL database/user with schema/data privileges for Flyway. The app uses
@@ -87,7 +132,7 @@ Keep both processes running and open **http://127.0.0.1:3000**. Vite proxies `/a
 and `/login/oauth2` to backend. Navigation uses clean paths such as `/products/1`, `/cart` and `/account`. Old hash bookmarks
 are converted to clean paths. Vite supports direct page loads and refreshes. Future static hosting
 must serve `index.html` for frontend routes while preserving API/OAuth proxy routes. The dev server is local;
-production hosting is future work. `npm run preview` serves built frontend output locally.
+the staging version is already hosted separately. `npm run preview` serves built frontend output locally.
 
 Google authorized callback:
 
@@ -143,7 +188,9 @@ The database wait is bounded to two seconds. See [health checks and limitations]
 
 First-commit preparation reran 19 unit/API and 15 MySQL tests, 20 frontend tests and both builds:
 all passed. The fresh JAR includes the Google fixes and passed a credential-content check.
-Browser acceptance and fresh install/audit remain; see [evidence/limits](docs/implementation-status.md).
+Detailed browser acceptance and deferred dependency findings remain; see
+[evidence/limits](docs/implementation-status.md). Operational tests currently run locally and are
+not yet included in the hosted CI workflow.
 
 ## Project documents
 

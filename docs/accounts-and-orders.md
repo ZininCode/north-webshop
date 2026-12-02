@@ -1,5 +1,39 @@
 # Accounts, cart and orders
 
+Updated 2 December 2026 to match the current local frontend. The older staging release remains
+separate; no deployment or data mutation was performed for this documentation update.
+
+## Current account and administration interface
+
+| Page | Current behavior |
+| --- | --- |
+| /account | Profile and sign-out actions share the same left alignment; signed-out users can open Google sign-in |
+| /cart and protected pages | Sign-in prompts open the shared Google dialog |
+| /admin | Product/stock list with aligned Edit/Delete columns; no embedded Add/category forms |
+| /admin/products/new | Dedicated product creation form; requires an existing category |
+| /admin/categories | Category creation/rename/delete forms |
+| /admin/orders and /admin/orders/:id | Admin order list/details and permitted status changes |
+
+Shared admin links connect the four administration pages. Client navigation recognizes the new
+paths without intercepting API/OAuth URLs. Existing role checks and backend authorization remain.
+
+Product Edit opens a centered native dialog prefilled with the selected values. Name receives focus;
+Save closes only after success, while errors remain visible inside. Cancel, Escape and backdrop
+close discard unsaved changes while idle; fields/actions/dismissal are blocked during a save. Focus
+returns to the Edit trigger. The old distant/scroll-to-form editor is superseded. Shared Add/Edit
+fields retain validation and expectedStock concurrency checks. Add product lives on its own page;
+its draft is page-local, not persisted across navigation. No order-content editing is implemented.
+
+Google-only sign-in opens a native account dialog styled after the read-only SNPVars reference.
+Desktop opens a centered provider window; same-origin session polling refreshes the parent after
+login, with cancellation and timeout. Mobile/Safari use same-tab OAuth; blocked desktop popups offer
+an explicit fallback. Existing OAuth callback, backend session and CSRF behavior are unchanged.
+No email/password flows, reference data or reference-project changes were introduced.
+
+Latest implementation checks:31 frontend tests and TypeScript/Vite build passed. They cover model/API,
+static rendering and simulated browser navigation/popup behavior, not real native-dialog interaction
+or live Google authentication. See [manual acceptance](app-verification.md). Changes remain local.
+
 Implemented locally on 29 November 2026. See [current status](implementation-status.md) for
 verification limits. This is demonstration checkout: no real payments, tax calculation,
 shipping charges or shipping-provider integration.
@@ -60,7 +94,7 @@ The backend owns the session, rotates its ID on authentication, and checks datab
 private requests. Sessions expire after 30 minutes of inactivity; restarting the backend ends
 in-memory sessions. The session cookie is HttpOnly and SameSite=Lax.
 
-For future HTTPS hosting, set `WEBSHOP_SECURE_COOKIE=true`; the local HTTP default is false.
+Staging HTTPS uses `WEBSHOP_SECURE_COOKIE=true`; the local HTTP default remains false.
 Production proxy, HTTPS and cross-origin hosting configuration have not been implemented.
 Do not expose the local development server as production hosting.
 
@@ -155,3 +189,17 @@ Administrator database role required:
 Validation failures return 400, unauthorized private requests/role/CSRF failures 403,
 unknown/unowned records 404, stock/state/retry/constraint/concurrent-edit conflicts 409.
 No API accepts a customer ID as the caller's authority.
+
+### Staging operator helper
+
+For an explicitly approved email/account, run `bash script/grant-staging-admin.sh --yes EMAIL`
+from the local WSL project terminal. It uses strict SSH and interactive sudo and changes only
+northtrade_staging. A single locked transaction resolves the exact email to one persisted Google
+issuer/subject, rejects zero/ambiguous/non-Google matches and grants ADMIN only to that identity.
+Existing ADMIN is a no-op. No password, subject or other account data is printed. No application
+restart is needed: refresh the account page. The helper does not create accounts or change any
+other role. Sign in with the intended Google account first if it does not yet exist.
+
+Prepared 1 December 2026; the agent's sudo check required an interactive password, so this task did
+not perform the remote role assignment. Five offline tests and syntax/transaction checks passed;
+actual remote success remains pending the operator's terminal run.

@@ -1,24 +1,42 @@
 # Application verification checklist
 
-> **First-commit update, 29 November 2026:** the user now authorizes Git commit/push to private
-> `ZininCode/north-webshop`; the earlier hold on repository work is superseded. Local `main` has
-> SSH origin configured. Google credentials moved to ignored `backend/.private/google.properties`,
-> shared placeholders/imports restored, both launch directories verified. Fresh run passed
-> 19 unit/API + 15 MySQL tests, 20 frontend tests and both builds; JAR credential scan passed.
-> CI is now separately authorized and configured; see [CI](ci.md). Deployment remains
-> unauthorized. User reports local testing without scenario-level results. Fresh audit found
-> eight vulnerable packages; these remain unresolved.
+## Latest frontend evidence and pending browser acceptance
 
+The latest implementation run passed **31 frontend tests and TypeScript/Vite build**. No tests or
+build were rerun for this documentation update. Earlier 26/28-test results are historical subsets,
+not extra tests to add to that count. Current tests use models, static React rendering and simulated
+navigation/popup sessions; native-dialog interaction and real OAuth/CRUD still need a browser.
+Prior operator staging sign-in success describes the deployed version, not all new local controls.
+
+- [ ] Smaller titles and lighter buttons look correct on desktop/mobile, with readable focus/hover.
+- [ ] Profile Save/Sign out align; product Edit/Delete columns remain aligned with long names.
+- [ ] /admin shows products and links; Add product and Categories appear only on their own pages.
+- [ ] New admin paths support direct load/refresh, Back/Forward and shared return links; ordinary
+      users remain blocked from every admin route.
+- [ ] Product create/clear handles existing/no categories and backend validation correctly.
+- [ ] Category add/rename/delete still enforce backend constraints; order details/status actions work.
+- [ ] Product Edit opens the populated modal with Name focused and keyboard focus contained.
+- [ ] Save closes only on success; validation/stale-stock/network failures remain inside the dialog.
+- [ ] Cancel/Escape/backdrop discard edits while idle; dismissal/repeated submit is blocked during save;
+      focus returns to Edit. No scroll to the old inline form.
+- [ ] Account sign-in dialog opens from header, account, cart and protected-page prompts.
+- [ ] Desktop Google completion refreshes the parent and preserves cart/route; mobile/Safari use
+      the same-tab callback. Blocked/cancelled/timed-out attempts have a usable fallback.
+- [ ] Both dialogs fit narrow viewports and close via keyboard without leaving background controls active.
+
+The earlier request to restore deleted products/set stock to100 awaits a local-vs-staging target;
+no catalogue reseed, inventory reset or database inspection/mutation was performed by the agent.
+That request is not a reason to run migrations or test against the live database.
 
 Use only synthetic accounts/data in the new webshop database. No reference-project services,
 credentials or databases. See [current results](implementation-status.md); unchecked items below
 are pending, not claims of completion.
 
-## Existing evidence and next checks
+## Earlier application evidence and next checks
 
 These are recorded results from 29 November 2026, not new runs in the documentation update:
 
-| Scope | Latest applicable result |
+| Scope | Historical result |
 | --- | --- |
 | Backend unit/API | Clean URL change: 19 passed, zero failures/errors/skips: `./gradlew test --no-daemon` from backend/ |
 | MySQL integration | 15 passed, zero failures/errors/skips in the preceding `test localIntegrationTest` run; database code unchanged by subsequent diagnostics/routing edits |

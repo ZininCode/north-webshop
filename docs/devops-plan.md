@@ -1,144 +1,99 @@
 # DevOps and CI/CD plan
 
-> **First-commit update, 29 November 2026:** the user now authorizes Git commit/push to private
-> `ZininCode/north-webshop`; the earlier hold on repository work is superseded. Local `main` has
-> SSH origin configured. Google credentials moved to ignored `backend/.private/google.properties`,
-> shared placeholders/imports restored, both launch directories verified. Fresh run passed
-> 19 unit/API + 15 MySQL tests, 20 frontend tests and both builds; JAR credential scan passed.
-> Superseded for CI: the user subsequently authorized the CI workflow and push. Deployment remains
-> unauthorized and unimplemented. See current status for verification and dependency findings.
+Updated 2 December 2026. This is the current agreed delivery plan; it supersedes the older
+29 November roadmap whose phase numbers and hosting assumptions no longer match the project.
+See [current evidence](implementation-status.md) and [operating guide](unified-staging-deployment.md).
+A plan is not authorization to run external changes.
 
+## Goal and current position
 
-Updated **29 November 2026**. Current stack is Java/Spring Boot/Gradle plus React/TypeScript/Vite
-and MySQL. Earlier Maven/Angular recommendations are superseded. See
-[application plan](project-plan.md) and [implemented evidence](implementation-status.md).
+Deliver the exact North Trade backend/frontend artifacts from successful GitHub Actions CI,
+using the same reusable scripts locally and later from manually triggered CD. Preserve customer
+accounts, orders, administrator access, stock, private runtime configuration and database isolation.
+Learn CI/CD through this working stateful project; Jenkins/GitLab remain possible future callers,
+not extra systems to introduce now.
 
-## Current position and authorization
+CI exists and has produced verified artifacts. Staging is running on its dedicated VPS/systemd/
+MySQL backend and S3/CloudFront frontend. The operator confirms Google OAuth, catalogue, admin,
+restricted SSH authorization and boot enablement work. The first unified deployment completed;
+its backend was already current, while frontend publication/invalidation and 27 public checks passed.
+The saved operation was completed, its reservation absent and both release pointers correct.
+These live results are operator-reported, not a new agent remote inspection.
 
-The local app is implemented; basic Google login is user-confirmed. First-commit preparation
-passed all 19 unit/API + 15 MySQL tests, 20 frontend tests and both builds. Private credentials
-were externalized and the fresh JAR scanned. Clean install/audit subsequently completed during CI
-preparation; eight vulnerable packages remain unresolved. Browser results lack scenario-level detail.
+Two local follow-up fixes are prepared: JSON progress logging to stderr, and a guarded identity-home
+parent repair to root:root 0711. Operator execution/verification has not been reported. Do not treat
+the earlier local response-parse error as a reason to redeploy, replay finish, abandon or roll back.
 
-The user has now authorized the first Git commit/push to private `ZininCode/north-webshop`.
-Local main and SSH origin are configured. The user separately authorized CI creation and push.
-The workflow is implemented; see [CI checks](ci.md). A hosted run has not yet been observed.
-Staging, deployment, health service, backup/restore automation and releases remain unimplemented
-and require separate authorization.
+## Agreed implementation phases
 
-## Learning goals
+| Phase | Deliverable | Current evidence and remaining gate |
+| --- | --- | --- |
+| 1 | CI run selection, artifact retrieval and provenance/checksum verification | Implemented; explicit run and latest-successful retrieval verified live and locally inspected. Exact CI binaries, no rebuild. |
+| 2 | Subsequent backend releases and conservative rollback | Implemented and locally tested, including earlier isolated MySQL/Flyway exercise. First unified live run verified the already-current backend; a genuine unified upgrade/rollback remains unconfirmed. |
+| 3 | Private optional environment replacement and configuration-only mode | Implemented/tested locally. Complete secret-free template, protected backups, atomic replacement and guarded recovery. Live unified env/config-only scenarios remain unconfirmed. |
+| 4 | Restricted SSH identities and root-owned helpers | Operator confirms live permitted/forbidden checks passed for both identities and boot enablement succeeded. Initial helper-directory bug repaired. Home-parent traversal follow-up is prepared. |
+| 5 | Unified local entry point, durable operation locking and frontend retention/recovery | Implemented; first live deployment and durable completion confirmed by operator. Logging/home-parent fixes await reported installation; live concurrency/interruption/paired rollback exercises remain. |
+| 6 | Manually triggered GitHub Actions CD | Next implementation phase; no CD workflow or AWS OIDC provisioning exists yet. Review/authorize the implementation and external steps separately. |
 
-Use a real stateful webshop to practise Git branches/pull requests, one CI system, Linux/Bash/
-SSH/systemd, MySQL migrations, restricted deployment access, releases and recovery. Prefer one
-backend and one static frontend. Tool count is not evidence of reliable delivery.
+## Local frontend follow-up
 
-Git records local history; GitHub hosts source/reviews. GitHub Actions is the proposed first CI
-system, not a requirement inherent to GitHub or a claim about every professional team. A local
-check script is useful automation but is not a shared CI/CD pipeline. Choose one system initially;
-GitLab CI/Jenkins/AWS-native alternatives remain alternatives, not additional tools to install.
+Current uncommitted frontend work has smaller titles, lighter/aligned buttons, Google sign-in and
+product-edit dialogs and separate admin creation/category/order pages. Its latest local check passed
+31 frontend tests and TypeScript/Vite build; browser acceptance is pending. These are not the UI bytes
+in the older verified/deployed CI pair. Review and commit only when requested, then use a new
+successful CI artifact for any approved UI delivery. No pipeline/infrastructure change is needed
+just to document these interfaces; no deployment is authorized by this update.
 
-## Phase 1 — finish local acceptance and release preparation
+## Immediate completion goals
 
-Partly complete. Preserve the pinned Gradle wrapper and npm lockfile, deterministic checks and
-separate artifacts. See [README commands](../README.md#check-and-build) and
-[browser checklist](app-verification.md).
+1. Operator installs only the logging helper fix using --helpers-only, retaining its protected backup.
+   Separately run the guarded parent-only 0711 repair. Preserve SSH/sudo policies, keys, credentials,
+   homes and services. No full reprovisioning or application redeployment is required.
+2. Record the targeted read-only verification: saved operation/pointers still correct, installed
+   progress no longer on stdout, JSON status valid, no chdir warning, both identities can traverse.
+3. Review the substantial uncommitted frontend and deployment scripts/tests/docs. Git HEAD remains
+   2b6783b5761420cd810bc0103a3209fc15ada3f8. Commit/push only when requested; ignore downloaded
+   artifacts, private configuration, caches and temporary files.
+4. Add the operational-script regression suite to hosted CI before CD relies on it. Current ci.yml
+   has backend and frontend jobs only; local Python/Bash operational tests are not hosted CI jobs.
+5. Run separately authorized config-only, concurrency/interruption and migration-compatible upgrade/
+   rollback exercises. Keep ambiguous operations reserved and never restore/reset the DB automatically.
 
-Remaining gate:
+## Phase 6 acceptance goals
 
-- Verify clean URL direct loads, refresh, Back/Forward, bookmark conversion and Google returns
-  after backend restart. Future static hosting must fall back to index.html for frontend paths
-  while retaining API/OAuth routing. The JAR was rebuilt during CI preparation; use a fully passing CI build pair for future delivery.
+- workflow_dispatch selects one successful trusted main CI run; exact verified artifacts are reused.
+- Reuse deploy-staging.sh, rather than duplicate deployment logic in workflow YAML. No application
+  rebuild in CD and no secret-bearing configuration/artifact transfer from GitHub Actions.
+- Dedicated CI SSH key, pinned host identity and existing closed gateway; CI cannot replace staging.env.
+- AWS OIDC with temporary credentials and least-privilege S3/CloudFront permissions. No permanent AWS
+  keys in workflow source. IAM/OIDC changes need explicit external authorization.
+- GitHub concurrency plus the existing durable VPS reservation protect both Actions and local callers.
+- Report selected run/commit/checksums, backend/frontend verification, invalidation and partial failure.
+  Preserve existing Flyway/database rollback guards and retained artifacts/state.
+- Test denied/failed run selection, missing artifacts, authorization failures and interrupted delivery
+  locally first; perform live delivery only after review/approval. Repository environment approvals
+  and branch-protection availability must be checked before promising those features.
 
-- Verify session/logout, cart across login, profiles, checkout/failure/history/cancellation and
-  admin flows in Chrome; check desktop/mobile/keyboard behaviour and fix findings.
-- Clean frontend installation and audit completed during CI preparation; assess/fix the eight
-  reported vulnerable packages before release (see ci.md).
-- Preserve the completed private credential migration and fresh safe JAR. Shared placeholders and
-  both local launch paths were verified; artifact/staged-content credential scans are part of the
-  first commit. Keep private overrides out of source tracking and packaging.
+After manual CD is reliable, consider automatic delivery after successful CI on main as a separate
+step. CI passing, a no-op backend exercise or a successful frontend publication is not proof of all
+rollback, disaster-recovery or production-readiness scenarios.
 
-Existing database tests already use temporary MySQL processes and synthetic data without Docker.
-Run them through permitted command-specific execution; do not use the running webshop/SNPVars DB
-as a convenient integration-test target. Do not rerun unchanged tests solely for documentation.
+## Operational goals still open
 
-## Phase 2 — Git/GitHub connection and CI, when requested
+Protected pre-deployment DB backups exist, but restore-tested recovery, scheduled backups, retention,
+off-server copies/encryption and recovery objectives are not complete. Existing release/state/archive
+retention intentionally has no cleanup. A code rollback cannot undo committed MySQL DDL or recover
+orders created after a backup. Never bypass migration compatibility or expire every recovery copy.
 
-Identify the destination as **ZininCode/north-webshop**, confirm remote/visibility and explain
-ordinary Git commands and the affected branch. Preserve local user changes. Before tracking,
-exclude secrets, IDE private run configurations, build outputs, runtime data, screenshots containing
-private information and large/generated artifacts unsuitable for source history. A private repo
-is not secret storage; `.gitignore` does not remove already tracked content/history.
+Health/readiness exists; watchdog/scheduling, alerting and reboot recovery drills remain later work.
+Cooperative script locking cannot fence raw AWS CLI activity or prove a disconnected publisher stopped.
+Confirm workers stopped before acknowledging ambiguous recovery. Full production release/promotion
+criteria and infrastructure-as-code are not implemented. Dependency advisories remain explicitly
+deferred; no update or security fix is implied by these deployment changes.
 
-Initialize/connect and push only when explicitly requested. Practise branch -> pull request ->
-checks -> review -> merge. Do not rewrite history, force-push, reconnect old repos or repeat any
-past SNPVars history cleanup. Inspect actual remotes and pending files/commits before each push.
+## Boundaries
 
-Implemented GitHub Actions workflow is documented in [CI checks](ci.md). The original design
-recommendations below remain guidance for future extensions:
-
-- Backend and frontend jobs on pushes/PRs, with manual trigger if useful; operational-script job
-  when those scripts exist. Pin compatible Java/Node and use Gradle/npm caching deliberately.
-- Run meaningful unit/API, isolated MySQL and frontend tests/builds. Adapt the database fixture
-  to the runner's available MySQL; do not introduce containers by default or use production data.
-- Use limited workflow permissions, timeouts and cancellation of obsolete redundant runs.
-- Preserve real test exit codes. Failures prevent artifact promotion/deployment.
-- Save reports and commit-labelled backend JAR/static React artifacts with checksums/retention.
-  Deliberately select build output, never publish the whole repository or private config.
-
-Initially CI has no production access or deployment credentials. Check branch-protection and
-environment-review capabilities for the actual private repository plan before promising them.
-
-## Phase 3 — isolated staging and end-to-end checks
-
-Create a separately authorized test environment with synthetic data, dedicated DB/service/account/
-ports and OAuth client/callback configuration. Do not share/relabel SNPVars production as staging.
-Confirm cost, names and access before provisioning. Add browser-level catalogue-to-order tests,
-authentication/ownership/admin failures, insufficient stock, retries and migration smoke tests.
-
-Deploy the exact artifacts that passed CI, identified by commit SHA, build run and checksums.
-Do not rebuild different binaries after approval. Test frontend/backend API compatibility and
-partial deployment failures before granting production access.
-
-## Phase 4 — controlled delivery
-
-Start with manually triggered deployment and supported environment approval controls. Design
-non-interactive restricted SSH/sudo access, verified host identity and protected runtime configuration.
-Prefer AWS OIDC for suitable AWS API access over permanent keys. Do not use unlimited root SSH
-or print secrets into workflow output. Production secrets must not enter PR jobs.
-
-Proposed release sequence:
-
-1. Select a successful, verified release artifact; prevent overlapping deployments.
-2. Validate target/configuration without displaying secrets.
-3. Take the required consistent database backup; include mutable files only if introduced later.
-4. Install versioned backend/frontend outputs and verify migration compatibility.
-5. Activate backend, verify Flyway/startup/health and publish static frontend where agreed.
-6. Check local/public API, frontend HTML/assets and Google callbacks; run safe smoke checks.
-7. Record release outcome and handle backend/frontend partial failure deliberately.
-
-The proposed hosting is VPS/systemd/Caddy/MySQL plus private S3/CloudFront static React hosting;
-no such environment is configured. Adapt reference deployment ideas into this project, rather
-than copying SNPVars scripts that assume local files, prompts or privileges.
-
-## Phase 5 — recovery and operations
-
-Implement/test versioned rollback, compatible migrations, backup scheduling/retention, off-server
-copies, encryption, restore drills, health/watchdog, logs and useful failure notifications.
-A code rollback does not undo a database migration. Pre-deployment backups alone do not cover
-orders placed between releases; backup cadence and recovery objectives are separate decisions.
-Retention must not silently expire every recovery copy if new backups stop arriving.
-
-Test bad configuration, unavailable DB, backup failures, failed health checks, partial releases,
-restart/reboot and restore recovery in staging. No disruption of SNPVars for learning exercises.
-Basic current console logging is not a deployed watchdog, central log service or audit system.
-
-## Later options and evidence
-
-Terraform may follow a settled hosting/IAM/state design and explicit authorization. Do not import,
-alter or destroy SNPVars resources. Docker is an optional separate learning choice; Kubernetes
-and GitOps are not defaults.
-
-Keep truthful CV evidence: implemented workflows, actual runs, released artifact identifiers,
-health/recovery drills and measured improvements. Current project evidence supports local app
-implementation and testing; it does not support claims of implemented CI/CD, production hosting,
-Terraform or production reliability.
+Use synthetic fixtures and isolated MySQL for tests, never the running shop or SNPVars database.
+Do not inspect/print credentials, change SSH/sudo rules to bypass a problem, regenerate working keys,
+rebuild approved artifacts or mutate SNPVars. No Docker/Kubernetes by default. Local documentation
+upkeep authorizes no remote provisioning, deployment, commit or push.

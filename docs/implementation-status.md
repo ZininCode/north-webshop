@@ -1,82 +1,98 @@
 # Current implementation status
 
-## Readiness endpoint — 30 November 2026
+Updated 2 December 2026. This is the current snapshot, not a chronological task log. Earlier
+investigations and historical test runs remain in [changelog](changelog.md).
 
-Implemented public `GET /api/health`: exact status-only UP/200 or DOWN/503 JSON and
-`Cache-Control: no-store`. Spring readiness plus a real datasource/MySQL validation ping must
-succeed. A two-second database-operation deadline, one worker and no queue bound waiting/work
-without changing business-query timeouts. Other methods/private routes retain security rules.
-Actuator was evaluated; a lightweight controller/service avoids additional management endpoints
-and dependencies. See [health design, tests and limitations](health.md).
+## What changed in the project
 
-Agent-run verification: `SPRING_PROFILES_ACTIVE= ./gradlew test localIntegrationTest bootJar
---no-daemon` from backend passed 32 unit/API and 16 disposable MySQL tests, zero failures/errors/
-skips. The JAR was rebuilt in the initial run; the final run reused that unchanged JAR and reran
-both suites after test refinements. `npm test` passed 21 frontend tests; `npm run build` passed.
-Git whitespace and local documentation link checks passed. No remote verification was performed.
+The webshop application is implemented. Recent work added real delivery/operations code, not just
+tests: verified CI artifact retrieval; immutable backend releases and conservative rollback; S3/
+CloudFront publication; optional private environment updates; restricted SSH authorization; durable
+VPS-wide reservations; retained frontend archives; interruption recovery; diagnostics and repair tools.
+The latest local frontend changes include styling, Google sign-in presentation, modal editing and
+separate admin routes. Backend/workflow source is unchanged by those UI tasks.
+The operational scripts/tests/docs remain largely uncommitted; Git HEAD is
+`2b6783b5761420cd810bc0103a3209fc15ada3f8` on main. No commit/push is performed by this review.
 
-The user confirmed the first GitHub CI run for `76f556c` became green (user-reported, not agent
-observed). The user supplied staging infrastructure at `https://trade.northgenetics.org`, backend
-origin `https://trade-origin.northgenetics.org`, loopback port 8082, Java 21/Ubuntu/systemd,
-`northtrade_staging` MySQL DB/user, Linux user `northtrade`, `/opt/northtrade/` and
-`/etc/northtrade/`. These are supplied details, not verified infrastructure. This task did not
-access the VPS, change credentials/AWS, deploy, push, or implement CD. The new endpoint remains
-validated source work. A follow-up review authorized committing/pushing this health change to main;
-new hosted CI/artifact verification is pending authenticated GitHub access. Dependency findings are
-deliberately deferred by the user, not resolved.
+## Latest frontend changes — local, not deployed
 
+- Smaller page titles; lighter shared buttons (#eeeeee/#e2e2e2), aligned profile actions and admin
+  Edit/Delete columns.
+- Google-only sign-in dialog; desktop popup with bounded session polling, mobile/Safari same-tab
+  and blocked-popup fallback. Existing OAuth/session endpoints and backend security unchanged.
+- Product Edit uses a centered native modal with selected values, shared validated fields,
+  success/error/cancel behavior and busy guards; the off-screen edit form is superseded.
+- Administration lists products with links to /admin/products/new, /admin/categories and
+  /admin/orders. Add/category forms are separate pages and shared navigation links back.
 
-## CI preparation — 29 November 2026
+Latest implementation run: **31 frontend tests** and TypeScript/Vite build passed. No browser is available
+here; interaction/direct-refresh/live Google/CRUD acceptance is manual. Backend/CI artifacts,
+database and staging were not changed or rebuilt for this UI task. It needs a future successful
+CI frontend artifact before remote publication. The inventory restore/stock-100 request still needs
+local-vs-staging clarification; no stock or product data was changed by the agent.
 
-The user explicitly authorized adding GitHub Actions CI and pushing it to private
-`ZininCode/north-webshop` main. The workflow runs backend unit/API and disposable MySQL tests,
-frontend tests and both builds; see [CI documentation](ci.md). Staging/production are not configured.
-The user subsequently reported that the first hosted run became green; it was not agent-observed.
-Each successful job saves its own build artifact; only a fully green workflow is a usable build pair.
+## Confirmed live state — operator reports
 
-Local agent checks: `npm ci` passed after scoped approval resolved an esbuild sandbox restriction;
-`npm test` passed 21 tests and `npm run build` passed. Backend
-`SPRING_PROFILES_ACTIVE= ./gradlew test localIntegrationTest bootJar --no-daemon` passed:
-15 MySQL tests reran successfully, the unchanged 19 unit/API results were UP-TO-DATE, and the JAR
-was rebuilt. `actionlint` 1.7.12 validated workflow syntax. No production credentials enter CI.
+- Backend/frontend staging, Google OAuth, synthetic catalogue and intended administrator work.
+- Both restricted identities passed permitted/forbidden checks. Helper-directory permissions were
+  repaired and northtrade.service is enabled for boot. Actual reboot recovery is not claimed.
+- Successful CI run 46494995206 supplied the verified backend/frontend pair for commit 2b6783b.
+  Explicit/latest artifact retrieval was exercised; local archives/manifests were previously inspected.
+- First unified operation `945c70e2a01e461aa968d500dac2675f` completed. Backend was already current,
+  readiness passed and restart was skipped; frontend publication, full invalidation and27 public
+  checks passed. Follow-up diagnostic confirmed saved completed state, no reservation and correct
+  backend/retained frontend pointers. This was not a genuine new-backend upgrade/rollback exercise.
 
-`npm audit --json` reported 8 vulnerable packages (2 low, 1 moderate, 5 high), including direct
-build/development dependencies Vite and esbuild and transitive tooling. No dependency versions
-were changed in this CI task; advisories remain unresolved. This is not a clean security audit.
-The user reports having tested locally, without specifying individual scenarios/results;
-that report does not mark every browser checklist item as passed.
+These are operator-reported live observations, not new agent SSH/AWS/browser checks in this review.
+The final local JSON parse error did not reverse or invalidate the completed deployment.
 
+## Prepared follow-ups — execution not yet confirmed
 
-## Clean URL navigation
+| Item | Local implementation | Live state last reported |
+| --- | --- | --- |
+| Final structured response | verify_active progress moved to stderr; JSON parser remains strict | Installed helper still printed to stdout; helper-only update prepared |
+| Identity-home traversal | Provisioning explicitly sets root:root 0711 despite umask077; targeted guarded repair added | Parent root:root 0700, individual homes root:root 0755; repair prepared |
+| Configuration-only / optional env modes | Private validation, transfer, backup, atomic replacement, health and guarded recovery implemented/tested | Unified live scenarios not confirmed |
+| Concurrency/interruption/paired rollback | Durable reservation, retained archives and conservative recovery implemented/tested locally | Controlled live exercises not confirmed |
+| GitHub Actions CD | No workflow exists | Phase 6 remains next; OIDC/IAM not provisioned |
 
-Verification for this change: `npm test` passed 21 frontend tests; `npm run build` passed;
-`./gradlew test --no-daemon` from backend passed 19 unit/API tests. MySQL tests were not rerun.
-These checks do not constitute browser verification.
+Use [targeted repair commands](unified-staging-deployment.md#targeted-logging-and-home-parent-repair)
+then record the read-only verification result. Do not redeploy, replay finish, abandon a reservation
+or roll back to correct the old response-formatting issue. Preserve policies, keys, credentials,
+services, application data and SNPVars.
 
-Replaced hash routing with browser history paths for catalogue, products, cart, accounts, orders
-and admin. Filters use normal query parameters; old hash bookmarks convert automatically.
-Google success/failure returns now target `/account`; restart the backend to apply that change.
-Future static hosting needs an index.html fallback for frontend routes. Browser acceptance remains pending.
+## Verification evidence and limits
 
+| Evidence | Result / provenance |
+| --- | --- |
+| Latest frontend implementation | 31 tests and TypeScript/Vite build passed in the prior code task; no new run in this docs update |
+| Earlier phase 5 component run | 204 passed, one opt-in MySQL/Flyway test skipped; agent-run local synthetic/component tests |
+| Completion-response follow-up | Four focused tests passed; included in the targeted-repair run below |
+| Targeted repair follow-up | 14 focused tests passed:8 identity-directory,4 completion,2 helper-only preservation; historical local run |
+| First live unified run | Operator reports27 public checks, backend readiness, invalidation and durable completion passed |
+| Earlier documentation review | Local source/Git/doc consistency and links/whitespace only; no application/operational tests rerun |
 
-Reconciled on **29 November 2026** after clean URL navigation. Routing checks are recorded above;
-JAR credential scans and MySQL results below are historical first-commit evidence. The backend JAR was subsequently rebuilt during CI preparation, including clean URL redirects.
-See [setup](../README.md), [application plan](project-plan.md), [DevOps plan](devops-plan.md),
-[verification checklist](app-verification.md) and [change history](changelog.md).
+The counts overlap; do not sum them into a new test-run claim. SSH/systemd/AWS were mocked in
+local tests; flock inheritance used real local descriptors/processes. The skipped SQL exercise was
+not needed for unchanged SQL/migrations. Earlier isolated MySQL/Flyway tests are recorded in the
+release guide. Passing unit/build/deployment checks does not prove all browser or recovery scenarios.
 
-## Current scope and repository
+## Current goals
 
-North Trade is the independent WebshopNew learning project. The user authorized the local
-catalogue, React migration, Google accounts, cart, checkout/orders, customer history, admin
-management and app verification, followed by clean URL navigation and documentation updates.
-The earlier first commit/push request was completed; the user subsequently requested committing and pushing the routing/documentation changes.
+1. Confirm the prepared logging and 0711 repairs and their targeted read-only verification.
+2. Browser-check the local UI/routes and review uncommitted frontend/operational work. Commit/push
+   only when requested; publish UI changes only from new successful CI artifacts. Add operational tests
+   to hosted CI: inspected ci.yml currently has backend/frontend jobs only.
+3. Implement phase 6 workflow_dispatch CD with the existing scripts, restricted CI SSH and AWS OIDC
+   after review/authorization; automatic main delivery is a later decision.
+4. Exercise config-only, concurrency/interruption and migration-compatible upgrade/rollback live
+   when separately authorized. Complete scenario-level browser acceptance.
+5. Address backup/restore drills, retention/off-server copies, monitoring and deferred dependencies
+   separately. No production-readiness or disaster-recovery claim is made.
 
-The user created private [ZininCode/north-webshop](https://github.com/ZininCode/north-webshop)
-and now explicitly authorized the first commit/push, superseding their earlier hold. Local `main`
-is initialized with SSH origin `git@github.com:ZininCode/north-webshop.git`; the remote was empty
-before preparation. Initial source commit `ba7c9c1` was pushed successfully to origin/main using
-`git push -u origin main`. GitHub Actions CI is configured. The user subsequently supplied staging infrastructure details
-(above); application deployment/CD have not been performed by the agent. SNPVars remains read-only.
+Canonical plan: [DevOps phases and goals](devops-plan.md). Procedures and limits:
+[unified deployment](unified-staging-deployment.md), [configuration](staging-configuration-management.md),
+[restricted access](staging-access-provisioning.md), [health](health.md).
 
 ## Implemented application
 
@@ -96,18 +112,17 @@ before preparation. Initial source commit `ba7c9c1` was pushed successfully to o
 | Checkout | Server-calculated NZD totals, exact decimals, order/delivery snapshots, atomic stock deduction and transactional rollback |
 | Concurrency/retries | Sorted product-row locks; customer-scoped UUID/hash and unique constraint; stale admin stock forms rejected |
 | Orders | Own history/details; PLACED can become SHIPPED or CANCELLED; cancellation restores stock once |
-| Administration | Product/category create/edit/delete, available-stock editing, order inspection/shipping/cancellation |
+| Administration | Product list/modal editing; dedicated creation/categories/orders pages; existing CRUD/stock/status APIs |
 
 No real payments, tax calculation, shipping charges, size/colour variants or image uploads.
 Referenced products/categories cannot be deleted; historical products can be made unavailable
 by setting stock to zero. Customer/admin order lists use 25-row pages.
 
-V1 creates categories/products; V2 adds customers/orders/lines. Prices use `DECIMAL(12,2)`,
-order totals `DECIMAL(16,2)`, and Java `BigDecimal`; API prices are decimal strings and cart
+V1 creates categories/products; V2 adds customers/orders/lines. Prices use `DECIMAL(12, 2)`,
+order totals `DECIMAL(16, 2)`, and Java `BigDecimal`; API prices are decimal strings and cart
 arithmetic uses integer cents. JDBC sessions initialize UTC. The browser displays local order time.
 Flyway migrations and the expanded seed passed against disposable MySQL databases. The agent
-has not applied migrations to the user's running shop database. The explicit admin request below
-required only the matching account lookup/role update; no unrelated records were inspected.
+has not applied migrations to the user's running shop database. The operator confirms the explicitly authorized staging administrator works; no repeat bootstrap is needed.
 
 ## Design and seed behaviour
 
@@ -143,51 +158,12 @@ Spring's real configuration loader verified both launch directories without disp
 The local private file is mode 600 and its directory mode 700; no credentials were changed.
 Fresh clones need private runtime configuration. Intended admins must still be explicitly identified.
 
-## Latest verification — first commit preparation
-
-On 29 November 2026, approved
-`SPRING_PROFILES_ACTIVE= ./gradlew test localIntegrationTest bootJar --no-daemon` passed:
-19 unit/API and 15 MySQL integration tests, zero failures/errors/skips, and a fresh executable JAR.
-`npm test` passed 20 tests and `npm run build` passed TypeScript/Vite. No test MySQL directories
-remained. The JAR was scanned against the preserved credential values: no matches and no private
-files. Local import checks passed from backend/ and the project root. No real Google login was
-repeated during this migration; the previous user confirmation remains the browser evidence.
-
-Reports: `backend/build/test-results/test/` and `localIntegrationTest/`. The unit/API tests include
-8 redirect/diagnostic tests. MySQL tests cover migrations/seed, ownership/admin, exact totals,
-mid-write rollback, stock races, retries, CRUD and cancellation. Frontend tests cover models/API,
-CSRF, cart restoration and React server markup, not interactive browser flows.
-
-## Explicit administrator bootstrap
-
-The user explicitly identified their intended Google account and requested administrator access.
-The agent confirmed the running process belongs to this project, used only its dedicated local
-DB configuration privately, checked the webshop migration, locked the matching account and
-required exactly one match. The grant targeted that row's ID/issuer/subject and was committed
-and verified as ADMIN. No credential values or private identity identifiers are recorded here.
-No other account, stock/order data, reference database or source configuration was changed.
-Refresh the frontend to reload its role/navigation; backend authorization reads the database role.
-Admin UI/browser acceptance remains pending. No tests rerun for this runtime-only role change.
-
 ## Remaining application work
 
-1. Browser verification: session refresh/logout, cart persistence across login, profile saving,
-   checkout/history/cancellation, customer isolation/admin workflows, desktop/mobile/keyboard
-   behaviour and browser console/network errors. Fix findings within the authorized app scope.
-2. Clean frontend installation and a fresh audit are complete. Assess/fix the 8 reported
-   dependency vulnerabilities (2 low, 1 moderate, 5 high); see CI preparation evidence above.
-3. Keep private credentials out of tracking/packaging and preserve separate JAR/static artifacts.
-   Credential cleanup and a fresh safe JAR are complete; full release readiness still depends on
-   the remaining browser and dependency checks.
+Scenario-level session/logout/profile, cart/checkout/retry/cancellation, customer/admin isolation,
+mobile/keyboard and browser-console checks remain in [browser verification](app-verification.md).
+The operator's broad staging confirmation does not mark every checklist item passed.
 
-## Future DevOps work
-
-The source is pushed to GitHub main and CI is configured (see above). Staging, controlled delivery,
-versioned releases, deployed health monitoring/watchdog,
-backups/restore, rollback/recovery and operational monitoring are unimplemented. Terraform is
-later; Docker/Kubernetes are not defaults. Follow the [phased plan](devops-plan.md) only when
-its next actions are explicitly authorized. No production deployment is recorded; user-supplied staging infrastructure is described above.
-
-Current session permits command-specific approved execution outside the sandbox. This resolved
-the earlier Gradle cache/wildcard-IP blocker for approved commands. Default filesystem/network
-restrictions remain; recheck permissions after restart. Do not grant writes to SNPVars.
+The earlier audit reported eight vulnerable frontend packages (2 low,1 moderate,5 high). The user deferred
+that work while focusing on CI/CD; no dependencies were upgraded or advisory status rechecked here.
+See [CI evidence](ci.md). No credentials, private overrides, artifacts or runtime data belong in Git.
