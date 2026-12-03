@@ -27,7 +27,7 @@ health verification and guarded recovery. The [DevOps plan](devops-plan.md) defi
 | Static staging | S3/CloudFront at https://trade.northgenetics.org with SPA routing |
 | Staging database | northtrade_staging, isolated from SNPVars; google profile plus explicit synthetic Flyway location |
 | Releases | Exact successful CI backend/frontend artifacts, commit/run/checksums; no rebuild during deployment |
-| Authorization | Separate CI and local-management SSH identities; fixed root-owned helpers; no unrestricted shell/sudo |
+| Authorization | Current legacy CI/management identities remain; replacement uses separate upload/control access and fixed root-owned helpers, pending cutover |
 
 Version pins describe source, not a fresh support/security audit. Architecture remains Gradle/React/
 .properties; AngularJS/Maven suggestions are historical reference material.
@@ -98,6 +98,17 @@ separate routes; the old inline Add/category blocks and scroll-to-edit workaroun
 Latest local run:31 frontend tests and TypeScript/Vite build passed. No backend/dependency changes,
 new CI release or deployment is claimed. Manual acceptance remains in app-verification.md.
 
+## Simplified native replacement
+
+Approved local implementation replaces custom orchestration with gh, SFTP/SSH, systemd, shell and
+AWS CLI; existing Flyway handles migrations. Preserve private configuration and deployment isolation,
+health, backups and basic migration-aware rollback. Advanced transactions/recovery/custom protocols
+are intentionally absent. [Architecture and transition](native-deployment.md) and
+[measured status](implementation-status.md#simplified-native-deployment--local-replacement) distinguish
+local tests from pending VPS acceptance. Old scripts stay unchanged until cutover. Native CD/OIDC
+remain deferred. Source publication on feature/docker is requested; no infrastructure changes,
+legacy removal or main merge before separately approved remote acceptance.
+
 ## Next goals and scope
 
 1. GHCR publishing is implemented and operator-reported successful on the second attempt after
@@ -105,8 +116,8 @@ new CI release or deployment is claimed. Manual acceptance remains in app-verifi
 2. Next design simple Docker CI/CD using standard Actions/Compose functionality, published image
    references, health checks and basic rollback; VPS automation is not implemented yet.
 3. Follow with standard Kubernetes in a separate learning environment after Docker CI/CD is reliable.
-4. Freeze further native deployment framework development. Preserve its code, tests, runbooks and
-   pending acceptance evidence without refactoring/deleting. See the
+4. Keep the legacy native framework frozen and intact through replacement validation/cutover.
+   The approved local replacement is ready for separate VPS transition review. See the
    [audit and strategy](devops-plan.md#native-deployment-complexity-audit-and-freeze) and
    [engineering principles](../AGENTS.md#engineering-principles).
 5. Keep browser, backup/restore and monitoring acceptance distinct from successful deployment;

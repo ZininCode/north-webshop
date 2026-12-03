@@ -1,5 +1,11 @@
 # Initialize the staging synthetic catalogue
 
+> **Legacy native framework — retained for current operation and transition.** The
+> [simplified replacement](native-deployment.md) is locally validated but not installed remotely.
+> Preserve this procedure until approved remote deployment/rollback acceptance; do not mix the two
+> processes or repeat historical troubleshooting commands as pending work. These advanced features
+> are not requirements of the replacement. Retirement and main merge require remote validation.
+
 Prepared 1 December 2026; no remote initialization performed by the agent.
 The operator reports frontend/backend deployment, SPA routing and Google login working. The empty
 catalogue is expected with only the versioned schema migrations enabled.

@@ -1,5 +1,11 @@
 # Unified staging deployment
 
+> **Legacy native framework — retained for current operation and transition.** The
+> [simplified replacement](native-deployment.md) is locally validated but not installed remotely.
+> Preserve this procedure until approved remote deployment/rollback acceptance; do not mix the two
+> processes or repeat historical troubleshooting commands as pending work. These advanced features
+> are not requirements of the replacement. Retirement and main merge require remote validation.
+
 Phases 1–5 have implemented delivery code. The operator confirms the first unified run completed:
 verified CI artifacts, backend no-op/readiness, frontend publication, full invalidation and27 public
 checks passed. The diagnostic confirmed completed durable state, no reservation and correct release

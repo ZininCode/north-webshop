@@ -1,5 +1,57 @@
 # Current implementation status
 
+## Simplified native deployment — local replacement
+
+Approved replacement is implemented in [script/native](../script/native/) alongside the unchanged
+legacy framework. [Manual architecture, commands and transition](native-deployment.md) are canonical.
+It uses explicit trusted main CI selection through gh, SFTP uploads, a fixed systemd release job,
+protected versioned JARs/backups, local/public health, ordinary AWS CLI publication and previous-pair
+rollback. No operational Python is added. Runtime configuration stays outside routine deployment.
+Advanced recovery/configuration transactions/custom protocols and historical troubleshooting are
+retired from the replacement's requirements; their old source remains for safe transition.
+
+| File | Physical lines |
+| --- | ---: |
+| script/native/artifacts.sh | 44 |
+| script/native/control.sh | 11 |
+| script/native/deploy.sh | 36 |
+| script/native/frontend.sh | 53 |
+| script/native/release.sh | 137 |
+| script/native/config/northtrade-release@.service | 11 |
+| script/native/config/northtrade-rollback@.service | 11 |
+| script/native/config/ssh.config.example | 16 |
+| script/native/config/sshd.conf.example | 17 |
+| script/native/config/sudoers.example | 3 |
+| script/native/tests/commands.py | 63 |
+| script/native/tests/test_native.py | 312 |
+| **New replacement total** | **714** |
+| Retain existing check-local.sh (7), grant-staging-admin.sh (18), grant_staging_admin.py (62), test_staging_admin.py (53) | 140 |
+| **Post-cutover scripts/tests/config footprint** | **854** |
+
+854 lines is approximately the approved 850-line lower target and 89.3% below the audited 7,963
+script/test lines, including supporting configuration in the new total. It is not a reduction already
+achieved in the worktree: the old framework remains byte-for-byte unchanged and both coexist.
+Post-cutover deletion, specialized catalogue-tool retirement and VPS acceptance are pending.
+Docs, app tests, standard Gradle wrapper and unrelated Docker/native CI files are excluded from both
+scope comparisons. New scripts/config are 339 lines; new Python is 375 lines of focused tests/doubles.
+
+Fresh local validation on 3 December 2026:
+
+- `python3 -m unittest discover -s script/native/tests -p 'test_*.py' -v`: 19 passed.
+  Real disposable files/archives/checksums/symlinks/flock; external tools/privileges doubled.
+- `bash -n` on all five new scripts: passed. Initial tests exposed filename normalization and fixture
+  issues; corrected before the successful run. No application builds or app tests rerun.
+- `systemd-analyze verify --man=no`: both templates passed with only ExecStart relocated to the local
+  executable helper copy; templates were not installed and jobs were not run.
+- `ssh -G -F script/native/config/ssh.config.example northtrade-native-control`: parsed locally,
+  without connection. `visudo -c -f script/native/config/sudoers.example`: parsed OK; sandbox reported
+  host /etc/sudo.conf owner UID 65534 instead of root. No sudo policy was installed.
+- ShellCheck and sshd are unavailable locally. Real SSH restrictions/sudo/systemd, MySQL backups,
+  AWS publication and a live rollback remain unverified and require separate transition approval.
+
+Rollback deliberately blocks changed migration content, configuration or history. Database dumps
+are never restored automatically. No GitHub CD/OIDC, VPS, AWS, database or running-app changes.
+
 ## GHCR workflow — feature/docker push trigger
 
 `.github/workflows/docker-publish.yml` runs on pushes to feature/docker and retains optional
@@ -65,14 +117,15 @@ investigations and historical test runs remain in [changelog](changelog.md).
 
 ## What changed in the project
 
-The webshop application is implemented. Recent work added real delivery/operations code, not just
-tests: verified CI artifact retrieval; immutable backend releases and conservative rollback; S3/
+The webshop application is implemented. The currently operational legacy delivery framework includes: verified CI artifact retrieval; immutable backend releases and conservative rollback; S3/
 CloudFront publication; optional private environment updates; restricted SSH authorization; durable
 VPS-wide reservations; retained frontend archives; interruption recovery; diagnostics and repair tools.
 The latest local frontend changes include styling, Google sign-in presentation, modal editing and
 separate admin routes. Backend/workflow source is unchanged by those UI tasks.
 Operational tooling and UI work are in existing commits; Docker files and documentation
-are maintained on `feature/docker`. No native/AWS delivery behavior is replaced.
+are maintained on `feature/docker`. The small replacement above is locally validated and approved
+for source publication; it has not replaced the operational native/AWS deployment. Advanced legacy
+features remain in source during transition, not requirements to port into the replacement.
 
 ## Current frontend
 
@@ -141,7 +194,8 @@ release guide. Passing unit/build/deployment checks does not prove all browser o
 
 1. Continue with simple, standard Docker CI/CD, then Kubernetes in a separate learning environment.
    GHCR publication has succeeded according to the operator; VPS automation/Kubernetes remain planned.
-2. Freeze further development of the conventional/native framework; preserve code, tests and runbooks.
+2. Keep the legacy native framework frozen and intact until the approved small replacement
+   passes separate VPS acceptance. Preserve its code, tests and runbooks during transition.
    The [complexity audit and decision](devops-plan.md#native-deployment-complexity-audit-and-freeze)
    document the reasons and the [engineering principles](../AGENTS.md#engineering-principles).
 3. Retain pending browser/recovery acceptance and unconfirmed native logging/0711 repairs as

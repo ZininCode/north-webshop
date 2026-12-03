@@ -1,0 +1,16 @@
+# Append locally after approval; use new dedicated keys and the independently verified host pin.
+Host northtrade-native-upload northtrade-native-control
+    HostName vmi3456682.contaboserver.net
+    BatchMode yes
+    IdentitiesOnly yes
+    StrictHostKeyChecking yes
+    UserKnownHostsFile ~/.ssh/northtrade-staging-known_hosts
+    GlobalKnownHostsFile /dev/null
+    HostKeyAlgorithms ssh-ed25519
+    ConnectTimeout 10
+Host northtrade-native-upload
+    User northtrade-upload
+    IdentityFile ~/.ssh/northtrade-native-upload
+Host northtrade-native-control
+    User northtrade-release
+    IdentityFile ~/.ssh/northtrade-native-control

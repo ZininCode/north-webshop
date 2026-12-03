@@ -1,5 +1,11 @@
 # Private staging configuration management
 
+> **Legacy native framework — retained for current operation and transition.** The
+> [simplified replacement](native-deployment.md) is locally validated but not installed remotely.
+> Preserve this procedure until approved remote deployment/rollback acceptance; do not mix the two
+> processes or repeat historical troubleshooting commands as pending work. These advanced features
+> are not requirements of the replacement. Retirement and main merge require remote validation.
+
 Phase 3 configuration transactions are implemented. The operator confirms phase 4 restricted SSH
 helpers and forbidden-operation checks passed live. Phase 5's [unified entry](unified-staging-deployment.md)
 completed its first normal live deployment per operator report. That entry supplies the whole-

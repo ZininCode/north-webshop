@@ -41,6 +41,16 @@ Docker builds include this UI; native/AWS delivery continues to use its separate
 
 ## Staging deployment
 
+A [simplified manual native replacement](docs/native-deployment.md) is implemented and tested locally:
+trusted CI artifacts via gh, SFTP/systemd backend activation, standard AWS CLI frontend publication,
+health checks and migration-aware basic rollback. It is **not installed on the VPS**. Its planned
+post-cutover footprint is approximately 850 lines including tests/config and retained small helpers;
+[current status](docs/implementation-status.md#simplified-native-deployment--local-replacement)
+records the 854-line post-cutover total (89.3% below the audited baseline), including supporting
+configuration. This reduction is expected after retirement, not achieved while both coexist. Native
+CD/OIDC are deferred. The existing process below remains
+usable until separately approved cutover; never run both processes concurrently.
+
 The operator confirms working backend/frontend/OAuth/catalogue/admin staging and completed restricted
 SSH authorization/boot enablement. The [unified deployment](docs/unified-staging-deployment.md) is implemented and its first live run
 completed, including frontend publication and 27 public checks (operator-reported). A logging fix
@@ -205,7 +215,8 @@ successful run and retain their SHA/digests; VPS deployment automation and Kuber
 
 This small webshop and practical DevOps training project favors standard platform tools and
 focused tests. The native deployment complexity audit led to a freeze on further framework
-development; existing code and operating guides are preserved. Next: simple Docker CI/CD, then
+development; existing code and operating guides are preserved while the approved small manual
+native replacement is prepared for separate cutover approval. Next: simple Docker CI/CD, then
 standard Kubernetes implementations, preserving isolation, health checks and basic rollback.
 See the [engineering principles](AGENTS.md#engineering-principles) and
 [audit and training plan](docs/devops-plan.md#native-deployment-complexity-audit-and-freeze).
@@ -257,6 +268,7 @@ not yet included in the hosted CI workflow.
 
 - [Current status and remaining work](docs/implementation-status.md)
 - [Application plan](docs/project-plan.md) and [phased CI/CD plan](docs/devops-plan.md)
+- [Simplified native architecture and VPS transition](docs/native-deployment.md)
 - [Browser verification](docs/app-verification.md) and [account/order setup](docs/accounts-and-orders.md)
 - [Change history and image prompts](docs/changelog.md)
 - [Session handoff](docs/session-handoff.md), [startup/permissions](docs/codex-startup.md)

@@ -1,0 +1,3 @@
+# Only the fixed, root-owned forced-command wrapper uses these two commands.
+northtrade-release ALL=(root) NOPASSWD: /usr/bin/systemctl start northtrade-release@*.service
+northtrade-release ALL=(root) NOPASSWD: /usr/bin/systemctl start northtrade-rollback@*.service

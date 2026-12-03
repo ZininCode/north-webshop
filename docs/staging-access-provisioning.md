@@ -1,5 +1,11 @@
 # Restricted staging SSH access
 
+> **Legacy native framework — retained for current operation and transition.** The
+> [simplified replacement](native-deployment.md) is locally validated but not installed remotely.
+> Preserve this procedure until approved remote deployment/rollback acceptance; do not mix the two
+> processes or repeat historical troubleshooting commands as pending work. These advanced features
+> are not requirements of the replacement. Retirement and main merge require remote validation.
+
 The operator confirms both restricted identities passed live authorization/forbidden-operation
 verification, boot enablement succeeded and the helper-directory bug is repaired. Phase 4 is complete.
 The first phase 5 [unified deployment](unified-staging-deployment.md) also completed per operator

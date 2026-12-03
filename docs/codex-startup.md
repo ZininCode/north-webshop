@@ -7,6 +7,14 @@ implemented notes are historical; they are not current instructions.
 
 ## Current work
 
+The approved simplified native replacement in script/native is locally implemented/tested; see
+[architecture/transition](native-deployment.md) and [current inventory/evidence](implementation-status.md#simplified-native-deployment--local-replacement).
+Keep the old framework unchanged until separately approved VPS cutover and live acceptance. Advanced
+native framework features are retired from replacement scope, not ported to shell. Native CD/OIDC
+remain deferred. Source publication to feature/docker is requested; infrastructure/app/database
+changes, legacy removal and main merge remain unauthorized. Inspect Git/upstream for publication.
+
+
 North Trade's catalogue, Google/customer/admin, cart and transactional orders already exist.
 React/TypeScript/Vite, Java21/Spring .properties/Gradle/MySQL remain accepted; do not scaffold again.
 CI builds separate artifacts. Restricted VPS/S3/CloudFront staging exists and the operator confirms

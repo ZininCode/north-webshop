@@ -64,9 +64,12 @@ and [upload-artifact](https://github.com/actions/upload-artifact).
 
 ## Next CI/CD work
 
-Source inspection confirms only backend/frontend jobs in ci.yml. The operational Python/Bash
-regression tests are currently local evidence and need a reviewed hosted job before CD relies on
-them. Most operational scripts/tests/docs are still uncommitted; review and commit/push only when
-authorized. Phase 6 will add workflow_dispatch delivery using verified artifacts, restricted SSH and
-AWS OIDC. No CD workflow exists today; automatic main delivery is a later decision. See the
-[phased plan and acceptance goals](devops-plan.md).
+ci.yml still has backend/frontend jobs only and is unchanged. The separate
+[Docker publishing workflow](docker-publishing.md) tests/builds/publishes GHCR images on
+feature/docker pushes, including documentation pushes; it never deploys to the VPS.
+
+The [small manual native replacement](native-deployment.md) reuses the successful main CI artifacts
+through gh. Its focused operational tests are local evidence, not hosted CI jobs. Legacy phase-6
+plans are frozen reference material; native CD and AWS OIDC are optional and deferred until manual
+remote deployment/rollback works. Next training priorities are simple Docker delivery automation,
+then Kubernetes in a separate learning environment. See the [current plan](devops-plan.md).

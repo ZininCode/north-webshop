@@ -1,5 +1,27 @@
 # Session handoff — 3 December 2026
 
+## Latest task: simplified manual native replacement
+
+Implementation and complexity are approved; source publication to feature/docker is requested.
+Inspect Git log/upstream for publication state. No remote installation or validation has occurred.
+Read [the guide/transition plan](native-deployment.md) and
+[exact inventory/results](implementation-status.md#simplified-native-deployment--local-replacement).
+19 disposable local tests pass; bash/config checks passed with the documented tooling limitations.
+Replacement plus retained small helpers is 854 lines (about 89% smaller than the audited baseline).
+Legacy files remain unchanged, so repository size has temporarily increased, not decreased.
+
+New architecture: gh selects an explicit trusted main CI run; SFTP uploads only JAR/checksum/run ID;
+root-owned systemd job activates the JAR, retains a DB backup and checks health; AWS CLI publishes
+assets then HTML. Only identical SQL/config/history allows ordinary rollback; migration failures
+need admin review. Configuration rotation, resumable/paired recovery, custom protocols and historical
+troubleshooting are intentionally excluded. There is no operational Python in the new path.
+
+Next: review/approve VPS installation and code-only deployment/rollback, then retire old source/tests
+after live acceptance. No native CD/OIDC yet. Keep old framework functional meanwhile; never mix
+old/new live operations or assume old helpers understand the new layout. No VPS/AWS/DB/app changes,
+legacy removal or main merge are authorized. Future Git writes require current user authorization. Do not execute legacy denied-access probes against
+unrelated services. See the guide for confinement/privilege checks still needing live verification.
+
 ## Completed Docker work
 
 Local and remote Compose deployments are complete, including Google OAuth, health checks and
@@ -22,7 +44,7 @@ The operator reports publication succeeded on the second attempt after temporary
 rate limiting. No run URL/SHA/digests were supplied for agent inspection. Optional manual dispatch
 remains separately unverified; its default-branch prerequisite does not apply to push execution.
 The publishing guide owns names, tagging, triggers and commands; historical local checks are in
-[implementation status](implementation-status.md), not new runs for this documentation update.
+[implementation status](implementation-status.md), historical GHCR checks, separate from the new native tests above.
 
 The read-only audit found native tooling disproportionate to this project. Further conventional
 framework development is frozen: preserve code/tests/runbooks without refactoring or deletion.
@@ -35,10 +57,6 @@ harmless security probes. Substantial complexity requires explanation and user a
 1. Simple Docker CI/CD using published images, standard Actions/Compose functionality, private
    configuration, health checks and basic rollback. Automatic VPS delivery is not implemented.
 2. Standard Kubernetes in a separate learning environment after Docker CI/CD is reliable.
-
-This task authorizes a documentation commit/push to feature/docker, which triggers GHCR publishing.
-It authorizes no merge, deployment, VPS changes or native framework changes. Future sessions must
-inspect Git status/log/upstream and obtain current authorization for new external writes.
 
 ## Verification and remaining work
 
@@ -58,4 +76,4 @@ and Flyway. No scaffolding or schema reset. Tests use disposable databases, neve
 Keep .env/.env.remote, private Google configuration, credentials, database data, image archives,
 checksums and build outputs out of Git. The two environment examples are secret-free.
 SNPVars remains read-only. No VPS, native MySQL, Caddy, DNS, AWS or hosted GitHub settings change
-is authorized. Only the new local workflow changes Actions; native ci.yml remains unchanged. The source of truth for chronology is [changelog](changelog.md).
+is authorized. This replacement adds no workflow changes; native ci.yml and Docker publishing remain unchanged. The source of truth for chronology is [changelog](changelog.md).

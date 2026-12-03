@@ -34,10 +34,15 @@ This is a new, independent webshop modernization and DevOps learning project.
 Preserve essential security, deployment isolation, health checks and basic rollback capabilities
 when simplifying or extending the project.
 
-Current direction: freeze further development of the conventional/native deployment framework;
-continue with simple Docker CI/CD, then standard Kubernetes learning. See the audit and decision
-in docs/devops-plan.md. For now, do not refactor or delete the existing conventional/native deployment framework, and do not modify the VPS.
-Future changes to these boundaries require explicit user authorization.
+Current direction: the user approved a small manual native replacement alongside the frozen legacy
+framework. script/native is implemented/tested locally; docs/native-deployment.md owns commands,
+security/rollback limits and the transition plan. Keep legacy scripts and installed environments
+functional through successful remote acceptance; do not extend their advanced features. Optional native Actions CD
+and AWS OIDC are deferred. Docker CI/CD, then standard Kubernetes, remain the training direction.
+The user approved the implementation/complexity and requested publication to feature/docker.
+Inspect Git log/upstream for publication state; future writes require current user authorization.
+No VPS/AWS/database changes, legacy removal or main merge are authorized. Remote validation must
+precede any legacy retirement or main merge; do not treat this publication as deployment approval.
 
 ## Current decisions and authorized scope
 

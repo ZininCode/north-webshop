@@ -1,0 +1,11 @@
+[Unit]
+Description=North Trade native release %i
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+ExecStart=/usr/local/libexec/northtrade-simple/release.sh deploy %i
+TimeoutStartSec=10min
+StandardOutput=journal
+StandardError=journal

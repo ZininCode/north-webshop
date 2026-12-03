@@ -5,6 +5,19 @@ Updated 3 December 2026. This is the current agreed delivery plan; it supersedes
 See [current evidence](implementation-status.md) and [operating guide](unified-staging-deployment.md).
 A plan is not authorization to run external changes.
 
+## Approved local native replacement
+
+The user approved replacing the architecture rather than preserving advanced features in Bash.
+[The replacement](native-deployment.md) is implemented and locally tested alongside the unchanged
+legacy framework. Keep trusted artifacts, isolation/secrets, health, backups and migration-aware
+basic rollback; retire custom protocols, transactions, resumable orchestration and historical repair
+features from the new process. [Current status](implementation-status.md#simplified-native-deployment--local-replacement)
+owns measured line counts and test evidence. Next gate: separately approve installation and a
+controlled code-only release/rollback; then remove retired code/tests after live acceptance.
+Native Actions CD and AWS OIDC are deferred until the manual route works live. Implementation and
+complexity are approved for source publication to feature/docker; VPS/AWS changes, legacy removal
+and main merge are not authorized. Remote release/rollback acceptance precedes legacy retirement.
+
 ## Current Docker training track
 
 | Step | State / next outcome |
@@ -50,14 +63,16 @@ mocked infrastructure add maintenance cost. Native deployment also depends on un
 health, and denied-access tests include potentially destructive commands against that unrelated
 service; do not run those commands as security tests.
 
-If separately authorized, focused consolidation could plausibly remove 25–40% (roughly
+The earlier focused-consolidation estimate was 25–40% (roughly
 2,000–3,200 lines) while retaining essential security, isolation, health checks and basic rollback.
-This is an estimate, not a validated refactor plan or evidence that these lines can safely be deleted.
+That conservative cleanup estimate is superseded by the approved replacement architecture above;
+it was not a validated refactor plan or evidence that these lines could safely be deleted.
 
 **Decision: freeze further development of the conventional/native deployment framework.** Preserve
 its code, tests, deployment documentation and working environments; do not refactor, delete or
-extend it now. The native phases and outstanding checks below remain reference material, not the
-active backlog. Any essential native maintenance requires separate scope and authorization.
+extend it now. Local implementation of the small replacement is separately approved; retain the
+legacy framework for transition, then retire it after live acceptance. The native phases and
+outstanding checks below remain reference material, not the active backlog.
 
 Follow [the permanent engineering principles](../AGENTS.md#engineering-principles): prefer GitHub
 Actions triggers/permissions/concurrency, Docker Compose lifecycle/health checks, Flyway migrations,

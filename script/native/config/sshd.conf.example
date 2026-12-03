@@ -1,0 +1,17 @@
+# Review/install only at approved cutover. These are NEW dedicated accounts.
+Match User northtrade-upload
+    ChrootDirectory /var/lib/northtrade-simple-upload
+    ForceCommand internal-sftp -d /inbox
+    AuthorizedKeysFile /etc/ssh/authorized_keys/%u
+    PasswordAuthentication no
+    KbdInteractiveAuthentication no
+    DisableForwarding yes
+    PermitTTY no
+Match User northtrade-release
+    ForceCommand /usr/local/libexec/northtrade-simple/control.sh
+    AuthorizedKeysFile /etc/ssh/authorized_keys/%u
+    PasswordAuthentication no
+    KbdInteractiveAuthentication no
+    DisableForwarding yes
+    PermitTTY no
+Match all

@@ -1,5 +1,11 @@
 # CI artifact retrieval and subsequent backend releases
 
+> **Legacy native framework — retained for current operation and transition.** The
+> [simplified replacement](native-deployment.md) is locally validated but not installed remotely.
+> Preserve this procedure until approved remote deployment/rollback acceptance; do not mix the two
+> processes or repeat historical troubleshooting commands as pending work. These advanced features
+> are not requirements of the replacement. Retirement and main merge require remote validation.
+
 Current phase5 entry point: [unified deployment](unified-staging-deployment.md). The phase1/2
 implementation and validation record below is historical; restricted authorization is now
 operator-confirmed live. The new unified flow coordinates durable whole-operation locking and

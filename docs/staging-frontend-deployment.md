@@ -1,5 +1,11 @@
 # Manual North Trade staging frontend deployment
 
+> **Legacy native framework — retained for current operation and transition.** The
+> [simplified replacement](native-deployment.md) is locally validated but not installed remotely.
+> Preserve this procedure until approved remote deployment/rollback acceptance; do not mix the two
+> processes or repeat historical troubleshooting commands as pending work. These advanced features
+> are not requirements of the replacement. Retirement and main merge require remote validation.
+
 Current phase5 publisher requires an active [unified staging operation](unified-staging-deployment.md)
 for AWS writes; use deploy-staging.sh after its helper-only update. Direct --check-only and
 --preflight-only remain available. The first-deployment commands/history below predate that lock.

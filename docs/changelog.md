@@ -1,5 +1,41 @@
 # Change history
 
+## Simplified native source publication review — 3 December 2026
+
+The user approved implementation/complexity and requested commit/push to feature/docker. Reviewed
+README, architecture, current status/plans, AGENTS.md, CI notes and handoff; added concise scope
+banners to legacy runbooks without removing procedures. The transition guide owns the single
+procedure: retain baseline, stage restricted access/helper installation, pause concurrent old usage,
+validate a distinct compatible release and previous-pair rollback, then separately retire old code.
+Reuse existing app/runtime credentials, administrative access, host pin, gh/AWS sessions and resources;
+only the upload/control access split needs dedicated role access. No native CD/OIDC is introduced.
+
+The 714-line replacement plus 140 retained helper lines gives an expected 854-line post-cutover
+footprint (89.3% below the audited baseline). Both implementations still coexist; no reduction or
+remote acceptance is claimed yet. Prior 19-test and configuration validation results were inspected,
+not rerun for documentation review. Link/formatting and staged credential/scope checks accompany
+publication. Git history/upstream records the commit/push outcome. The feature/docker push starts
+GHCR publishing, not VPS delivery. No VPS/AWS changes, legacy removal or main merge.
+
+## Simplified native replacement implemented locally — 3 December 2026
+
+Under explicit approval, added script/native alongside the unchanged legacy framework. The manual
+path uses gh for explicit trusted CI artifact selection, SFTP and a fixed systemd release job,
+protected release/backup paths, health checks and ordinary AWS CLI frontend publication. Runtime
+configuration stays private and unchanged. Basic previous-pair rollback blocks migration/config/history
+changes; no automatic database restore. Advanced orchestration/recovery/configuration transactions,
+custom protocols and historical troubleshooting are deliberately retired from replacement scope.
+
+19 focused disposable tests passed after correcting filename normalization and fixture issues;
+bash -n, relocated-unit systemd-analyze verification, local SSH config expansion and sudoers parse
+passed (host sudo.conf ownership warning under sandbox). No live service boundaries were exercised;
+sshd/ShellCheck are unavailable. Exact inventory, limits and pending live checks are in
+[current status](implementation-status.md#simplified-native-deployment--local-replacement).
+New code/config/tests total 714 lines; retaining 140 small-helper lines gives 854 after cutover,
+about 89% below the audited baseline. The old framework is retained, so this is not yet a repository
+reduction. Native CD/AWS OIDC are deferred; VPS transition/deletion need separate approval.
+No VPS/AWS/database/running-app changes, application builds, commit/push or merge.
+
 ## Engineering strategy synchronized — 3 December 2026
 
 Recorded the read-only native deployment complexity audit and decision to freeze further framework

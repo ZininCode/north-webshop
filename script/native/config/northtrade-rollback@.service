@@ -1,0 +1,11 @@
+[Unit]
+Description=North Trade native rollback to %i
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+ExecStart=/usr/local/libexec/northtrade-simple/release.sh rollback %i
+TimeoutStartSec=5min
+StandardOutput=journal
+StandardError=journal

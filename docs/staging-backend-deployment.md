@@ -1,5 +1,11 @@
 # Manual staging backend deployment
 
+> **Legacy native framework — retained for current operation and transition.** The
+> [simplified replacement](native-deployment.md) is locally validated but not installed remotely.
+> Preserve this procedure until approved remote deployment/rollback acceptance; do not mix the two
+> processes or repeat historical troubleshooting commands as pending work. These advanced features
+> are not requirements of the replacement. Retirement and main merge require remote validation.
+
 For subsequent releases, see [release delivery](staging-release-delivery.md). The default invocation
 remains first-deployment-only; --upgrade and --rollback are explicit new modes, locally tested only.
 
