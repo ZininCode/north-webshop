@@ -10,14 +10,20 @@ A plan is not authorization to run external changes.
 | Step | State / next outcome |
 | --- | --- |
 | Local and remote Docker Compose | Completed: Google OAuth, remote HTTPS, persistent MySQL volumes and health checks; runtime operation confirmed by the operator |
-| GHCR | Next: publish separate backend/frontend images from reviewed source, with version tags/digests and least-privilege registry access |
-| Automated Docker CI/CD | Next, after GHCR: test/build/publish images in GitHub Actions, then an explicitly approved deployment flow using fixed image digests, health verification and rollback |
+| GHCR | feature/docker push-triggered workflow implemented: tested backend/remote frontend, SHA tags and job-scoped package write; first live publication verification pending |
+| Automated Docker CI/CD | Tests/build/publish run automatically on feature/docker pushes; VPS deployment remains future work after live publishing is validated |
 | Kubernetes | Later, after Docker CI/CD: learn workloads, services/ingress, configuration/secrets and persistent storage in a separate learning environment |
 
-GHCR, Docker workflows and Kubernetes are planned only; none is configured. Keep runtime secrets
-out of images/registry/Git and preserve database volumes. Agree pipeline triggers, registry access
-and deployment authorization before implementation. This roadmap does not authorize a deployment,
-VPS change or Kubernetes installation. Current architecture/URLs and manual commands are in
+[GHCR workflow/setup](docker-publishing.md) uses feature/docker pushes, so no main merge or default-
+branch registration is required to start it. Optional manual dispatch retains GitHub's default-
+branch requirement. All jobs guard the feature/docker ref; native CI is unchanged. Record the
+first live-run results separately from passing local validation.
+The publishing guide is the single reference for image names, tagging, UI/CLI instructions and
+first-run evidence. Do not mark GHCR verified until a feature/docker run publishes both images
+and records their digests; local checks or skipped jobs are insufficient.
+Keep runtime secrets out of images/registry/Git and preserve database volumes. Automatic VPS
+delivery and Kubernetes remain planned; authorize them separately. This roadmap does not
+authorize a deployment, VPS change or Kubernetes installation. Current architecture/URLs and manual commands are in
 [README](../README.md#local-docker-compose-optional) and [the Docker guide](docker-remote-deployment.md).
 
 The native/AWS delivery track below is preserved as a separate path. Its phase 6 is deferred

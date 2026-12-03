@@ -18,8 +18,9 @@ fix and set the identity-home parent0711 using the guarded script. See the
 redeploy/replay finish/abandon/roll back for the already completed operation. Do not rerun full
 provisioning or regenerate keys. Obtain actual reported outcomes before marking repairs complete.
 
-The next learning goal is GHCR plus automated Docker CI/CD, followed by Kubernetes in a separate
-learning environment. None is implemented. Native/AWS phase 6 is preserved and deferred; see
+The GHCR test/build/publish workflow now runs on feature/docker pushes, with first-live-run
+verification pending; see [setup/validation](docker-publishing.md). Native CI is unchanged. Automatic deployment and
+Kubernetes remain future steps. Native/AWS phase 6 is preserved and deferred; see
 [training plan](devops-plan.md). Keep broader browser/recovery acceptance distinct from deployment.
 
 ## Docker environments
@@ -28,8 +29,9 @@ Local Docker runs on 127.0.0.1:3001; remote Docker runs behind HTTPS at
 docker-trade.northgenetics.org through Caddy to 127.0.0.1:8083. Both use independent project-scoped
 MySQL volumes. The operator confirms both Docker/OAuth deployments and both existing native remote
 applications work. See the [manual Docker guide](docker-remote-deployment.md). Private env files,
-image archives/checksums and database exports remain ignored. No Docker delivery CI/CD exists.
-Final publication is authorized for feature/docker only; no main merge, deployment or VPS change.
+image archives/checksums and database exports remain ignored. The publishing workflow is separate;
+no VPS delivery automation exists. The current task authorizes a feature/docker commit/push,
+which triggers image publishing. It authorizes no main merge or VPS change.
 
 ## Latest local UI state
 
@@ -47,9 +49,10 @@ change is authorized by guessing local/staging.
 Work in /home/q/app/webshopnew; temporary work may use /tmp. Inspect effective session permissions,
 current Git status and source before edits. Earlier approvals do not authorize unrelated operations.
 Docker work is on feature/docker; inspect Git log/status/upstream for the publication state.
-The current task explicitly authorizes staging, scanning, committing and pushing that branch.
-It authorizes no merge, deployment, AWS/VPS change or service restart. Future tasks require their
-own authorization; docs upkeep alone does not grant Git/external-write permissions.
+The prior Docker commit is published; inspect Git log/status/upstream for GHCR source publication.
+The current task authorizes staging/scanning/commit/push to feature/docker. All main merges,
+deployments, AWS/VPS changes and service restarts remain unauthorized.
+Future tasks require their own authorization; plans do not grant external-write permissions.
 User-supplied operator execution is evidence, not an instruction to repeat it.
 
 SNPVars is a read-only reference, not a test/deployment target. Do not execute its scripts/builds,
@@ -71,5 +74,5 @@ existing Flyway/configuration rollback guards; no silent lock expiry or automati
 ## Suggested next-session brief
 
 Read current status and handoff, preserve all working environments and inspect Git state.
-Next discuss GHCR/Docker CI/CD; Kubernetes follows. Keep native repair verification separate. Record only
+Next review/authorize the GHCR workflow and its setup; automatic delivery/Kubernetes follow. Keep native repair verification separate. Record only
 observed/reported evidence. Do not infer fresh execution permission from historical plans or test logs.

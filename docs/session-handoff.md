@@ -13,30 +13,40 @@ Start with [current implementation status](implementation-status.md) for evidenc
 input. Native local execution stays on ports 3000/8090; local Docker uses 3001, and remote Docker
 uses HTTPS docker-trade.northgenetics.org through Caddy to loopback 8083. Backend/MySQL stay internal.
 
-Docker work is on `feature/docker`. The user authorized final documentation synchronization,
-staging the reviewed 20 files, staged secret scanning, commit and push of that branch only.
-Inspect `git status`, `git log` and branch upstream to establish the completed publication state;
-do not assume the previous pre-commit HEAD is current. No main merge, deployment or VPS change
-is authorized. Historical permissions do not authorize a future new commit/push task.
+## Current GHCR task
+
+Docker baseline commit 85863be is published on `feature/docker`. The new
+[GHCR workflow](docker-publishing.md) uses feature/docker push triggers plus optional manual
+dispatch, exact branch/event guards, native-CI test commands, linux/amd64 images, full-SHA tags,
+source/revision labels and job-scoped token permissions.
+The frontend Dockerfile now selects `NGINX_CONFIG`; remote publishing uses nginx.remote.conf and
+the local default remains nginx.conf. Native CI, existing Compose/runtime configs and VPS are unchanged.
+
+The user now authorizes staging, secret checking, commit and push of the reviewed GHCR changes
+to feature/docker. That push starts the test/build/publish pipeline. No main merge, deployment or
+VPS change is authorized. Inspect Git log/status/upstream for source-publication state; do not
+confuse a successful source push with a successful GHCR image-publishing run.
 
 ## Next learning steps
 
-1. GHCR image publication, then automated Docker CI/CD. Agree registry permissions, version/digest
-   selection, triggers, health/rollback checks and deployment approval before implementation.
-2. Kubernetes after Docker CI/CD, in a separate learning environment.
+1. Inspect the first feature/docker push run for passing backend/frontend/publish jobs, both SHA
+   tags and digest-summary output. No main registration is needed for push execution; optional
+   workflow_dispatch retains that separate prerequisite. Package settings are in the guide.
+2. Automatic Docker delivery after GHCR publishing is validated, then Kubernetes in a separate
+   learning environment. Native/AWS phase 6 remains preserved/deferred.
 
-These are plans, not existing workflows or infrastructure. See [DevOps training plan](devops-plan.md).
-Existing GitHub Actions only builds/tests native backend/frontend artifacts; a feature-branch push
-alone does not trigger it. Native/AWS phase 6 remains documented and deferred; preserve its
-[delivery runbook](unified-staging-deployment.md) and existing applications.
+Local validation commands/results are recorded once in [implementation status](implementation-status.md).
+They passed during implementation; tests/images were not rerun for this trigger/docs follow-up.
+Live GHCR triggering, authentication, both image pushes and digest-summary output remain unverified.
+The [publishing guide](docker-publishing.md) owns exact image names, full-SHA tag rules, triggers,
+UI/CLI instructions and first-run evidence. Trigger/ref-matrix and actionlint checks passed after
+the push-trigger addition; tests/images were not rebuilt for that follow-up. These docs ship with
+the workflow; future new Git writes require their own task authorization.
 
 ## Verification and remaining work
 
-The preceding review passed 32 backend unit/API tests, 16 isolated MySQL tests, 31 frontend tests,
-JAR and TypeScript/Vite builds, four Compose model checks, both Nginx syntax checks and read-only
-local HTTP/OAuth-redirect checks. These are historical in this docs-only synchronization; commands
-and provenance are in implementation status. Do not rerun or relabel them as new application tests.
-Final documentation/ignore validation and the staged secret check passed for the 20 reviewed files.
+The earlier Docker review/publication checks remain historical in changelog. Do not combine
+those counts with the GHCR implementation-task run. No runtime database or running container was changed.
 
 Prepared native logging/home-parent repairs remain unconfirmed; do not redeploy/replay the
 successful unified operation to address them. See [targeted repairs](unified-staging-deployment.md#targeted-logging-and-home-parent-repair).
@@ -50,5 +60,5 @@ Preserve React/TypeScript/Vite, Java21/Spring .properties/Gradle, standalone JAR
 and Flyway. No scaffolding or schema reset. Tests use disposable databases, never a running shop.
 Keep .env/.env.remote, private Google configuration, credentials, database data, image archives,
 checksums and build outputs out of Git. The two environment examples are secret-free.
-SNPVars remains read-only. No VPS, native MySQL, Caddy, DNS, AWS or GitHub Actions changes are part
-of this publication task. The source of truth for chronology is [changelog](changelog.md).
+SNPVars remains read-only. No VPS, native MySQL, Caddy, DNS, AWS or hosted GitHub settings change
+is authorized. Only the new local workflow changes Actions; native ci.yml remains unchanged. The source of truth for chronology is [changelog](changelog.md).

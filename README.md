@@ -184,18 +184,24 @@ from Git and image build contexts; never pass credentials as image build argumen
 The [manual deployment guide](docs/docker-remote-deployment.md) covers the explicit
 [remote override](compose.remote.yaml), [.env.remote.example](.env.remote.example), image
 build/save/SSH/load commands and secure OAuth input. Remote images are built locally for
-`linux/amd64` and loaded on the VPS under `/opt/northtrade-docker`; no registry or automatic
-Docker delivery is configured. The private `.env.remote` uses separate remote credentials.
+`linux/amd64` and loaded on the VPS under `/opt/northtrade-docker`; that remains the current
+deployment path. A separate [GHCR publishing workflow](docs/docker-publishing.md) runs on pushes
+to `feature/docker`; its first successful publication must be verified in Actions. No automatic
+VPS deployment exists. The private `.env.remote` uses separate remote credentials.
 Set `REMOTE_SPRING_PROFILES_ACTIVE=google` for remote login; the synthetic catalogue configuration
 is independent of that profile. Remote Nginx forwards HTTPS metadata and session cookies are Secure.
 
 Local and remote Docker deployment is complete: Google OAuth, persistent MySQL storage and health
 checks work; remote HTTPS terminates at Caddy. The operator confirms runtime operation and both
 existing non-Docker remote applications. These are operator-reported results. Native startup,
-existing databases, the native/AWS deployment flow and GitHub Actions remain separate and unchanged.
+existing databases, the native/AWS deployment flow and its CI workflow remain separate and unchanged.
 
-The next [DevOps training steps](docs/devops-plan.md) are GHCR and automated Docker CI/CD,
-followed by Kubernetes. These are planned, not configured; manual Docker delivery remains current.
+The new `docker-publish.yml` runs tests then builds/publishes `linux/amd64` backend and remote
+frontend images with full commit-SHA tags on pushes to `feature/docker`, without a main merge.
+[GitHub setup](docs/docker-publishing.md#github-setup-and-triggers) covers package permissions and
+optional manual dispatch. No PAT/runtime credentials are needed in Actions. Verify the first
+live publish run before using its images; VPS deployment automation and Kubernetes remain later steps.
+See the [training plan](docs/devops-plan.md).
 
 ## Check and build
 

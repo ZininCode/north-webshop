@@ -5,8 +5,9 @@ OAuth, persistent named MySQL volumes and health checks. The operator confirms t
 application, Caddy/DNS/HTTPS and readiness at https://docker-trade.northgenetics.org. Local Docker and
 both existing native remote applications were also reported working. These are operator reports,
 not new remote checks in the commit review. This Docker installation remains separate from the
-native/AWS staging installation. GHCR and automated Docker CI/CD are next in the
-[training plan](devops-plan.md), followed by Kubernetes. Until then, delivery is manual.
+native/AWS staging installation. A [GHCR workflow](docker-publishing.md) publishes images on
+feature/docker pushes, pending first-live-run verification. VPS delivery remains manual. Later deployment automation
+and Kubernetes follow the [training plan](devops-plan.md).
 The commands below document initial setup and later maintenance;
 they are not pending actions against the already working environment.
 
@@ -77,7 +78,7 @@ From `/home/q/app/webshopnew`, build new tags without changing the running local
 
 ```sh
 docker build --platform linux/amd64 -t northtrade-backend:remote-20261203-1 backend
-docker build --platform linux/amd64 -t northtrade-frontend:remote-20261203-1 frontend
+docker build --platform linux/amd64 --build-arg NGINX_CONFIG=nginx.remote.conf -t northtrade-frontend:remote-20261203-1 frontend
 docker pull --platform linux/amd64 mysql:8.0
 docker image inspect northtrade-backend:remote-20261203-1 northtrade-frontend:remote-20261203-1 mysql:8.0 --format '{{.RepoTags}} {{.Os}}/{{.Architecture}}'
 docker save -o /tmp/northtrade-docker-images.tar northtrade-backend:remote-20261203-1 northtrade-frontend:remote-20261203-1 mysql:8.0
@@ -87,7 +88,9 @@ cd /home/q/app/webshopnew
 ```
 
 Every image must show `linux/amd64`. Save/load transfers images, not container data or volumes.
-Existing Dockerfile allowlists exclude private files. Credentials are runtime environment values;
+The frontend build option embeds the remote Nginx file; the existing Compose config mount remains
+compatible. Omitting that option preserves local Nginx defaults. Existing Dockerfile allowlists
+exclude private files. Credentials are runtime environment values;
 never add them as build arguments or copy `.env`/`backend/.private` into the archive. Keep image
 tags consistent with the remote environment file; use new tags for subsequent builds. These
 commands build the working tree and do not claim CI artifact provenance.

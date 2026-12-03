@@ -1,5 +1,48 @@
 # Change history
 
+## GHCR feature-branch push trigger added — 3 December 2026
+
+Added push.branches: [feature/docker] and updated all three job guards to accept push or
+workflow_dispatch only on the exact feature/docker ref. This permits testing/building/publishing
+without registering or merging the workflow on main. Optional manual dispatch retains its GitHub
+default-branch prerequisite. Native ci.yml remains unchanged and there is no VPS deployment.
+Publishing guide, README, status/plans and handoff now describe branch pushes and distinguish
+source publication from GitHub/GHCR verification. The user authorized staging, final secret
+checking, commit and push of this branch; Git history/upstream records the source-publication
+result. First live-run success must be established separately in Actions. The earlier tests/image
+checks passed; this trigger/docs-only follow-up reruns actionlint, branch/event guard checks,
+link/syntax/format checks and final staged secret checks only. No app/image rebuild, main merge
+or VPS access is part of this follow-up.
+
+
+## Manual GHCR publishing implemented locally — 3 December 2026
+
+Added docker-publish.yml on feature/docker: workflow_dispatch only, feature/docker job guards,
+read-only backend/frontend test jobs using native CI's pinned setup/configuration, then a
+packages:write publishing job. It builds linux/amd64 backend/remote frontend images, verifies
+remote Nginx, logs in with GITHUB_TOKEN after builds and pushes full commit-SHA tags to the two
+requested GHCR repositories. Source/revision labels and digest-summary output identify results.
+Native ci.yml is unchanged. Frontend Dockerfile/.dockerignore now allow a public Nginx selector;
+its default still serves the existing local configuration. Manual remote build docs use that option.
+
+Fresh validation: actionlint 1.7.12 and bash syntax/model checks passed; a runner.temp job-env
+context error in the first draft was corrected. Backend Gradle rerun passed32unit/API +16isolated
+MySQL tests and JAR build; frontend passed31tests and TypeScript/Vite build. Local amd64 backend,
+remote frontend and default frontend builds passed using cached app-build layers. Image metadata,
+app JAR/assets and remote/default Nginx content/syntax checks passed without exposing credentials.
+No running containers/data were changed. Setup guide explains default-branch workflow registration,
+package access and token permissions. Docs/status/handoff/plans distinguish implemented local work
+from the pending first live dispatch/login/push/digest-summary checks. No GitHub/VPS settings were
+changed; nothing staged/committed/pushed/published/deployed. GHCR execution, automatic deployment
+and Kubernetes remain separately authorized future actions.
+
+Documentation follow-up consolidated image names, tag rules, triggers and UI/CLI publishing
+instructions in the GHCR guide, added explicit implemented/local-validated/GitHub-unverified
+states and defined first-live-run evidence. Status/plan/handoff link there rather than duplicating
+procedures. These docs remain in the same proposed workflow commit. Only documentation checks
+were rerun for this follow-up; the application test/build results above retain their earlier provenance.
+
+
 ## Docker documentation synchronized for publication — 3 December 2026
 
 Marked local/remote Docker deployment complete: Google OAuth, remote HTTPS, persistent independent

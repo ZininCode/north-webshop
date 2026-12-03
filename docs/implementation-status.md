@@ -1,5 +1,37 @@
 # Current implementation status
 
+## GHCR workflow — feature/docker push trigger
+
+`.github/workflows/docker-publish.yml` runs on pushes to feature/docker and retains optional
+workflow_dispatch. Every job guards the exact feature/docker ref and accepts only those events. Separate backend/frontend test jobs reuse the native CI's pinned
+setup actions, runtime versions and test/build commands; native `ci.yml` is byte-for-byte unchanged.
+Only the publishing job has packages:write, alongside contents:read. It builds linux/amd64 images
+with full commit-SHA tags, source/revision labels and a digest summary for the
+[documented GHCR image names](docker-publishing.md#what-the-workflow-does). Login uses built-in GITHUB_TOKEN after builds; no application credentials enter it.
+Frontend `NGINX_CONFIG` selects remote Nginx during publishing; local default/Compose behavior stays
+unchanged. The workflow verifies the remote file and Nginx syntax before registry login/push.
+
+Local validation from the preceding GHCR implementation task on 3 December 2026 (not rerun for this documentation follow-up):
+
+| Check | Result |
+| --- | --- |
+| actionlint 1.7.12 (`-shellcheck=''`) on both workflows, plus `bash -n` on new run steps | Passed; initial runner.temp job-env error corrected using a runner setup step. ShellCheck is not installed. |
+| Workflow model/config review | Passed: dispatch/ref guards, test dependencies/config reuse, job permissions, SHA/platform/config selection, pinned actions and token isolation |
+| `SPRING_PROFILES_ACTIVE= ./gradlew test localIntegrationTest bootJar --no-daemon --rerun-tasks` | 32 unit/API + 16 disposable MySQL tests passed, zero failures/skips; JAR built |
+| Frontend `npm test` and `npm run build` | 31 tests and TypeScript/Vite build passed |
+| Docker builds for backend, remote frontend and default local frontend | Passed for linux/amd64; app build layers reused cache |
+| Image inspection | Remote/default Nginx files match source, remote syntax passed; app JAR/static assets/metadata contain no private files or known local credential literals |
+
+**Verified on GitHub: pending first live-run evidence.** The branch-specific push trigger removes
+the need to merge/register the workflow on main for execution. Optional manual dispatch still
+requires default-branch registration. Trigger/ref-matrix checks and actionlint passed again after
+this change; the application/image checks above are from the preceding implementation task and
+were not rerun for the trigger/docs-only follow-up. Staged secret checks precede the authorized
+feature/docker commit/push. Git history/upstream tracking records source publication; Actions
+must separately establish successful tests, both GHCR pushes and digest-summary output.
+The VPS is untouched, native CI is unchanged, and no deployment or main merge is authorized.
+See [GHCR setup](docker-publishing.md) for triggering and package settings.
+
 ## Docker deployments completed — 3 December 2026
 
 Local and remote Compose deployments are complete: Google OAuth, persistent MySQL named volumes
@@ -18,36 +50,15 @@ working private configurations enable it without changing the persistent catalog
 Docker work is on `feature/docker`; use Git history and upstream tracking for publication state.
 The reviewed Docker change does not alter native application source/configuration, migrations,
 deployment scripts, dependencies or `.github/workflows/ci.yml`. CI still has backend/frontend
-jobs for native artifacts, with main-push, pull-request-to-main and manual triggers. GHCR and
-automated Docker CI/CD are next, then Kubernetes; these remain planning only. The native/AWS
-phase 6 remains documented separately. See [training plan](devops-plan.md).
+jobs for native artifacts, with main-push, pull-request-to-main and manual triggers. The new
+GHCR workflow runs on feature/docker pushes as recorded above; automatic VPS deployment and Kubernetes
+remain future steps. Native/AWS phase 6 is documented separately. See [training plan](devops-plan.md).
 
-## Docker commit-review validation — 3 December 2026
+## Earlier Docker review
 
-Agent-run results from the preceding Docker review (historical for this docs-only synchronization; no VPS access):
-
-- `SPRING_PROFILES_ACTIVE= ./gradlew test localIntegrationTest bootJar --no-daemon --rerun-tasks`
-  from backend/: 32 unit/API and 16 isolated MySQL tests passed, zero failures/skips; JAR built.
-  The sandbox first blocked the Gradle cache lock; approved execution outside it passed. MySQL
-  tests used their own disposable database/process, not the shop database.
-- `npm test` and `npm run build` from frontend/: 31 tests and TypeScript/Vite build passed.
-- Compose model checks passed for local/remote with Google off/on using synthetic credentials:
-  independent projects/volumes/databases, only loopback 3001/8083, backend/MySQL internal, retained
-  health dependencies and remote HTTPS URLs/cookies; the remote services use transferred images.
-- Both Nginx configs passed `nginx -t` in disposable network-isolated containers. Read-only local
-  HTTP checks passed for HTML/deep links, health `UP`/no-store, catalogue, login availability and
-  the expected Google callback. No existing containers were recreated or data changed.
-- Pending-file scans found no known local credential values or common secret patterns. Private
-  files, database exports/directories and generated image archives/checksums are ignored; the
-  two tracked examples contain empty credential fields. The rebuilt JAR excludes private files
-  and known credential literals. Native app/build/dependency/deployment and workflow files are
-  unchanged from HEAD. Markdown links/shell snippets and whitespace are checked locally.
-
-These are local checks, not a hosted GitHub Actions run or new remote/browser acceptance.
-The reviewed Docker publication scope is 20 files. Documentation/ignore checks and the final
-staged secret scan passed; private configuration/data and generated artifacts are excluded.
-These are the fresh checks for the final synchronization; application test results above remain
-historical. Git history/upstream tracking records the authorized feature/docker publication.
+The prior review also passed local HTTP/OAuth-redirect, Compose isolation and credential/ignore
+checks before publishing Docker commit 85863be. Those results are historical; GHCR implementation-task
+validation is above. See [changelog](changelog.md) for the earlier commands and publication sequence.
 
 Updated 3 December 2026. This is the current snapshot, not a chronological task log. Earlier
 investigations and historical test runs remain in [changelog](changelog.md).
@@ -103,7 +114,7 @@ The final local JSON parse error did not reverse or invalidate the completed dep
 | Identity-home traversal | Provisioning explicitly sets root:root 0711 despite umask077; targeted guarded repair added | Parent root:root 0700, individual homes root:root 0755; repair prepared |
 | Configuration-only / optional env modes | Private validation, transfer, backup, atomic replacement, health and guarded recovery implemented/tested | Unified live scenarios not confirmed |
 | Concurrency/interruption/paired rollback | Durable reservation, retained archives and conservative recovery implemented/tested locally | Controlled live exercises not confirmed |
-| GitHub Actions CD | No workflow exists | Phase 6 remains next; OIDC/IAM not provisioned |
+| Native/AWS CD | No deployment workflow exists; Docker publishing is separate | Native phase 6 deferred; OIDC/IAM not provisioned |
 
 Use [targeted repair commands](unified-staging-deployment.md#targeted-logging-and-home-parent-repair)
 then record the read-only verification result. Do not redeploy, replay finish, abandon a reservation
@@ -114,7 +125,7 @@ services, application data and SNPVars.
 
 | Evidence | Result / provenance |
 | --- | --- |
-| Earlier frontend implementation | Historical 31-test/build run; Docker commit-review results are recorded above |
+| Earlier frontend implementation | Historical 31-test/build run; current GHCR-task results are recorded above |
 | Earlier phase 5 component run | 204 passed, one opt-in MySQL/Flyway test skipped; agent-run local synthetic/component tests |
 | Completion-response follow-up | Four focused tests passed; included in the targeted-repair run below |
 | Targeted repair follow-up | 14 focused tests passed:8 identity-directory,4 completion,2 helper-only preservation; historical local run |
@@ -128,8 +139,8 @@ release guide. Passing unit/build/deployment checks does not prove all browser o
 
 ## Current goals
 
-1. GHCR publication and automated Docker CI/CD, followed by Kubernetes, as defined in the training
-   plan. None is provisioned or implemented by this documentation update.
+1. Verify the first GHCR run triggered by the feature/docker push, including both image tags and
+   digests. Automatic VPS delivery/Kubernetes remain later; native CI is preserved.
 2. Preserve native/AWS procedures and deferred phase 6. Confirm prepared logging/0711 repairs
    through separately authorized evidence; a working application does not prove those repairs ran.
 3. Complete scenario-level browser acceptance and authorized config-only/concurrency/rollback,

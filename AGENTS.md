@@ -56,13 +56,16 @@ and2 helper-only tests already reported separately. Never sum overlapping report
 runs. Do not rerun tests/builds for docs-only edits. No SQL, application rebuild or dependency update
 was part of the recent operational fixes. Vulnerabilities remain deferred, not resolved.
 
-Next training goals: GHCR image publication and automated Docker CI/CD, then Kubernetes in a
-separate learning environment. None is implemented. Native/AWS phase 6 CD/OIDC remains documented
-and deferred; operational tests still need hosted integration. Confirm native prepared repairs
-separately. Config-only, interruption/concurrency, genuine upgrade/paired rollback and reboot/
-restore drills remain unconfirmed live. Plans authorize no remote changes. The final Docker
-publication task explicitly permits stage/secret-check/commit/push of feature/docker only, not a
-main merge, deployment or VPS change; future tasks need their own authorization.
+Current GHCR work: .github/workflows/docker-publish.yml runs on feature/docker pushes plus
+optional workflow_dispatch. Every job requires that exact ref and an allowed event. Push execution
+needs no main merge/default-branch registration; optional manual dispatch retains that GitHub
+prerequisite. Native CI remains unchanged. Tests precede linux/amd64 backend/remote frontend builds;
+full SHA tags use built-in token with contents:read and publisher-only packages:write. The user
+now authorizes stage/secret-check/commit/push of reviewed feature/docker changes; that push starts
+image publication. It authorizes no main merge, VPS change or deployment. Inspect Git/upstream
+for source-publication state and Actions separately for first-live-run verification; do not infer
+GHCR success from a source push. Setup/evidence: docs/docker-publishing.md and implementation status.
+Automatic VPS delivery and Kubernetes remain future steps; native/AWS phase 6 is deferred.
 
 Current state/evidence: docs/implementation-status.md; goals: docs/devops-plan.md and project-plan.md;
 chronology: docs/changelog.md; next-session details: docs/session-handoff.md. Keep current documents

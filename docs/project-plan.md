@@ -100,13 +100,16 @@ new CI release or deployment is claimed. Manual acceptance remains in app-verifi
 
 ## Next goals and scope
 
-1. GHCR image publication, then automated Docker CI/CD; define triggers, immutable image selection,
-   health/rollback checks and approvals before implementation. See [training plan](devops-plan.md).
-2. Kubernetes after that pipeline is reliable, using a separate learning environment. No cluster
-   or infrastructure changes are part of this documentation/publication task.
-3. Keep the existing native/AWS delivery procedures and deferred phase 6 intact. Confirm prepared
+1. Verify the first feature/docker push run of the [GHCR workflow](docker-publishing.md): passing
+   test/publish jobs, both full-SHA tags and recorded digests. Native CI remains unchanged; no main
+   merge is needed for the branch push trigger.
+2. Automatic VPS deployment follows successful live image publication; define digest
+   selection, health/rollback checks and approvals. See [training plan](devops-plan.md).
+3. Kubernetes after that pipeline is reliable, using a separate learning environment. No cluster
+   or infrastructure changes are part of the image-publishing implementation.
+4. Keep the existing native/AWS delivery procedures and deferred phase 6 intact. Confirm prepared
    logging/home-parent repairs and remaining scenario/recovery checks when separately authorized.
-4. Complete browser, backup/restore and monitoring acceptance; revisit deferred dependencies
+5. Complete browser, backup/restore and monitoring acceptance; revisit deferred dependencies
    separately. Successful deployment is not proof of every browser or disaster-recovery scenario.
 
 Both Docker/OAuth deployments and both existing native remote applications are operator-confirmed
