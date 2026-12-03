@@ -1,0 +1,56 @@
+name: northtrade-local
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: northtrade_docker
+      MYSQL_USER: northtrade
+      MYSQL_PASSWORD: ${DOCKER_DB_PASSWORD:?Set DOCKER_DB_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${DOCKER_DB_ROOT_PASSWORD:?Set DOCKER_DB_ROOT_PASSWORD in .env}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: [CMD-SHELL, 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql --protocol=TCP -h 127.0.0.1 -u "$$MYSQL_USER" "$$MYSQL_DATABASE" -e "SELECT 1" >/dev/null']
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  backend:
+    build: ./backend
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      SPRING_PROFILES_ACTIVE: ${DOCKER_SPRING_PROFILES_ACTIVE:-local}
+      WEBSHOP_DB_URL: jdbc:mysql://mysql:3306/northtrade_docker?connectionTimeZone=UTC&allowPublicKeyRetrieval=true&useSSL=false
+      WEBSHOP_DB_USERNAME: northtrade
+      WEBSHOP_DB_PASSWORD: ${DOCKER_DB_PASSWORD:?Set DOCKER_DB_PASSWORD in .env}
+      WEBSHOP_FRONTEND_URL: http://127.0.0.1:3001
+      WEBSHOP_GOOGLE_REDIRECT_URI: http://127.0.0.1:3001/login/oauth2/code/google
+      WEBSHOP_GOOGLE_CLIENT_ID: ${WEBSHOP_GOOGLE_CLIENT_ID:-}
+      WEBSHOP_GOOGLE_CLIENT_SECRET: ${WEBSHOP_GOOGLE_CLIENT_SECRET:-}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, curl, --fail, --silent, --max-time, '4', 'http://127.0.0.1:8090/api/health']
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  frontend:
+    build: ./frontend
+    ports:
+      - '127.0.0.1:3001:80'
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, wget, -q, --spider, 'http://127.0.0.1/']
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  mysql_data:

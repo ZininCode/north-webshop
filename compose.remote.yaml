@@ -1,0 +1,35 @@
+# Use explicitly with compose.yaml; requires Compose 2.24.4+.
+name: northtrade-remote
+services:
+  mysql:
+    platform: ${DOCKER_PLATFORM:?Set DOCKER_PLATFORM in the remote env file}
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: northtrade_remote
+
+  backend:
+    build: !reset null
+    image: ${REMOTE_BACKEND_IMAGE:?Set REMOTE_BACKEND_IMAGE}
+    platform: ${DOCKER_PLATFORM:?Set DOCKER_PLATFORM}
+    restart: unless-stopped
+    environment:
+      # Empty by default: enable google only after remote OAuth is configured.
+      SPRING_PROFILES_ACTIVE: ${REMOTE_SPRING_PROFILES_ACTIVE:-}
+      # Synthetic catalogue only; no local database data is transferred.
+      SPRING_FLYWAY_LOCATIONS: classpath:db/migration,classpath:db/local
+      WEBSHOP_DB_URL: jdbc:mysql://mysql:3306/northtrade_remote?connectionTimeZone=UTC&allowPublicKeyRetrieval=true&useSSL=false
+      WEBSHOP_FRONTEND_URL: https://docker-trade.northgenetics.org
+      WEBSHOP_GOOGLE_REDIRECT_URI: https://docker-trade.northgenetics.org/login/oauth2/code/google
+      WEBSHOP_SECURE_COOKIE: 'true'
+      WEBSHOP_GOOGLE_CLIENT_ID: ${REMOTE_GOOGLE_CLIENT_ID:-}
+      WEBSHOP_GOOGLE_CLIENT_SECRET: ${REMOTE_GOOGLE_CLIENT_SECRET:-}
+
+  frontend:
+    build: !reset null
+    image: ${REMOTE_FRONTEND_IMAGE:?Set REMOTE_FRONTEND_IMAGE}
+    platform: ${DOCKER_PLATFORM:?Set DOCKER_PLATFORM}
+    restart: unless-stopped
+    ports: !override
+      - '127.0.0.1:8083:80'
+    volumes:
+      - ./frontend/nginx.remote.conf:/etc/nginx/conf.d/default.conf:ro

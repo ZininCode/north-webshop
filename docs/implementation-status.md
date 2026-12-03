@@ -1,6 +1,55 @@
 # Current implementation status
 
-Updated 2 December 2026. This is the current snapshot, not a chronological task log. Earlier
+## Docker deployments completed — 3 December 2026
+
+Local and remote Compose deployments are complete: Google OAuth, persistent MySQL named volumes
+and all service health checks are configured and working; remote HTTPS terminates at Caddy.
+The operator confirms both Docker environments and both existing non-Docker remote applications.
+Local persistence was also agent-verified with a temporary synthetic record surviving container
+recreation. Remote reboot/restore drills and detailed browser scenarios remain separate checks.
+No VPS checks or changes are part of this final documentation/publication task.
+
+[README](../README.md#local-docker-compose-optional) is the concise architecture/URL/project/volume
+reference; [the manual guide](docker-remote-deployment.md) owns build/save/SSH/load, configuration
+and silent OAuth-input procedures. Images are delivered manually; private env files, local data
+and credentials are excluded from Git/images/transfers. Fresh templates leave Google disabled;
+working private configurations enable it without changing the persistent catalogue seed settings.
+
+Docker work is on `feature/docker`; use Git history and upstream tracking for publication state.
+The reviewed Docker change does not alter native application source/configuration, migrations,
+deployment scripts, dependencies or `.github/workflows/ci.yml`. CI still has backend/frontend
+jobs for native artifacts, with main-push, pull-request-to-main and manual triggers. GHCR and
+automated Docker CI/CD are next, then Kubernetes; these remain planning only. The native/AWS
+phase 6 remains documented separately. See [training plan](devops-plan.md).
+
+## Docker commit-review validation — 3 December 2026
+
+Agent-run results from the preceding Docker review (historical for this docs-only synchronization; no VPS access):
+
+- `SPRING_PROFILES_ACTIVE= ./gradlew test localIntegrationTest bootJar --no-daemon --rerun-tasks`
+  from backend/: 32 unit/API and 16 isolated MySQL tests passed, zero failures/skips; JAR built.
+  The sandbox first blocked the Gradle cache lock; approved execution outside it passed. MySQL
+  tests used their own disposable database/process, not the shop database.
+- `npm test` and `npm run build` from frontend/: 31 tests and TypeScript/Vite build passed.
+- Compose model checks passed for local/remote with Google off/on using synthetic credentials:
+  independent projects/volumes/databases, only loopback 3001/8083, backend/MySQL internal, retained
+  health dependencies and remote HTTPS URLs/cookies; the remote services use transferred images.
+- Both Nginx configs passed `nginx -t` in disposable network-isolated containers. Read-only local
+  HTTP checks passed for HTML/deep links, health `UP`/no-store, catalogue, login availability and
+  the expected Google callback. No existing containers were recreated or data changed.
+- Pending-file scans found no known local credential values or common secret patterns. Private
+  files, database exports/directories and generated image archives/checksums are ignored; the
+  two tracked examples contain empty credential fields. The rebuilt JAR excludes private files
+  and known credential literals. Native app/build/dependency/deployment and workflow files are
+  unchanged from HEAD. Markdown links/shell snippets and whitespace are checked locally.
+
+These are local checks, not a hosted GitHub Actions run or new remote/browser acceptance.
+The reviewed Docker publication scope is 20 files. Documentation/ignore checks and the final
+staged secret scan passed; private configuration/data and generated artifacts are excluded.
+These are the fresh checks for the final synchronization; application test results above remain
+historical. Git history/upstream tracking records the authorized feature/docker publication.
+
+Updated 3 December 2026. This is the current snapshot, not a chronological task log. Earlier
 investigations and historical test runs remain in [changelog](changelog.md).
 
 ## What changed in the project
@@ -11,10 +60,10 @@ CloudFront publication; optional private environment updates; restricted SSH aut
 VPS-wide reservations; retained frontend archives; interruption recovery; diagnostics and repair tools.
 The latest local frontend changes include styling, Google sign-in presentation, modal editing and
 separate admin routes. Backend/workflow source is unchanged by those UI tasks.
-The operational scripts/tests/docs remain largely uncommitted; Git HEAD is
-`2b6783b5761420cd810bc0103a3209fc15ada3f8` on main. No commit/push is performed by this review.
+Operational tooling and UI work are in existing commits; Docker files and documentation
+are maintained on `feature/docker`. No native/AWS delivery behavior is replaced.
 
-## Latest frontend changes — local, not deployed
+## Current frontend
 
 - Smaller page titles; lighter shared buttons (#eeeeee/#e2e2e2), aligned profile actions and admin
   Edit/Delete columns.
@@ -27,8 +76,8 @@ The operational scripts/tests/docs remain largely uncommitted; Git HEAD is
 
 Latest implementation run: **31 frontend tests** and TypeScript/Vite build passed. No browser is available
 here; interaction/direct-refresh/live Google/CRUD acceptance is manual. Backend/CI artifacts,
-database and staging were not changed or rebuilt for this UI task. It needs a future successful
-CI frontend artifact before remote publication. The inventory restore/stock-100 request still needs
+database and staging were not changed or rebuilt for this UI task. Future native/AWS publication requires a successful
+CI frontend artifact; Docker uses separately built images. The inventory restore/stock-100 request still needs
 local-vs-staging clarification; no stock or product data was changed by the agent.
 
 ## Confirmed live state — operator reports
@@ -65,7 +114,7 @@ services, application data and SNPVars.
 
 | Evidence | Result / provenance |
 | --- | --- |
-| Latest frontend implementation | 31 tests and TypeScript/Vite build passed in the prior code task; no new run in this docs update |
+| Earlier frontend implementation | Historical 31-test/build run; Docker commit-review results are recorded above |
 | Earlier phase 5 component run | 204 passed, one opt-in MySQL/Flyway test skipped; agent-run local synthetic/component tests |
 | Completion-response follow-up | Four focused tests passed; included in the targeted-repair run below |
 | Targeted repair follow-up | 14 focused tests passed:8 identity-directory,4 completion,2 helper-only preservation; historical local run |
@@ -79,16 +128,13 @@ release guide. Passing unit/build/deployment checks does not prove all browser o
 
 ## Current goals
 
-1. Confirm the prepared logging and 0711 repairs and their targeted read-only verification.
-2. Browser-check the local UI/routes and review uncommitted frontend/operational work. Commit/push
-   only when requested; publish UI changes only from new successful CI artifacts. Add operational tests
-   to hosted CI: inspected ci.yml currently has backend/frontend jobs only.
-3. Implement phase 6 workflow_dispatch CD with the existing scripts, restricted CI SSH and AWS OIDC
-   after review/authorization; automatic main delivery is a later decision.
-4. Exercise config-only, concurrency/interruption and migration-compatible upgrade/rollback live
-   when separately authorized. Complete scenario-level browser acceptance.
-5. Address backup/restore drills, retention/off-server copies, monitoring and deferred dependencies
-   separately. No production-readiness or disaster-recovery claim is made.
+1. GHCR publication and automated Docker CI/CD, followed by Kubernetes, as defined in the training
+   plan. None is provisioned or implemented by this documentation update.
+2. Preserve native/AWS procedures and deferred phase 6. Confirm prepared logging/0711 repairs
+   through separately authorized evidence; a working application does not prove those repairs ran.
+3. Complete scenario-level browser acceptance and authorized config-only/concurrency/rollback,
+   reboot/restore and monitoring exercises. Operational tests still need hosted CI integration.
+4. Revisit deferred dependency findings separately. No production-readiness or recovery claim is made.
 
 Canonical plan: [DevOps phases and goals](devops-plan.md). Procedures and limits:
 [unified deployment](unified-staging-deployment.md), [configuration](staging-configuration-management.md),

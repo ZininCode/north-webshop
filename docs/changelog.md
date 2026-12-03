@@ -1,5 +1,149 @@
 # Change history
 
+## Docker documentation synchronized for publication — 3 December 2026
+
+Marked local/remote Docker deployment complete: Google OAuth, remote HTTPS, persistent independent
+MySQL volumes and health checks. Runtime completion is operator-reported; the earlier agent-run
+local persistence/health and build/test evidence retains its original provenance. README and the
+manual Docker guide own architecture, URLs and procedures; status/handoff/startup now link to
+those references rather than repeating the same detail. Historical pending entries below are
+superseded by this completion record.
+
+The DevOps learning order is GHCR, automated Docker CI/CD, then Kubernetes. These are future
+steps; no registry, workflow or cluster was created. Native/AWS deployment guides and all native
+runtime/config/workflow files remain intact. The user authorized staging the reviewed 20 files,
+final staged secret checking, commit and push of feature/docker only; publication results are
+recorded by Git history/upstream tracking. Local documentation/ignore checks and the final staged
+secret scan passed for all 20 reviewed files. No credentials, private environment files, database
+data or generated archives/builds were staged. No new application tests, main merge, deployment
+or VPS access occurred in this synchronization.
+
+
+## Docker branch reviewed for commit — 3 December 2026
+
+Reviewed the local/remote Dockerfiles, context allowlists, Compose isolation, health dependencies,
+OAuth/HTTPS settings and Nginx routing on feature/docker (HEAD 783546a). Added ignore rules for
+raw image archives, archive checksums and optional database exports/directories. README now has
+concise local/remote setup; the remote guide includes silent OAuth input. Status/handoff/startup
+and plans reflect the operator's confirmed Docker/OAuth and both existing native remote apps;
+older startup/OAuth-pending entries below are historical. The agent did not contact the VPS.
+
+Fresh local validation:32 backend unit/API tests and16isolated MySQL tests passed with
+`SPRING_PROFILES_ACTIVE= ./gradlew test localIntegrationTest bootJar --no-daemon --rerun-tasks`;
+JAR built. Sandbox cache-lock denial was resolved by approved execution outside the sandbox.
+Frontend `npm test` passed31tests; `npm run build` passed. Four synthetic-credential Compose
+models and both disposable-container Nginx syntax checks passed, as did read-only local HTTP
+checks. Pending-file/credential/ignore checks and rebuilt JAR configuration checks passed.
+Native source/config/migrations/build/dependency/deployment/workflow files are unchanged from
+HEAD; hosted CI was not run and feature pushes alone do not trigger the existing main/PR workflow.
+Markdown links/shell syntax/whitespace checked locally. Proposed scope is20files, with no private
+env files, credentials, database data or generated archives. Nothing staged/committed/pushed/merged.
+
+
+## Remote Docker images transferred — 3 December 2026
+
+The user authorized manual Docker delivery. Backend/frontend images were built locally as
+`northtrade-backend:remote-20261203-1` and `northtrade-frontend:remote-20261203-1` using cached
+layers; existing `mysql:8.0` was included. All images are linux/amd64, matching the VPS x86_64 host.
+The 451 MiB image-only archive, checksum file, base/remote Compose, secret-free environment
+example and remote Nginx configuration were transferred to `/opt/northtrade-docker` as `nz`.
+Agent-run remote SHA-256 checks passed for the archive and all four configuration files.
+
+New, different database passwords were generated directly on the VPS in `.env.remote` (nz:nz,
+0600). Google is initially disabled: remote profiles and OAuth credential values are empty;
+explicit Flyway migration/synthetic-seed locations remain. Remote Compose validation passed
+without daemon access. Project `northtrade-remote`, database `northtrade_remote`, volume
+`northtrade-remote_mysql_data`, and only `127.0.0.1:8083` are selected. No local credentials or
+database data were transferred. Existing local containers were not restarted.
+
+**Pending operator commands:** confirm daemon architecture, load the transferred archive with sudo,
+and start with `up -d --no-build --pull never --wait --wait-timeout 240`, then verify readiness,
+catalogue and `loginAvailable=false`. Exact commands: [manual Docker guide](docker-remote-deployment.md#remaining-manual-load-and-startup).
+No sudo command, remote image load, container startup or database initialization was executed
+by the agent. Port 8083 was free; /opt had 180 GiB available. No existing native applications,
+native MySQL, Caddy, DNS, AWS, Google Cloud or GitHub Actions changes; no commit or push.
+Remote runtime/public HTTPS/OAuth/recovery acceptance remains pending. Build cache reuse is
+not a fresh application test-suite run or fresh compiler/test evidence.
+
+
+## Remote Docker deployment prepared — 3 December 2026
+
+A separate manual Docker target is prepared in [the remote deployment guide](docker-remote-deployment.md):
+base Compose plus `compose.remote.yaml`, secret-free `.env.remote.example`, and a remote-only Nginx
+configuration. It uses project `northtrade-remote`, database `northtrade_remote`, volume
+`northtrade-remote_mysql_data`, and only `127.0.0.1:8083`. HTTPS public/callback URLs, secure cookies,
+Google-only profile and synthetic Flyway seed are explicit. Local configuration is unchanged.
+Image-only startup uses locally built images transferred by `docker save`/SSH/`docker load`;
+manual commands include checksums, architecture checks and `--no-build --pull never`.
+
+Read-only SSH found VPS x86_64 and Compose v5.8.1; existing local images are linux/amd64.
+The VPS Docker daemon was inaccessible to `nz` and noninteractive sudo required a password;
+the guide uses interactive sudo and requires daemon confirmation before transfer/start.
+Agent validation passed for merged remote Compose using synthetic credentials, unchanged local
+Compose selection, and remote `nginx -t` in a disposable network-isolated container.
+No remote configuration/secrets/images/data were written and no remote containers started.
+No Caddy, DNS, Google Cloud, native application, AWS, CI, commit or push changes. Public HTTPS,
+remote runtime/OAuth and recovery acceptance remain pending separate deployment authorization.
+
+
+## Local Docker Google OAuth enabled — 3 December 2026
+
+The ignored local `.env` now reuses the credentials from `backend/.private/google.properties`
+and selects `local,google`; its permissions are 0600. No credential values are recorded here.
+Compose supplies `WEBSHOP_FRONTEND_URL=http://127.0.0.1:3001` and
+`WEBSHOP_GOOGLE_REDIRECT_URI=http://127.0.0.1:3001/login/oauth2/code/google`.
+The user reports registering that callback in the existing local Google client.
+Existing Nginx API/OAuth/callback routes and Host/forwarded-header settings required no changes.
+
+Agent-run verification: recreated only the backend with `docker compose up -d --wait
+--wait-timeout 240 backend`, restarted Nginx to refresh backend DNS, then waited for frontend
+health. Execution used `sg docker` outside the sandbox. All three services are healthy;
+the original MySQL container/volume and full product catalogue were retained. No image rebuild.
+`/api/auth/me` reports `loginAvailable=true`; `/oauth2/authorization/google` returns HTTP 302
+to HTTPS `accounts.google.com` with the matching client, exact callback, OpenID/profile/email
+scopes, state and session cookie. Spoofed forwarded headers are overridden. A callback error
+request is proxied and returns to port-3001 `/account`. Health remains `UP`.
+
+Private files remain Git-ignored and excluded from image contexts. The original private
+configuration and non-Docker setup are unchanged. Successful browser sign-in/token exchange
+remains unverified. No application test suite, remote action, commit or push.
+
+
+## Local Docker Compose runtime verified — 3 December 2026
+
+Built and started the isolated stack after Docker group access became available. The sandbox
+blocked the socket and the existing agent process lacked refreshed group membership; approved
+execution outside the sandbox with `sg docker` succeeded. Backend `bootJar` and frontend
+TypeScript/Vite builds passed. All three containers are healthy and left running on loopback
+port 3001. HTTP checks passed for HTML/assets, SPA deep links, backend readiness (`UP`,
+`no-store`), 14 catalogue products, 8 categories, product detail and all product images.
+
+A temporary synthetic category survived `docker compose down` / `up -d --wait --wait-timeout 240`
+in a newly created MySQL container using the retained named volume. It remained visible through
+the API and was removed afterward; the full catalogue was unchanged. Initial verification
+requested unsupported page size 50 (HTTP 400); size 48 passed. No implementation fix was needed.
+No interactive browser/OAuth acceptance or application test-suite run is claimed. Existing
+dependency findings remain deferred. Updated README/status/handoff. No existing local/staging
+DB, remote resources, commit or push changes.
+
+## Optional local Docker Compose — 3 December 2026
+
+Added backend Java 21/Gradle and frontend Node/Nginx multi-stage Dockerfiles, allowlist
+build-context ignores, SPA/API/OAuth Nginx routing, and `compose.yaml` with MySQL 8,
+health-gated dependencies and a persistent named volume. Only `127.0.0.1:3001` is published.
+The existing `local` Flyway profile seeds a separate `northtrade_docker` database; Google
+is off by default and can be configured through runtime environment variables. `.env.example`
+is secret-free; generated local passwords are in ignored `.env`, outside image build contexts.
+Non-Docker startup and staging configuration are unchanged. See [README](../README.md#local-docker-compose-optional).
+
+Agent validation: `docker compose config --quiet` passed. `docker compose up --build -d --wait`
+failed before building because Docker socket access was denied, including approved execution;
+noninteractive sudo required a password. Images/startup, HTTP availability, catalogue loading,
+backend health and database persistence have **not** been verified. No application test results
+are claimed for this task. Runtime verification must resume when Docker access is available.
+No GitHub Actions, AWS, VPS, existing database, commit or push changes.
+
+
 ## Latest UI documentation reconciled — 2 December 2026
 
 Documentation-only review matched README/status/plans, account/admin guide, browser checklist,

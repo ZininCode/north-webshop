@@ -1,71 +1,54 @@
-# Session handoff — 2 December 2026
+# Session handoff — 3 December 2026
 
-## Latest local frontend
+## Completed Docker work
 
-The current UI source has smaller responsive page titles, lighter buttons and aligned profile/
-product actions. Header/account/cart/protected-page sign-in opens a Google-only native dialog;
-desktop uses a centered provider window plus bounded session polling, mobile/Safari use same-tab
-OAuth and blocked popups offer a fallback. Backend auth/session/CSRF are unchanged.
+Local and remote Compose deployments are complete, including Google OAuth, health checks and
+persistent independent MySQL volumes. Remote HTTPS/Caddy/DNS and both existing native remote
+applications are operator-confirmed working. Agent-run local persistence checks passed earlier;
+remote reboot/restore and detailed browser acceptance are not implied by those reports.
 
-Product Edit opens a populated centered modal, focuses Name and preserves expected-stock checking.
-Save closes on success; errors remain inside. Cancel/Escape/backdrop discard while idle, busy saves
-block dismissal, focus returns to Edit. The earlier off-screen/scroll editor is superseded.
+Start with [current implementation status](implementation-status.md) for evidence and limitations.
+[README](../README.md#local-docker-compose-optional) lists environment URLs/project/volume names;
+[manual Docker procedures](docker-remote-deployment.md) cover build/save/SSH/load and private OAuth
+input. Native local execution stays on ports 3000/8090; local Docker uses 3001, and remote Docker
+uses HTTPS docker-trade.northgenetics.org through Caddy to loopback 8083. Backend/MySQL stay internal.
 
-Administration is separated into linked pages:
+Docker work is on `feature/docker`. The user authorized final documentation synchronization,
+staging the reviewed 20 files, staged secret scanning, commit and push of that branch only.
+Inspect `git status`, `git log` and branch upstream to establish the completed publication state;
+do not assume the previous pre-commit HEAD is current. No main merge, deployment or VPS change
+is authorized. Historical permissions do not authorize a future new commit/push task.
 
-| Path | Purpose |
-| --- | --- |
-| /admin | Product/stock list with aligned Edit/Delete and modal editing |
-| /admin/products/new | Add product; page-local draft and clear action; existing category required |
-| /admin/categories | Category add/rename/delete |
-| /admin/orders, /admin/orders/:id | Orders/details; ship/cancel placed orders, no order-content editing |
+## Next learning steps
 
-Add/category forms are no longer on the product-list page. Shared navigation supports return links;
-API/OAuth URLs remain browser-owned. Latest implementation check: **31 frontend tests and TypeScript/
-Vite build passed**. No tests/builds were rerun in this documentation task. Native-dialog interaction,
-real Google, direct-refresh/mobile and CRUD acceptance remain manual. UI changes are uncommitted,
-local-only and need a new successful CI artifact before any approved staging publication.
+1. GHCR image publication, then automated Docker CI/CD. Agree registry permissions, version/digest
+   selection, triggers, health/rollback checks and deployment approval before implementation.
+2. Kubernetes after Docker CI/CD, in a separate learning environment.
 
-## Staging and prepared repairs
+These are plans, not existing workflows or infrastructure. See [DevOps training plan](devops-plan.md).
+Existing GitHub Actions only builds/tests native backend/frontend artifacts; a feature-branch push
+alone does not trigger it. Native/AWS phase 6 remains documented and deferred; preserve its
+[delivery runbook](unified-staging-deployment.md) and existing applications.
 
-Operator confirms working app/OAuth/catalogue/admin staging, both restricted identities' live
-permitted/forbidden checks, repaired helper-directory permissions and service boot enablement.
-The first unified operation 945c70e2a01e461aa968d500dac2675f completed: backend already current,
-readiness passed, frontend/invalidation/27 public checks passed; diagnostic confirmed completed
-record, no active reservation and correct pointers. Do not retry/replay/abandon/roll back that run.
-This did not exercise a genuinely new backend or paired rollback.
+## Verification and remaining work
 
-Logging stdout-to-stderr fix and guarded root:root0711 identity-parent repair are prepared; operator
-execution has not been reported. Helpers-only update retains a protected backup and preserves
-accounts/keys/policies/credentials/services/directory modes. The separate repair changes only the
-shared parent after strict ownership/contents/no-symlink/no-active-operation checks. Keep individual
-empty 0755 homes unchanged. See [commands](unified-staging-deployment.md#targeted-logging-and-home-parent-repair).
+The preceding review passed 32 backend unit/API tests, 16 isolated MySQL tests, 31 frontend tests,
+JAR and TypeScript/Vite builds, four Compose model checks, both Nginx syntax checks and read-only
+local HTTP/OAuth-redirect checks. These are historical in this docs-only synchronization; commands
+and provenance are in implementation status. Do not rerun or relabel them as new application tests.
+Final documentation/ignore validation and the staged secret check passed for the 20 reviewed files.
 
-## Outstanding requests and next goals
+Prepared native logging/home-parent repairs remain unconfirmed; do not redeploy/replay the
+successful unified operation to address them. See [targeted repairs](unified-staging-deployment.md#targeted-logging-and-home-parent-repair).
+Broader configuration/concurrency/paired-rollback, browser and reboot/restore drills remain open.
+The inventory restore/stock-100 request still needs an explicit local-versus-staging target.
+Dependency findings remain deferred, not resolved. Do not sum overlapping historical test reports.
 
-- Restore deleted products/set each stock to 100: target local versus staging is unconfirmed. No
-  inventory/data changes were made by the agent. Do not infer the target or reset/reseed a DB.
-- Browser-check the local UI against [acceptance](app-verification.md).
-- Confirm prepared repair results. Live config-only/optional env, concurrency/interruption, genuine
-  upgrade/paired rollback and reboot/restore exercises are still unconfirmed.
-- Review uncommitted frontend/operational work; commit/push only when requested. Existing CI only
-  has app backend/frontend jobs; operational tests need hosted integration.
-- Phase 6 workflow_dispatch CD with restricted SSH/AWS OIDC is not implemented. Follow the
-  [agreed plan](devops-plan.md); remote execution and automatic main delivery need separate approval.
+## Boundaries
 
-## Evidence and boundaries
-
-Historical operational suite:204 pass/1 optional SQL skip; follow-up14 pass overlaps earlier4 completion/
-2 helper-only reports. Do not sum runs or claim fresh tests. Latest frontend31 pass/build result is
-separate. User-reported staging observations are not new agent remote/browser checks.
-
-Git HEAD 2b6783b5761420cd810bc0103a3209fc15ada3f8 on main; large pending worktree must be preserved.
-No deployment, rebuild of CI artifacts, backend source/config/DB change, commit or push occurred in
-this docs task. Private Google imports, staging.env, downloads/temp/caches remain ignored. No
-credential contents belong in output. Management key uses ssh-agent; CI key is separate/plain;
-host pinning and root-owned helpers remain. SNPVars stays read-only.
-
-Keep Java21/Spring .properties/Gradle and React/TypeScript/Vite; do not scaffold again. MySQL tests
-must use isolated disposable synthetic fixtures, never active shop data. Preserve existing durable
-reservations/Flyway/config rollback guards; no silent expiry or automatic database restore. Full
-source/evidence is in [current status](implementation-status.md); chronology is in [changelog](changelog.md).
+Preserve React/TypeScript/Vite, Java21/Spring .properties/Gradle, standalone JAR, static frontend
+and Flyway. No scaffolding or schema reset. Tests use disposable databases, never a running shop.
+Keep .env/.env.remote, private Google configuration, credentials, database data, image archives,
+checksums and build outputs out of Git. The two environment examples are secret-free.
+SNPVars remains read-only. No VPS, native MySQL, Caddy, DNS, AWS or GitHub Actions changes are part
+of this publication task. The source of truth for chronology is [changelog](changelog.md).

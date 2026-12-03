@@ -1,6 +1,6 @@
 # Starting or restarting work on North Trade
 
-Updated 2 December 2026. Start with [AGENTS.md](../AGENTS.md),
+Updated 3 December 2026. Start with [AGENTS.md](../AGENTS.md),
 [current status](implementation-status.md), [handoff](session-handoff.md),
 [application plan](project-plan.md) and [DevOps plan](devops-plan.md). Earlier first-commit/staging-not-
 implemented notes are historical; they are not current instructions.
@@ -18,9 +18,18 @@ fix and set the identity-home parent0711 using the guarded script. See the
 redeploy/replay finish/abandon/roll back for the already completed operation. Do not rerun full
 provisioning or regenerate keys. Obtain actual reported outcomes before marking repairs complete.
 
-Next implementation goal is phase 6 manually triggered CD/OIDC, after review and authorization.
-The workflow does not exist yet; operational tests also need hosted CI integration. Keep broader
-configuration, concurrency/interruption, upgrade/rollback and restore/reboot acceptance distinct.
+The next learning goal is GHCR plus automated Docker CI/CD, followed by Kubernetes in a separate
+learning environment. None is implemented. Native/AWS phase 6 is preserved and deferred; see
+[training plan](devops-plan.md). Keep broader browser/recovery acceptance distinct from deployment.
+
+## Docker environments
+
+Local Docker runs on 127.0.0.1:3001; remote Docker runs behind HTTPS at
+docker-trade.northgenetics.org through Caddy to 127.0.0.1:8083. Both use independent project-scoped
+MySQL volumes. The operator confirms both Docker/OAuth deployments and both existing native remote
+applications work. See the [manual Docker guide](docker-remote-deployment.md). Private env files,
+image archives/checksums and database exports remain ignored. No Docker delivery CI/CD exists.
+Final publication is authorized for feature/docker only; no main merge, deployment or VPS change.
 
 ## Latest local UI state
 
@@ -29,16 +38,18 @@ mobile/Safari same-tab fallback. Buttons are lighter, titles smaller, profile/pr
 aligned. Product Edit is a centered modal, not a distant form. Administration links to separate
 /admin/products/new, /admin/categories and /admin/orders pages; /admin lists products. Latest local
 run passed31 frontend tests and TypeScript/Vite build. Do not mark native-dialog/OAuth/CRUD browser
-checks passed from mocks. These frontend changes are uncommitted and not deployed; new CI artifacts
-are required before publication. Inventory restore/set-stock 100 is still awaiting a target; no DB
+checks passed from mocks. Frontend changes are committed and included in Docker images. Native/AWS publication requires
+its own successful CI artifacts. Inventory restore/set-stock 100 is still awaiting a target; no DB
 change is authorized by guessing local/staging.
 
 ## Workspace and authorization
 
 Work in /home/q/app/webshopnew; temporary work may use /tmp. Inspect effective session permissions,
 current Git status and source before edits. Earlier approvals do not authorize unrelated operations.
-The operational worktree is substantially uncommitted; HEAD 2b6783b is the last existing commit.
-Do not commit/push, deploy, mutate AWS/VPS, restart services or read credentials during docs upkeep.
+Docker work is on feature/docker; inspect Git log/status/upstream for the publication state.
+The current task explicitly authorizes staging, scanning, committing and pushing that branch.
+It authorizes no merge, deployment, AWS/VPS change or service restart. Future tasks require their
+own authorization; docs upkeep alone does not grant Git/external-write permissions.
 User-supplied operator execution is evidence, not an instruction to repeat it.
 
 SNPVars is a read-only reference, not a test/deployment target. Do not execute its scripts/builds,
@@ -59,6 +70,6 @@ existing Flyway/configuration rollback guards; no silent lock expiry or automati
 
 ## Suggested next-session brief
 
-Read current status and handoff, preserve the working staging environment and uncommitted work.
-Confirm the two prepared repair outcomes, then review the next authorized phase 6 work. Record only
+Read current status and handoff, preserve all working environments and inspect Git state.
+Next discuss GHCR/Docker CI/CD; Kubernetes follows. Keep native repair verification separate. Record only
 observed/reported evidence. Do not infer fresh execution permission from historical plans or test logs.

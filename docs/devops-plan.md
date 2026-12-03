@@ -1,11 +1,29 @@
 # DevOps and CI/CD plan
 
-Updated 2 December 2026. This is the current agreed delivery plan; it supersedes the older
+Updated 3 December 2026. This is the current agreed delivery plan; it supersedes the older
 29 November roadmap whose phase numbers and hosting assumptions no longer match the project.
 See [current evidence](implementation-status.md) and [operating guide](unified-staging-deployment.md).
 A plan is not authorization to run external changes.
 
-## Goal and current position
+## Current Docker training track
+
+| Step | State / next outcome |
+| --- | --- |
+| Local and remote Docker Compose | Completed: Google OAuth, remote HTTPS, persistent MySQL volumes and health checks; runtime operation confirmed by the operator |
+| GHCR | Next: publish separate backend/frontend images from reviewed source, with version tags/digests and least-privilege registry access |
+| Automated Docker CI/CD | Next, after GHCR: test/build/publish images in GitHub Actions, then an explicitly approved deployment flow using fixed image digests, health verification and rollback |
+| Kubernetes | Later, after Docker CI/CD: learn workloads, services/ingress, configuration/secrets and persistent storage in a separate learning environment |
+
+GHCR, Docker workflows and Kubernetes are planned only; none is configured. Keep runtime secrets
+out of images/registry/Git and preserve database volumes. Agree pipeline triggers, registry access
+and deployment authorization before implementation. This roadmap does not authorize a deployment,
+VPS change or Kubernetes installation. Current architecture/URLs and manual commands are in
+[README](../README.md#local-docker-compose-optional) and [the Docker guide](docker-remote-deployment.md).
+
+The native/AWS delivery track below is preserved as a separate path. Its phase 6 is deferred
+while the Docker training track is next; no existing native deployment procedure is replaced.
+
+## Native/AWS goal and current position
 
 Deliver the exact North Trade backend/frontend artifacts from successful GitHub Actions CI,
 using the same reusable scripts locally and later from manually triggered CD. Preserve customer
@@ -33,27 +51,26 @@ the earlier local response-parse error as a reason to redeploy, replay finish, a
 | 3 | Private optional environment replacement and configuration-only mode | Implemented/tested locally. Complete secret-free template, protected backups, atomic replacement and guarded recovery. Live unified env/config-only scenarios remain unconfirmed. |
 | 4 | Restricted SSH identities and root-owned helpers | Operator confirms live permitted/forbidden checks passed for both identities and boot enablement succeeded. Initial helper-directory bug repaired. Home-parent traversal follow-up is prepared. |
 | 5 | Unified local entry point, durable operation locking and frontend retention/recovery | Implemented; first live deployment and durable completion confirmed by operator. Logging/home-parent fixes await reported installation; live concurrency/interruption/paired rollback exercises remain. |
-| 6 | Manually triggered GitHub Actions CD | Next implementation phase; no CD workflow or AWS OIDC provisioning exists yet. Review/authorize the implementation and external steps separately. |
+| 6 | Manually triggered native/AWS GitHub Actions CD | Deferred native track; no CD workflow or AWS OIDC provisioning exists. Preserve the acceptance goals below for separate authorization. |
 
 ## Local frontend follow-up
 
-Current uncommitted frontend work has smaller titles, lighter/aligned buttons, Google sign-in and
+Current frontend work has smaller titles, lighter/aligned buttons, Google sign-in and
 product-edit dialogs and separate admin creation/category/order pages. Its latest local check passed
 31 frontend tests and TypeScript/Vite build; browser acceptance is pending. These are not the UI bytes
 in the older verified/deployed CI pair. Review and commit only when requested, then use a new
 successful CI artifact for any approved UI delivery. No pipeline/infrastructure change is needed
 just to document these interfaces; no deployment is authorized by this update.
 
-## Immediate completion goals
+## Native follow-ups
 
 1. Operator installs only the logging helper fix using --helpers-only, retaining its protected backup.
    Separately run the guarded parent-only 0711 repair. Preserve SSH/sudo policies, keys, credentials,
    homes and services. No full reprovisioning or application redeployment is required.
 2. Record the targeted read-only verification: saved operation/pointers still correct, installed
    progress no longer on stdout, JSON status valid, no chdir warning, both identities can traverse.
-3. Review the substantial uncommitted frontend and deployment scripts/tests/docs. Git HEAD remains
-   2b6783b5761420cd810bc0103a3209fc15ada3f8. Commit/push only when requested; ignore downloaded
-   artifacts, private configuration, caches and temporary files.
+3. Preserve existing native/frontend delivery code and verified artifacts while following the Docker
+   roadmap above. Keep private configuration, downloads and generated archives out of Git.
 4. Add the operational-script regression suite to hosted CI before CD relies on it. Current ci.yml
    has backend and frontend jobs only; local Python/Bash operational tests are not hosted CI jobs.
 5. Run separately authorized config-only, concurrency/interruption and migration-compatible upgrade/
@@ -94,6 +111,10 @@ deferred; no update or security fix is implied by these deployment changes.
 ## Boundaries
 
 Use synthetic fixtures and isolated MySQL for tests, never the running shop or SNPVars database.
-Do not inspect/print credentials, change SSH/sudo rules to bypass a problem, regenerate working keys,
-rebuild approved artifacts or mutate SNPVars. No Docker/Kubernetes by default. Local documentation
-upkeep authorizes no remote provisioning, deployment, commit or push.
+Do not inspect/print credentials without an authorized need, change SSH/sudo rules to bypass a problem, regenerate working keys,
+rebuild approved artifacts or mutate SNPVars. The separately requested local Docker stack and
+[remote Docker environment](docker-remote-deployment.md) reuse the app Dockerfiles; they do not
+replace the CI-artifact staging flow above. The operator confirms local/remote Docker and OAuth,
+along with both existing native remote applications. These are operator reports, not a new remote
+check in this documentation synchronization. Kubernetes is a later learning step, not current
+implementation scope. Documentation/roadmap changes authorize no remote provisioning or deployment.

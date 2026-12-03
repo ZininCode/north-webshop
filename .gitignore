@@ -9,6 +9,7 @@ frontend/SHA256SUMS
 .env
 .env.*
 !.env.example
+!.env.remote.example
 *.log
 .DS_Store
 
@@ -19,6 +20,14 @@ frontend/SHA256SUMS
 *.zip
 *.jar
 *.tar.gz
+*.tar
+*.tar.sha256
+*.tar.gz.sha256
+# Optional local database exports/directories (SQL migrations remain tracked).
+*.sql.gz
+*.dump
+/mysql-data/
+/mysql_data/
 __pycache__/
 *.py[cod]
 

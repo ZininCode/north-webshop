@@ -1,6 +1,6 @@
 # Application and delivery plan
 
-Updated 2 December 2026 from source, Git state and operator-reported staging results. The older
+Updated 3 December 2026 from source, Git state and operator-reported Docker/native results. The older
 29 November assumption that staging/deployment did not exist is superseded. Current evidence is
 in [implementation status](implementation-status.md); chronology is in [changelog](changelog.md).
 
@@ -10,18 +10,19 @@ Maintain North Trade as a modernized NZ webshop and a practical CI/CD learning p
 Java/Spring backend and one static React frontend, preserving working shop data while learning
 verified artifacts, private configuration, restricted deployment authorization, release activation,
 health verification and guarded recovery. The [DevOps plan](devops-plan.md) defines delivery phases
-1–6; these numbers replace the older roadmap. Do not scaffold the implemented app again.
+1–6 for native/AWS delivery and the current Docker → GHCR/CI/CD → Kubernetes learning sequence. Do not scaffold the implemented app again.
 
 ## Confirmed decisions
 
 | Area | Decision |
 | --- | --- |
-| Source | Private ZininCode/north-webshop; local main tracks origin/main |
+| Source | Private ZininCode/north-webshop; Docker work on feature/docker, separate from main |
 | Backend | Java 21 / Spring Boot 3.5.16 / Gradle 8.14.4; executable JAR |
 | Frontend | React 19.2.6 / TypeScript 5.9.3 / Vite 7.3.3; Node 22.22.2/npm 10.9.7 |
 | Persistence | Dedicated MySQL; JPA/JDBC, Flyway schema evolution, Hibernate validation |
 | Configuration | Shared/local/google .properties; secrets outside Git and packaged resources |
 | Local execution | Backend 127.0.0.1:8090, Vite 127.0.0.1:3000; opt-in local,google profiles |
+| Docker environments | Completed: local loopback 3001 and remote loopback 8083 behind HTTPS Caddy; persistent independent MySQL volumes, health checks and Google OAuth |
 | Staging execution | Standalone JAR, Java 21/systemd, 127.0.0.1:8082, HTTPS Caddy/CloudFront |
 | Static staging | S3/CloudFront at https://trade.northgenetics.org with SPA routing |
 | Staging database | northtrade_staging, isolated from SNPVars; google profile plus explicit synthetic Flyway location |
@@ -65,6 +66,18 @@ and remote deployment use the same application; do not enable unrelated local se
 
 ## Current delivery architecture
 
+Docker (completed; URLs and project/volume names are in [README](../README.md#local-docker-compose-optional)):
+
+```text
+Local browser HTTP :3001 -> Nginx/React -> Spring backend -> Docker MySQL/named volume
+Remote browser HTTPS docker-trade.northgenetics.org -> Caddy -> 127.0.0.1:8083
+    -> Docker Nginx/React -> Spring backend -> separate Docker MySQL/named volume
+```
+
+Only Docker Nginx is published. App images are built locally and delivered manually by
+save/SSH/load; [the manual guide](docker-remote-deployment.md) includes environment and OAuth setup.
+Existing native/AWS staging remains:
+
 ```text
 Browser -> CloudFront -> S3 static React / SPA routes
                     -> uncached API/OAuth/login routes -> HTTPS Caddy -> systemd JAR -> MySQL
@@ -87,18 +100,19 @@ new CI release or deployment is claimed. Manual acceptance remains in app-verifi
 
 ## Next goals and scope
 
-1. Browser-check the local UI changes and confirm the prepared logging/home-parent repairs; do not
-   redeploy the successful old release just to correct its local response-format error.
-2. Review uncommitted frontend/operational work, integrate operational tests with CI and commit/push
-   only when authorized. Remote UI publication requires new successful CI artifacts, not a local build.
-3. Continue phase 6: manually triggered GitHub Actions delivery using restricted SSH and AWS OIDC.
-4. Complete remaining browser/recovery acceptance and later backup/restore/monitoring work deliberately.
-5. Revisit deferred dependency findings separately; no framework upgrade has been performed here.
+1. GHCR image publication, then automated Docker CI/CD; define triggers, immutable image selection,
+   health/rollback checks and approvals before implementation. See [training plan](devops-plan.md).
+2. Kubernetes after that pipeline is reliable, using a separate learning environment. No cluster
+   or infrastructure changes are part of this documentation/publication task.
+3. Keep the existing native/AWS delivery procedures and deferred phase 6 intact. Confirm prepared
+   logging/home-parent repairs and remaining scenario/recovery checks when separately authorized.
+4. Complete browser, backup/restore and monitoring acceptance; revisit deferred dependencies
+   separately. Successful deployment is not proof of every browser or disaster-recovery scenario.
 
-This documentation update authorizes no external changes. Keep SNPVars read-only and preserve the
-working staging installation. No real payments, password registration/reset, support mailboxes,
-exports, visitor tracking, genetics/AI features, queues or microservices. Docker/Kubernetes,
-Terraform and additional CI platforms are separate optional future decisions.
+Both Docker/OAuth deployments and both existing native remote applications are operator-confirmed
+working. Preserve all environments and SNPVars' read-only boundary. No real payments, password
+registration/reset, support mailboxes, exports, visitor tracking, genetics/AI features, queues or
+microservices. Terraform and additional CI platforms remain separate decisions.
 
 Inventory follow-up: restoring deleted samples and setting every stock value to100 remains pending
 confirmation of local versus staging target. Preserve existing catalogue/account/order data meanwhile.

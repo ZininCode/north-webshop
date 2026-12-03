@@ -15,13 +15,13 @@ Backend JAR and static frontend output are separate artifacts.
 
 Repository: [ZininCode/north-webshop](https://github.com/ZininCode/north-webshop), created private
 by the user. The first source commit (`ba7c9c1`) was pushed successfully to `main`; SSH origin
-is configured and local main tracks origin/main.
+is configured. Docker work is maintained on `feature/docker`, separately from `main`.
 GitHub Actions CI is configured in [.github/workflows/ci.yml](.github/workflows/ci.yml);
 see [CI checks and artifacts](docs/ci.md). No automated deployment is configured. SNPVars remains an independent read-only reference.
 
 ## Current interface and admin pages
 
-The latest frontend changes are local and uncommitted: smaller page titles, lighter grey buttons,
+The current frontend includes: smaller page titles, lighter grey buttons,
 aligned profile/product actions, a Google sign-in dialog and modal product editing. Admin navigation
 uses separate pages:
 
@@ -37,7 +37,7 @@ scroll workaround is superseded; order contents/prices are not editable. Google 
 popup with session refresh and a same-tab mobile/Safari/blocked-popup fallback. Backend auth is
 unchanged. Latest local evidence: **31 frontend tests and TypeScript/Vite build passed**; browser,
 refresh and real OAuth/CRUD acceptance is still listed in the [checklist](docs/app-verification.md).
-These UI changes are not in the previously deployed CI artifact and have not been deployed.
+Docker builds include this UI; native/AWS delivery continues to use its separately verified CI artifacts.
 
 ## Staging deployment
 
@@ -148,6 +148,54 @@ OAuth flow. Login returns to `WEBSHOP_FRONTEND_URL` (default `http://127.0.0.1:3
 callback override `WEBSHOP_GOOGLE_REDIRECT_URI`. If changing frontend port (`WEBSHOP_FRONTEND_PORT`),
 update both URLs and Google client configuration. Set `WEBSHOP_PORT` consistently for backend/Vite
 if changing backend port. See [accounts, admin setup and order rules](docs/accounts-and-orders.md).
+
+## Local Docker Compose (optional)
+
+The Docker stack runs Nginx/React, Java 21 and MySQL independently of native startup.
+Only the frontend is published; backend and database ports stay internal.
+
+| Environment | URL / host binding | Compose project | Database / persistent volume |
+| --- | --- | --- | --- |
+| Local Docker | http://127.0.0.1:3001 | `northtrade-local` | `northtrade_docker` / `northtrade-local_mysql_data` |
+| Remote Docker | https://docker-trade.northgenetics.org → Caddy → `127.0.0.1:8083` | `northtrade-remote` | `northtrade_remote` / `northtrade-remote_mysql_data` |
+
+For a fresh local setup, copy [.env.example](.env.example) to ignored `.env`, set two different
+private database passwords, then run from the repository root:
+
+```sh
+docker compose up --build -d --wait
+docker compose ps
+curl --fail http://127.0.0.1:3001/api/health
+```
+
+The template enables the synthetic catalogue with the `local` profile and leaves Google off.
+To enable login, set `DOCKER_SPRING_PROFILES_ACTIVE=local,google` and supply
+`WEBSHOP_GOOGLE_CLIENT_ID` / `WEBSHOP_GOOGLE_CLIENT_SECRET` privately in `.env`.
+The local Google callback is `http://127.0.0.1:3001/login/oauth2/code/google`.
+Recreate the backend with `docker compose up -d --wait`, then restart Nginx with
+`docker compose restart frontend` so it resolves the replacement backend address.
+
+`docker compose down` retains database data; `down -v` deletes it. Changing environment
+passwords does not rotate passwords in an initialized database. Private files are excluded
+from Git and image build contexts; never pass credentials as image build arguments.
+
+## Remote Docker Compose
+
+The [manual deployment guide](docs/docker-remote-deployment.md) covers the explicit
+[remote override](compose.remote.yaml), [.env.remote.example](.env.remote.example), image
+build/save/SSH/load commands and secure OAuth input. Remote images are built locally for
+`linux/amd64` and loaded on the VPS under `/opt/northtrade-docker`; no registry or automatic
+Docker delivery is configured. The private `.env.remote` uses separate remote credentials.
+Set `REMOTE_SPRING_PROFILES_ACTIVE=google` for remote login; the synthetic catalogue configuration
+is independent of that profile. Remote Nginx forwards HTTPS metadata and session cookies are Secure.
+
+Local and remote Docker deployment is complete: Google OAuth, persistent MySQL storage and health
+checks work; remote HTTPS terminates at Caddy. The operator confirms runtime operation and both
+existing non-Docker remote applications. These are operator-reported results. Native startup,
+existing databases, the native/AWS deployment flow and GitHub Actions remain separate and unchanged.
+
+The next [DevOps training steps](docs/devops-plan.md) are GHCR and automated Docker CI/CD,
+followed by Kubernetes. These are planned, not configured; manual Docker delivery remains current.
 
 ## Check and build
 

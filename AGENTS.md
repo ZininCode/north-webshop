@@ -20,18 +20,21 @@ Google-only sign-in dialog (desktop popup/mobile-Safari same tab/session polling
 product Edit and separate admin pages. /admin lists products; /admin/products/new creates;
 /admin/categories manages categories; /admin/orders manages existing status actions. Shared links,
 roles/CSRF/expectedStock preserved. Add draft is page-local; the inline/scroll-to-edit approach is
-superseded.31 frontend tests and TypeScript/Vite build passed in the last code task; do not rerun or
-call this fresh evidence in docs upkeep. Browser/native-dialog/OAuth/CRUD checks remain manual.
-UI is uncommitted/not deployed; future publication needs new successful CI artifacts. Inventory
+superseded. Docker commit-review checks passed 32 backend unit/API,16 isolated MySQL and31frontend
+tests plus JAR/TypeScript/Vite builds; provenance/commands are in docs/implementation-status.md.
+Documentation-only upkeep need not rerun these. Scenario-level native-dialog/CRUD/browser checks
+remain manual. UI work is committed; both Docker/OAuth deployments are operator-confirmed working.
+Native/AWS publication needs successful CI artifacts. Inventory
 restore/stock 100 request still needs local-vs-staging target; do not mutate a guessed database.
 
-Current snapshot (2 December 2026): North Trade implements catalogue, Google/customer/admin access,
+Current snapshot (3 December 2026): North Trade implements catalogue, Google/customer/admin access,
 browser cart, transactional checkout/orders/history/cancellation and admin management. Preserve
 React/TypeScript/Vite, Java21/Spring .properties/Gradle, standalone JAR, static frontend and Flyway;
 do not scaffold again. Full scenario-level browser acceptance remains distinct from broad user reports.
 
-CI exists at .github/workflows/ci.yml, with backend/frontend jobs only. Git HEAD is2b6783b5761420cd810bc0103a3209fc15ada3f8 on main tracking origin/main for private ZininCode/north-webshop.
-The substantial operational scripts/tests/docs worktree remains uncommitted; preserve it. Historical
+CI exists at .github/workflows/ci.yml, with backend/frontend jobs only. Docker work is maintained
+on feature/docker for private ZininCode/north-webshop; inspect Git history/status/upstream for
+current publication state. Earlier operational/UI work is committed. Preserve the worktree. Historical
 commit/push requests do not authorize a new commit/push in a documentation-only task. Operational
 regressions are local tests, not yet hosted CI jobs.
 
@@ -53,11 +56,13 @@ and2 helper-only tests already reported separately. Never sum overlapping report
 runs. Do not rerun tests/builds for docs-only edits. No SQL, application rebuild or dependency update
 was part of the recent operational fixes. Vulnerabilities remain deferred, not resolved.
 
-Next goals: confirm prepared repairs; review/commit operational changes only if requested; integrate
-operational tests with CI; then phase 6 workflow_dispatch CD with restricted SSH/AWS OIDC after
-review/authorization. No CD workflow/OIDC provisioning or automatic delivery exists. Config-only,
-interruption/concurrency, genuine upgrade/paired rollback, reboot/restore drills remain unconfirmed
-live. Do not execute remote changes, inspect credentials, commit/push or infer approval from a plan.
+Next training goals: GHCR image publication and automated Docker CI/CD, then Kubernetes in a
+separate learning environment. None is implemented. Native/AWS phase 6 CD/OIDC remains documented
+and deferred; operational tests still need hosted integration. Confirm native prepared repairs
+separately. Config-only, interruption/concurrency, genuine upgrade/paired rollback and reboot/
+restore drills remain unconfirmed live. Plans authorize no remote changes. The final Docker
+publication task explicitly permits stage/secret-check/commit/push of feature/docker only, not a
+main merge, deployment or VPS change; future tasks need their own authorization.
 
 Current state/evidence: docs/implementation-status.md; goals: docs/devops-plan.md and project-plan.md;
 chronology: docs/changelog.md; next-session details: docs/session-handoff.md. Keep current documents
@@ -114,7 +119,11 @@ consistent and historical task details in changelog, not contradictory 'latest' 
   health checks/watchdog, versioned releases, and the admin-dashboard pattern.
 - Do not add support mailboxes, PDF/TSV exports, visitor tracking, a separate public-demo mode,
   AI interpretation, genetics functionality, queues, or microservices.
-- No Docker or Kubernetes by default. Discuss them separately if useful for a later learning step.
+- Docker is implemented at the user's request: local northtrade-local on loopback 3001 and remote
+  northtrade-remote on loopback 8083 behind HTTPS Caddy; independent MySQL volumes and private env
+  files. Both Docker/OAuth deployments and both existing native remote apps are operator-confirmed
+  working. See docs/docker-remote-deployment.md. No new remote action follows from that report.
+  Kubernetes is a later planned learning step after GHCR/Docker CI/CD, not an implemented system.
 
 ## Working practices
 
