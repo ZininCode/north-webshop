@@ -10,24 +10,67 @@ A plan is not authorization to run external changes.
 | Step | State / next outcome |
 | --- | --- |
 | Local and remote Docker Compose | Completed: Google OAuth, remote HTTPS, persistent MySQL volumes and health checks; runtime operation confirmed by the operator |
-| GHCR | feature/docker push-triggered workflow implemented: tested backend/remote frontend, SHA tags and job-scoped package write; first live publication verification pending |
-| Automated Docker CI/CD | Tests/build/publish run automatically on feature/docker pushes; VPS deployment remains future work after live publishing is validated |
+| GHCR | feature/docker push-triggered workflow implemented: tested backend/remote frontend, SHA tags and job-scoped package write; operator reports publication succeeded on attempt two after temporary Maven Central rate limiting |
+| Automated Docker CI/CD | Tests/build/publish run automatically on feature/docker pushes; simple Compose-based VPS deployment is next, subject to separate review/authorization |
 | Kubernetes | Later, after Docker CI/CD: learn workloads, services/ingress, configuration/secrets and persistent storage in a separate learning environment |
 
 [GHCR workflow/setup](docker-publishing.md) uses feature/docker pushes, so no main merge or default-
 branch registration is required to start it. Optional manual dispatch retains GitHub's default-
 branch requirement. All jobs guard the feature/docker ref; native CI is unchanged. Record the
-first live-run results separately from passing local validation.
-The publishing guide is the single reference for image names, tagging, UI/CLI instructions and
-first-run evidence. Do not mark GHCR verified until a feature/docker run publishes both images
-and records their digests; local checks or skipped jobs are insufficient.
-Keep runtime secrets out of images/registry/Git and preserve database volumes. Automatic VPS
-delivery and Kubernetes remain planned; authorize them separately. This roadmap does not
-authorize a deployment, VPS change or Kubernetes installation. Current architecture/URLs and manual commands are in
-[README](../README.md#local-docker-compose-optional) and [the Docker guide](docker-remote-deployment.md).
+live-run results separately from passing local validation. The operator reports successful GHCR
+publication on the second attempt after temporary Maven Central rate limiting. No run URL, source
+SHA or digests were supplied for independent inspection; optional manual dispatch remains unverified.
+The publishing guide owns image names, tagging and publishing instructions. Keep runtime secrets
+out of images/registry/Git and preserve database volumes. Current architecture/URLs and manual
+commands are in [README](../README.md#local-docker-compose-optional) and
+[the Docker guide](docker-remote-deployment.md).
 
-The native/AWS delivery track below is preserved as a separate path. Its phase 6 is deferred
-while the Docker training track is next; no existing native deployment procedure is replaced.
+## Native deployment complexity audit and freeze
+
+The read-only audit at `0200cfb` found the custom operational tooling disproportionate to this
+small webshop and practical training project:
+
+| Category | Files | Physical lines | Bytes |
+| --- | ---: | ---: | ---: |
+| Operational Python | 26 | 4,239 | 256,195 |
+| Operational shell | 19 | 909 | 57,526 |
+| Python tests, including embedded mocks/fixtures | 16 | 2,815 | 175,806 |
+| Total custom tooling | 61 | 7,963 | 489,527 |
+
+The standard Gradle wrapper is excluded. Python totals 432,001 bytes; about 41% is test code.
+Neither Actions workflow calls the custom Python/shell tooling; it supports documented native
+VPS/S3 procedures, not the application request path or Docker publishing. Most modules have
+runbook/import dependencies, so large file size alone does not establish that they are unused.
+
+The main excess is layered orchestration, SSH/upload protocols, durable operation reservations,
+configuration transactions and paired frontend/backend recovery. Health polling, permission and
+checksum handling are repeated. Historical first-deployment diagnostics and incident-specific
+wrappers remain alongside current procedures. Custom configuration/CLI-output parsers and broad
+mocked infrastructure add maintenance cost. Native deployment also depends on unrelated SNPVars
+health, and denied-access tests include potentially destructive commands against that unrelated
+service; do not run those commands as security tests.
+
+If separately authorized, focused consolidation could plausibly remove 25–40% (roughly
+2,000–3,200 lines) while retaining essential security, isolation, health checks and basic rollback.
+This is an estimate, not a validated refactor plan or evidence that these lines can safely be deleted.
+
+**Decision: freeze further development of the conventional/native deployment framework.** Preserve
+its code, tests, deployment documentation and working environments; do not refactor, delete or
+extend it now. The native phases and outstanding checks below remain reference material, not the
+active backlog. Any essential native maintenance requires separate scope and authorization.
+
+Follow [the permanent engineering principles](../AGENTS.md#engineering-principles): prefer GitHub
+Actions triggers/permissions/concurrency, Docker Compose lifecycle/health checks, Flyway migrations,
+systemd services and standard CLI tools over custom equivalents. Keep tests focused on essential
+behavior and security boundaries, with synthetic fixtures and harmless denial probes. Explain and
+obtain approval before substantial architectural complexity; maintain affected documentation.
+
+Next implement a simple reviewed Docker delivery step using the published image pair, private
+runtime configuration, health verification and a retained previous pair for basic rollback. Keep
+MySQL storage independent; application rollback does not undo schema/data changes. Then learn
+standard Kubernetes workloads, Services/Ingress, Secrets/configuration and persistent storage in a
+separate learning environment. Avoid custom deployment frameworks, operators and speculative
+recovery layers. Neither step is implemented or authorized for remote execution by this roadmap.
 
 ## Native/AWS goal and current position
 
@@ -70,6 +113,8 @@ just to document these interfaces; no deployment is authorized by this update.
 
 ## Native follow-ups
 
+Frozen reference; these are not the current implementation backlog.
+
 1. Operator installs only the logging helper fix using --helpers-only, retaining its protected backup.
    Separately run the guarded parent-only 0711 repair. Preserve SSH/sudo policies, keys, credentials,
    homes and services. No full reprovisioning or application redeployment is required.
@@ -83,6 +128,8 @@ just to document these interfaces; no deployment is authorized by this update.
    rollback exercises. Keep ambiguous operations reserved and never restore/reset the DB automatically.
 
 ## Phase 6 acceptance goals
+
+Frozen reference; phase 6 is not scheduled for implementation.
 
 - workflow_dispatch selects one successful trusted main CI run; exact verified artifacts are reused.
 - Reuse deploy-staging.sh, rather than duplicate deployment logic in workflow YAML. No application
@@ -102,6 +149,8 @@ step. CI passing, a no-op backend exercise or a successful frontend publication 
 rollback, disaster-recovery or production-readiness scenarios.
 
 ## Operational goals still open
+
+Retained limitations, outside the current framework implementation scope.
 
 Protected pre-deployment DB backups exist, but restore-tested recovery, scheduled backups, retention,
 off-server copies/encryption and recovery objectives are not complete. Existing release/state/archive

@@ -1,5 +1,21 @@
 # Change history
 
+## Engineering strategy synchronized — 3 December 2026
+
+Recorded the read-only native deployment complexity audit and decision to freeze further framework
+development. The [DevOps plan](devops-plan.md#native-deployment-complexity-audit-and-freeze) owns
+measurements, findings and limits of the simplification estimate. Existing native code, tests and
+operating guides are preserved; no refactor or deletion is authorized. AGENTS.md establishes
+simple standard tooling, proportionate focused tests, harmless security probes and approval before
+substantial complexity. Next training priorities are simple Docker CI/CD and then standard Kubernetes,
+retaining essential security, isolation, health checks and basic rollback.
+
+Recorded the operator's report that GHCR publishing succeeded on its second attempt after temporary
+Maven Central rate limiting. This supersedes earlier pending-publication status; no run metadata
+was independently inspected. Manual VPS delivery remains current, with no automatic deployment.
+Synchronized README, plans, current status, publishing notes and session/startup handoff. This is
+documentation-only work; prior application/workflow/image results remain historical. No VPS changes.
+
 ## GHCR feature-branch push trigger added — 3 December 2026
 
 Added push.branches: [feature/docker] and updated all three job guards to accept push or
@@ -101,7 +117,7 @@ database data were transferred. Existing local containers were not restarted.
 
 **Pending operator commands:** confirm daemon architecture, load the transferred archive with sudo,
 and start with `up -d --no-build --pull never --wait --wait-timeout 240`, then verify readiness,
-catalogue and `loginAvailable=false`. Exact commands: [manual Docker guide](docker-remote-deployment.md#remaining-manual-load-and-startup).
+catalogue and `loginAvailable=false`. Exact commands: [manual Docker guide](docker-remote-deployment.md#manual-load-and-startup).
 No sudo command, remote image load, container startup or database initialization was executed
 by the agent. Port 8083 was free; /opt had 180 GiB available. No existing native applications,
 native MySQL, Caddy, DNS, AWS, Google Cloud or GitHub Actions changes; no commit or push.

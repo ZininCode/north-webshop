@@ -41,7 +41,7 @@ Version pins describe source, not a fresh support/security audit. Architecture r
 | Cart/orders | Browser cart; exact server totals/snapshots, transactional stock, idempotency, history/cancellation; automated correctness/concurrency checks | Full browser checkout/retry/cancellation journey |
 | Administration | Local product-list, Add product and Categories pages plus existing orders; modal product Edit; staging admin user-confirmed on the older deployed build | New-route refresh/keyboard, modal save/cancel/errors and CRUD/stale-stock/order walkthrough |
 | Health | Public GET /api/health, bounded MySQL readiness, minimal status JSON, no-store | Broader outage/watchdog/recovery exercises |
-| Delivery | CI builds/artifacts, restricted staging deployment, unified scripts and first successful live run | Follow-up helper/home repair confirmation, broader delivery recovery exercises, phase 6 CD |
+| Delivery | CI builds/artifacts, restricted staging deployment, unified scripts and first successful live run | Native framework frozen; outstanding repair/recovery evidence retained, phase 6 not implemented |
 
 A successful login or deployment does not establish every browser workflow passed. Preserve the
 [browser acceptance checklist](app-verification.md). Dependency vulnerabilities were deferred by the
@@ -100,17 +100,17 @@ new CI release or deployment is claimed. Manual acceptance remains in app-verifi
 
 ## Next goals and scope
 
-1. Verify the first feature/docker push run of the [GHCR workflow](docker-publishing.md): passing
-   test/publish jobs, both full-SHA tags and recorded digests. Native CI remains unchanged; no main
-   merge is needed for the branch push trigger.
-2. Automatic VPS deployment follows successful live image publication; define digest
-   selection, health/rollback checks and approvals. See [training plan](devops-plan.md).
-3. Kubernetes after that pipeline is reliable, using a separate learning environment. No cluster
-   or infrastructure changes are part of the image-publishing implementation.
-4. Keep the existing native/AWS delivery procedures and deferred phase 6 intact. Confirm prepared
-   logging/home-parent repairs and remaining scenario/recovery checks when separately authorized.
-5. Complete browser, backup/restore and monitoring acceptance; revisit deferred dependencies
-   separately. Successful deployment is not proof of every browser or disaster-recovery scenario.
+1. GHCR publishing is implemented and operator-reported successful on the second attempt after
+   temporary Maven Central rate limiting. See [publishing instructions](docker-publishing.md).
+2. Next design simple Docker CI/CD using standard Actions/Compose functionality, published image
+   references, health checks and basic rollback; VPS automation is not implemented yet.
+3. Follow with standard Kubernetes in a separate learning environment after Docker CI/CD is reliable.
+4. Freeze further native deployment framework development. Preserve its code, tests, runbooks and
+   pending acceptance evidence without refactoring/deleting. See the
+   [audit and strategy](devops-plan.md#native-deployment-complexity-audit-and-freeze) and
+   [engineering principles](../AGENTS.md#engineering-principles).
+5. Keep browser, backup/restore and monitoring acceptance distinct from successful deployment;
+   revisit deferred dependencies separately. Plans do not authorize remote changes.
 
 Both Docker/OAuth deployments and both existing native remote applications are operator-confirmed
 working. Preserve all environments and SNPVars' read-only boundary. No real payments, password

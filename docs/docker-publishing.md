@@ -11,7 +11,7 @@ There is no VPS deployment step. Git history/upstream tracking records workflow 
 | --- | --- |
 | Implemented | Local workflow, test gates, branch restrictions, SHA tags and remote frontend build configuration |
 | Validated locally | Workflow lint/model checks, tests/builds and image/configuration/credential checks; results in implementation status |
-| Verified on GitHub | Pending: inspect the first feature/docker push run for passing jobs, both registry images and digest-summary output |
+| GitHub result (operator report) | Publishing succeeded on the second attempt after temporary Maven Central rate limiting; run metadata not independently inspected |
 
 ## What the workflow does
 
@@ -62,7 +62,7 @@ gh workflow run docker-publish.yml --repo ZininCode/north-webshop --ref feature/
 
 [GitHub manual workflow documentation](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
 
-For the first live verification, record the run URL, source SHA and both published image digests
+For each publication selected for deployment, record the run URL, source SHA and both published image digests
 from a successful feature/docker run. Confirm backend, frontend and publish jobs actually ran,
 and both full-SHA tags exist in GHCR. A run whose jobs were skipped is not publication evidence.
 Keep live-run evidence separate from the local validation below; a successful Git push alone
@@ -98,6 +98,7 @@ Local validation uses actionlint plus workflow guard/permission/dependency and s
 checks, backend/frontend tests/builds, and local image builds with both remote and default Nginx
 configurations. Image inspection checks architecture, config contents/syntax and credential
 exclusion. Exact results are in [implementation status](implementation-status.md).
-The feature-branch push trigger, token authorization, registry pushes and digest-summary output
-still require live-run evidence before marking GHCR verified. The optional manual-dispatch path
+The operator reports successful publication on attempt two after temporary Maven Central rate
+limiting; no run URL, SHA or digests were supplied for independent inspection. No retry mechanism
+or dependency change is implied by that report. The optional manual-dispatch path
 remains separately unverified. No VPS changes or deployment are authorized by this pipeline.

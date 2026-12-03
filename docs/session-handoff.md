@@ -13,35 +13,32 @@ Start with [current implementation status](implementation-status.md) for evidenc
 input. Native local execution stays on ports 3000/8090; local Docker uses 3001, and remote Docker
 uses HTTPS docker-trade.northgenetics.org through Caddy to loopback 8083. Backend/MySQL stay internal.
 
-## Current GHCR task
+## GHCR status and engineering direction
 
-Docker baseline commit 85863be is published on `feature/docker`. The new
-[GHCR workflow](docker-publishing.md) uses feature/docker push triggers plus optional manual
-dispatch, exact branch/event guards, native-CI test commands, linux/amd64 images, full-SHA tags,
-source/revision labels and job-scoped token permissions.
-The frontend Dockerfile now selects `NGINX_CONFIG`; remote publishing uses nginx.remote.conf and
-the local default remains nginx.conf. Native CI, existing Compose/runtime configs and VPS are unchanged.
+The [GHCR workflow](docker-publishing.md), published in `0200cfb`, runs tests and builds/publishes
+linux/amd64 backend/remote frontend images on feature/docker pushes, with full-SHA tags and
+publisher-only package-write permission. Native CI and local frontend defaults are unchanged.
+The operator reports publication succeeded on the second attempt after temporary Maven Central
+rate limiting. No run URL/SHA/digests were supplied for agent inspection. Optional manual dispatch
+remains separately unverified; its default-branch prerequisite does not apply to push execution.
+The publishing guide owns names, tagging, triggers and commands; historical local checks are in
+[implementation status](implementation-status.md), not new runs for this documentation update.
 
-The user now authorizes staging, secret checking, commit and push of the reviewed GHCR changes
-to feature/docker. That push starts the test/build/publish pipeline. No main merge, deployment or
-VPS change is authorized. Inspect Git log/status/upstream for source-publication state; do not
-confuse a successful source push with a successful GHCR image-publishing run.
+The read-only audit found native tooling disproportionate to this project. Further conventional
+framework development is frozen: preserve code/tests/runbooks without refactoring or deletion.
+See the [audit and decision](devops-plan.md#native-deployment-complexity-audit-and-freeze) and
+[permanent principles](../AGENTS.md#engineering-principles); use standard tools, focused tests and
+harmless security probes. Substantial complexity requires explanation and user approval.
 
 ## Next learning steps
 
-1. Inspect the first feature/docker push run for passing backend/frontend/publish jobs, both SHA
-   tags and digest-summary output. No main registration is needed for push execution; optional
-   workflow_dispatch retains that separate prerequisite. Package settings are in the guide.
-2. Automatic Docker delivery after GHCR publishing is validated, then Kubernetes in a separate
-   learning environment. Native/AWS phase 6 remains preserved/deferred.
+1. Simple Docker CI/CD using published images, standard Actions/Compose functionality, private
+   configuration, health checks and basic rollback. Automatic VPS delivery is not implemented.
+2. Standard Kubernetes in a separate learning environment after Docker CI/CD is reliable.
 
-Local validation commands/results are recorded once in [implementation status](implementation-status.md).
-They passed during implementation; tests/images were not rerun for this trigger/docs follow-up.
-Live GHCR triggering, authentication, both image pushes and digest-summary output remain unverified.
-The [publishing guide](docker-publishing.md) owns exact image names, full-SHA tag rules, triggers,
-UI/CLI instructions and first-run evidence. Trigger/ref-matrix and actionlint checks passed after
-the push-trigger addition; tests/images were not rebuilt for that follow-up. These docs ship with
-the workflow; future new Git writes require their own task authorization.
+This task authorizes a documentation commit/push to feature/docker, which triggers GHCR publishing.
+It authorizes no merge, deployment, VPS changes or native framework changes. Future sessions must
+inspect Git status/log/upstream and obtain current authorization for new external writes.
 
 ## Verification and remaining work
 

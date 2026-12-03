@@ -186,7 +186,8 @@ The [manual deployment guide](docs/docker-remote-deployment.md) covers the expli
 build/save/SSH/load commands and secure OAuth input. Remote images are built locally for
 `linux/amd64` and loaded on the VPS under `/opt/northtrade-docker`; that remains the current
 deployment path. A separate [GHCR publishing workflow](docs/docker-publishing.md) runs on pushes
-to `feature/docker`; its first successful publication must be verified in Actions. No automatic
+to `feature/docker`; the operator reports successful publication on the second attempt after
+temporary Maven Central rate limiting. No automatic
 VPS deployment exists. The private `.env.remote` uses separate remote credentials.
 Set `REMOTE_SPRING_PROFILES_ACTIVE=google` for remote login; the synthetic catalogue configuration
 is independent of that profile. Remote Nginx forwards HTTPS metadata and session cookies are Secure.
@@ -199,9 +200,15 @@ existing databases, the native/AWS deployment flow and its CI workflow remain se
 The new `docker-publish.yml` runs tests then builds/publishes `linux/amd64` backend and remote
 frontend images with full commit-SHA tags on pushes to `feature/docker`, without a main merge.
 [GitHub setup](docs/docker-publishing.md#github-setup-and-triggers) covers package permissions and
-optional manual dispatch. No PAT/runtime credentials are needed in Actions. Verify the first
-live publish run before using its images; VPS deployment automation and Kubernetes remain later steps.
-See the [training plan](docs/devops-plan.md).
+optional manual dispatch. No PAT/runtime credentials are needed in Actions. Select images from a
+successful run and retain their SHA/digests; VPS deployment automation and Kubernetes remain future work.
+
+This small webshop and practical DevOps training project favors standard platform tools and
+focused tests. The native deployment complexity audit led to a freeze on further framework
+development; existing code and operating guides are preserved. Next: simple Docker CI/CD, then
+standard Kubernetes implementations, preserving isolation, health checks and basic rollback.
+See the [engineering principles](AGENTS.md#engineering-principles) and
+[audit and training plan](docs/devops-plan.md#native-deployment-complexity-audit-and-freeze).
 
 ## Check and build
 

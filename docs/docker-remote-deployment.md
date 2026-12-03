@@ -6,7 +6,8 @@ application, Caddy/DNS/HTTPS and readiness at https://docker-trade.northgenetics
 both existing native remote applications were also reported working. These are operator reports,
 not new remote checks in the commit review. This Docker installation remains separate from the
 native/AWS staging installation. A [GHCR workflow](docker-publishing.md) publishes images on
-feature/docker pushes, pending first-live-run verification. VPS delivery remains manual. Later deployment automation
+feature/docker pushes; successful publication is operator-reported in the linked guide. VPS delivery
+remains manual. Later deployment automation
 and Kubernetes follow the [training plan](devops-plan.md).
 The commands below document initial setup and later maintenance;
 they are not pending actions against the already working environment.

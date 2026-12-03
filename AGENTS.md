@@ -13,6 +13,32 @@ This is a new, independent webshop modernization and DevOps learning project.
 7. `docs/reference-notes.md`
 8. `docs/codex-startup.md`
 
+## Engineering principles
+
+- This is a small webshop and practical DevOps training project, not an enterprise infrastructure
+  platform.
+- Prefer simple, standard, maintainable implementations.
+- Prefer established platform functionality over custom implementations.
+- Do not reimplement functionality already provided by GitHub Actions, Docker Compose,
+  Kubernetes, Flyway, systemd or standard CLI tools without a compelling reason.
+- Keep deployment scripts and operational tests proportionate to actual project requirements.
+- Avoid speculative edge-case handling, excessive abstractions, custom protocols and unnecessary
+  recovery mechanisms.
+- Prefer focused tests of essential functionality and security boundaries over extensive mocked
+  infrastructure.
+- Never use potentially destructive commands against unrelated applications as security tests.
+- Before introducing substantial architectural complexity, explain why it is necessary and obtain
+  the user's explicit approval.
+- Maintain relevant documentation when implementing significant changes.
+
+Preserve essential security, deployment isolation, health checks and basic rollback capabilities
+when simplifying or extending the project.
+
+Current direction: freeze further development of the conventional/native deployment framework;
+continue with simple Docker CI/CD, then standard Kubernetes learning. See the audit and decision
+in docs/devops-plan.md. For now, do not refactor or delete the existing conventional/native deployment framework, and do not modify the VPS.
+Future changes to these boundaries require explicit user authorization.
+
 ## Current decisions and authorized scope
 
 Latest local UI (2 December): smaller titles/lighter buttons, aligned profile/Edit/Delete actions,
@@ -60,12 +86,13 @@ Current GHCR work: .github/workflows/docker-publish.yml runs on feature/docker p
 optional workflow_dispatch. Every job requires that exact ref and an allowed event. Push execution
 needs no main merge/default-branch registration; optional manual dispatch retains that GitHub
 prerequisite. Native CI remains unchanged. Tests precede linux/amd64 backend/remote frontend builds;
-full SHA tags use built-in token with contents:read and publisher-only packages:write. The user
-now authorizes stage/secret-check/commit/push of reviewed feature/docker changes; that push starts
-image publication. It authorizes no main merge, VPS change or deployment. Inspect Git/upstream
-for source-publication state and Actions separately for first-live-run verification; do not infer
-GHCR success from a source push. Setup/evidence: docs/docker-publishing.md and implementation status.
-Automatic VPS delivery and Kubernetes remain future steps; native/AWS phase 6 is deferred.
+full SHA tags use built-in token with contents:read and publisher-only packages:write. The earlier
+feature/docker publication authorization applied to that completed task; future staging, commits
+and pushes require current user authorization. Inspect Git/upstream
+for source-publication state. The user reports GHCR publishing succeeded on its second attempt
+after temporary Maven Central rate limiting; this is operator evidence, not an agent-inspected run.
+Do not infer registry success from a source push. Setup/evidence: docs/docker-publishing.md and implementation status.
+Automatic VPS delivery and Kubernetes remain future steps; native/AWS phase 6 and further native framework development are frozen.
 
 Current state/evidence: docs/implementation-status.md; goals: docs/devops-plan.md and project-plan.md;
 chronology: docs/changelog.md; next-session details: docs/session-handoff.md. Keep current documents

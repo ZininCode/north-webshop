@@ -18,9 +18,10 @@ fix and set the identity-home parent0711 using the guarded script. See the
 redeploy/replay finish/abandon/roll back for the already completed operation. Do not rerun full
 provisioning or regenerate keys. Obtain actual reported outcomes before marking repairs complete.
 
-The GHCR test/build/publish workflow now runs on feature/docker pushes, with first-live-run
-verification pending; see [setup/validation](docker-publishing.md). Native CI is unchanged. Automatic deployment and
-Kubernetes remain future steps. Native/AWS phase 6 is preserved and deferred; see
+The GHCR workflow runs on feature/docker pushes; the operator reports success on the second
+attempt after temporary Maven Central rate limiting. See [setup/evidence](docker-publishing.md).
+Native CI is unchanged. Simple Docker deployment automation, then standard Kubernetes, are next.
+Further native framework development is frozen; preserve its code, tests and guides. See
 [training plan](devops-plan.md). Keep broader browser/recovery acceptance distinct from deployment.
 
 ## Docker environments
@@ -74,5 +75,6 @@ existing Flyway/configuration rollback guards; no silent lock expiry or automati
 ## Suggested next-session brief
 
 Read current status and handoff, preserve all working environments and inspect Git state.
-Next review/authorize the GHCR workflow and its setup; automatic delivery/Kubernetes follow. Keep native repair verification separate. Record only
+Next review simple Docker CI/CD, then Kubernetes; follow the permanent engineering principles
+and native framework freeze in the DevOps plan. Keep native repair evidence separate. Record only
 observed/reported evidence. Do not infer fresh execution permission from historical plans or test logs.

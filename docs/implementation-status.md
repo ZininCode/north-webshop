@@ -22,14 +22,14 @@ Local validation from the preceding GHCR implementation task on 3 December 2026 
 | Docker builds for backend, remote frontend and default local frontend | Passed for linux/amd64; app build layers reused cache |
 | Image inspection | Remote/default Nginx files match source, remote syntax passed; app JAR/static assets/metadata contain no private files or known local credential literals |
 
-**Verified on GitHub: pending first live-run evidence.** The branch-specific push trigger removes
-the need to merge/register the workflow on main for execution. Optional manual dispatch still
-requires default-branch registration. Trigger/ref-matrix checks and actionlint passed again after
-this change; the application/image checks above are from the preceding implementation task and
-were not rerun for the trigger/docs-only follow-up. Staged secret checks precede the authorized
-feature/docker commit/push. Git history/upstream tracking records source publication; Actions
-must separately establish successful tests, both GHCR pushes and digest-summary output.
-The VPS is untouched, native CI is unchanged, and no deployment or main merge is authorized.
+**GitHub result — operator-reported:** publishing succeeded on the second attempt after a temporary
+Maven Central rate-limiting error on the first attempt. No run URL, source SHA or digests were
+provided for agent inspection; this records the user's runtime report, not a new Actions check.
+The branch-specific push trigger needs no main merge; optional manual dispatch still requires
+registration on the default branch and remains separately unverified. Trigger/ref-matrix checks
+and actionlint passed during the earlier trigger follow-up; application/image checks above were
+not rerun. No automatic VPS deployment exists; native CI is unchanged.
+
 See [GHCR setup](docker-publishing.md) for triggering and package settings.
 
 ## Docker deployments completed — 3 December 2026
@@ -139,12 +139,13 @@ release guide. Passing unit/build/deployment checks does not prove all browser o
 
 ## Current goals
 
-1. Verify the first GHCR run triggered by the feature/docker push, including both image tags and
-   digests. Automatic VPS delivery/Kubernetes remain later; native CI is preserved.
-2. Preserve native/AWS procedures and deferred phase 6. Confirm prepared logging/0711 repairs
-   through separately authorized evidence; a working application does not prove those repairs ran.
-3. Complete scenario-level browser acceptance and authorized config-only/concurrency/rollback,
-   reboot/restore and monitoring exercises. Operational tests still need hosted CI integration.
+1. Continue with simple, standard Docker CI/CD, then Kubernetes in a separate learning environment.
+   GHCR publication has succeeded according to the operator; VPS automation/Kubernetes remain planned.
+2. Freeze further development of the conventional/native framework; preserve code, tests and runbooks.
+   The [complexity audit and decision](devops-plan.md#native-deployment-complexity-audit-and-freeze)
+   document the reasons and the [engineering principles](../AGENTS.md#engineering-principles).
+3. Retain pending browser/recovery acceptance and unconfirmed native logging/0711 repairs as
+   limitations; do not treat them as authority to modify environments or expand the frozen framework.
 4. Revisit deferred dependency findings separately. No production-readiness or recovery claim is made.
 
 Canonical plan: [DevOps phases and goals](devops-plan.md). Procedures and limits:
