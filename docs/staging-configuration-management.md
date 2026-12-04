@@ -1,10 +1,14 @@
 # Private staging configuration management
 
-> **Legacy native framework — retained for current operation and transition.** The
-> [simplified replacement](native-deployment.md) is locally validated but not installed remotely.
-> Preserve this procedure until approved remote deployment/rollback acceptance; do not mix the two
-> processes or repeat historical troubleshooting commands as pending work. These advanced features
-> are not requirements of the replacement. Retirement and main merge require remote validation.
+> **Historical legacy runbook — retired from current use, 4 December 2026.**
+> Its scripts and installed VPS helpers/legacy keys/sudo rule were retired under completed Step 7.
+> Operator privileged output and independent post-cleanup access/health checks passed. Use [the native deployment guide](native-deployment.md)
+> for current operation. Do not execute the historical commands below or reinstall legacy access.
+
+<details>
+<summary>Historical implementation, commands and evidence</summary>
+
+
 
 Phase 3 configuration transactions are implemented. The operator confirms phase 4 restricted SSH
 helpers and forbidden-operation checks passed live. Phase 5's [unified entry](unified-staging-deployment.md)
@@ -190,3 +194,5 @@ exercises still need explicit execution approval; the operator confirms phase 4 
 The unified deploy-staging.sh is implemented locally; the Actions workflow remains phase 6. These are its
 reusable configuration interface, not either orchestration layer. Application artifacts were not
 rebuilt, downloaded or deployed, and nothing was committed.
+
+</details>

@@ -37,8 +37,8 @@ or dependencies.
 ## Deployment use and limits
 
 Future deployment verification can check both local backend `/api/health` and the public
-`https://trade.northgenetics.org/api/health`, requiring HTTP 200 and status UP. The hostname and
-infrastructure are user-supplied; this task did not access or verify the remote environment.
+`https://trade.northgenetics.org/api/health`, requiring HTTP 200 and status UP. The endpoint is deployed and has been checked during native transition acceptance; see the
+[native record](native-deployment.md) for dated agent/operator evidence.
 
 CloudFront/Caddy must preserve the status/body and disable caching, including 503 error caching.
 Do not rewrite API errors to the SPA's index.html. The application cannot override a CDN policy
@@ -59,4 +59,4 @@ failed/invalid connections, sanitized failure mapping, connection cleanup, inter
 shutdown, and blocked acquisition/validation that ignore cancellation without accumulating work.
 The isolated MySQL suite also exercises the public endpoint against a real temporary database.
 
-See [current status](implementation-status.md) for run results. The endpoint has not been deployed.
+See [current status](implementation-status.md) for run results. The endpoint is deployed; outage/recovery drills remain separate from readiness checks.

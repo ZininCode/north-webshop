@@ -1,5 +1,239 @@
 # Change history
 
+## Native transition accepted; final publication review — 4 December 2026
+
+The user accepted the native simplification and completed transition, and explicitly authorized
+review/commit/push to feature/docker in ZininCode/north-webshop. Main merge remains unauthorized.
+Current status/handoff and deployment instructions reflect Steps 1–7 complete; historical runbooks
+retain their clearly marked evidence. Reconciled stale publication restrictions and a transition-only
+implementation note. The final review checks tracked file paths/content, retained dependencies,
+documentation links and whitespace. No new tests, refactoring, deployment or infrastructure work.
+Earlier 19 native and five admin-helper test results are retained evidence, not fresh reruns.
+Publication state is owned by Git log/upstream; source push does not prove a successful GHCR run.
+
+## Native Step 7 VPS retirement verified — 4 December 2026
+
+Operator terminal output confirms the bounded privileged cleanup passed: exclusive installed legacy
+helpers, northtrade-ci/northtrade-config public keys and legacy sudo rule removed. SSH/sudo validation
+passed, northtrade-simple sudo rule retained, native/snpvars/Caddy activity/PIDs unchanged. Protected
+retirement backup retained at /var/backups/northtrade/legacy-retirement.sJA2XGk6. No application
+restart or SSH reload. Locked legacy accounts/homes and restrictive SSH block remain.
+
+Agent independently verified fresh administrator SSH, upload SFTP listing (0), control-role harmless
+unsupported-command rejection (126), and both former legacy keys denied authentication (publickey,
+255) using only read-only nt-status. Native/Docker health UP, North Genetics health ok; all homepage
+hashes match baseline. Service PIDs unchanged: native 1684134, snpvars 1391563, Caddy 867, Docker
+1398753, all active. Steps 1–7 complete. Earlier local 19 native + five admin tests remain valid;
+no code changed since those tests. No live deployment/rollback repeated, SQL/AWS writes, app builds,
+commit, push or merge. Current documentation reconciled to completed retirement.
+
+## Native Step 6 signed off; Step 7 local retirement — 4 December 2026
+
+Operator supplied successful post-rollback protected-file checks: baseline path, JAR/env SHA-256,
+unchanged Flyway history and backup root:root 0600 / 12,454 bytes. Manual Google login/frontend
+verification passed. Steps 1–6 are complete; no dump restore or repeated deployment/rollback.
+The operator explicitly approved the reviewed Step 7 legacy retirement scope, retaining the five
+useful top-level files, simplified native infrastructure, releases, backups/state, runtime credentials
+and all running applications. No commit/push/main merge is authorized.
+
+Agent confirmed neither Actions workflow nor retained code references any of the 58 removed files;
+admin-helper imports are standard-library only. Removed exactly those 58 local legacy files.
+Fresh retained local checks: 19 native tests + five admin-helper tests passed; syntax passed for seven
+Shell files. No tests added, replacement scripts, application builds, dependencies or workflows changed.
+Measured tracked script tree before/after: Python 7,429 → 490; Shell 1,190 → 306; config 92 → 87;
+total 8,711 → 883 physical lines (7,828 removed / 89.9%). The 19-line env example is retained and was
+excluded from the earlier 864 estimate. The earlier 7,963 audit covered legacy code alone.
+
+Agent preflight: fresh administrator SSH, new SFTP listing and harmless control-wrapper rejection
+(126) passed; installed legacy directory matched 16 expected helper files; app unit runs the JAR
+directly. Native/snpvars/Caddy PIDs remain 1684134/1391563/867. Non-interactive sudo needs a password;
+a bounded inline terminal cleanup block was supplied for operator execution. Privileged VPS retirement
+and post-cleanup remote acceptance are pending evidence. Unprivileged broad unit scan/Docker listing
+were permission limited; no complete installed schedule/container dependency claim. Current docs
+point to native-deployment.md; retained legacy runbooks are clearly marked historical/collapsed.
+Fresh pre-cleanup health/homepage checks passed for all three apps with matching recorded hashes;
+Docker daemon PID 1398753 also unchanged. Docs: 163 local links/anchors, nine native-guide Bash blocks
+and git diff --check passed. These checks do not claim privileged retirement completed.
+
+## Native Step 6 baseline rollback executed — 4 December 2026
+
+Agent executed the approved existing rollback command for 783546a / CI 46966168058 (exit 0).
+Native PID 1684134 is healthy; retained baseline HTML/JS/CSS/font bytes, S3 metadata, catalogue
+and Google redirect matched. Docker/North Genetics health/page fingerprints/service PIDs stayed
+unchanged. Workflow checked previous JAR/environment/history before activation; no dump restored.
+Independent post-rollback operator sudo verification and manual newer-design/Google/basic UI checks
+are pending. [Rollback evidence and Step 7 proposal](native-deployment.md#step-6-rollback--complete)
+are recorded; no legacy retirement, extra scripts, application builds/tests, commit or push.
+Documentation validation passed: 155 local links, 10 Bash blocks parsed with bash -n, credential-pattern
+check and git diff --check. Application tests/builds were not rerun for this operational task.
+
+## Native Step 5 signed off; baseline rollback ready — 4 December 2026
+
+Operator sudo output confirms current trial path 2b6783b, all three trial/baseline/environment SHA-256
+checks OK, backup pre-2b6783b5761420cd810bc0103a3209fc15ada3f8-20261204T002322Z.KrtgC3.sql
+root:root 0600 and 12,454 bytes, backup/state directories 0700, previous pointer baseline 783546a,
+code-only marker present and exact Flyway history comparison passed. Together with earlier agent
+workflow/HTTP/isolation and operator Google/basic UI checks, Step 5 is complete. No dump contents
+or environment values were disclosed; metadata verification is not a database restore drill.
+
+Recorded evidence in the [trial record](native-deployment.md#step-5-controlled-trial--deployed).
+Step 6 is ready for separate approval to restore baseline 783546a / CI 46966168058 and its newer
+frontend design using the existing rollback command. Nothing rolled back, restored, retired,
+committed or pushed. No agent remote commands, new scripts or application test/build reruns.
+
+## Trial Google/UI acceptance reported; final sudo checks prepared — 4 December 2026
+
+Operator confirms Google login and basic webshop functionality passed and the older trial design
+appears as expected. This resolves the requested manual Step 5 UI check, without implying checkout,
+admin or broader browser acceptance. Protected backup/JAR/environment verification remains pending.
+Updated the [read-only sudo block](native-deployment.md#protected-verification--completed) to
+check known checksums, nonempty backup metadata, previous pointer, code-only marker and exact Flyway
+history comparison using standard mysql/cmp. No diagnostic script or database mutation is involved.
+
+Step 6 is prepared for separate approval after returned verification: restore retained baseline
+783546a / CI 46966168058 backend and newer frontend design through the same workflow, never by
+restoring the SQL dump. No remote commands, app tests/builds, rollback, legacy retirement or Git
+publication were performed in this documentation/command-preparation task.
+
+## Native Step 5 trial deployed; independent confirmation pending — 4 December 2026
+
+Under explicit approval, agent ran the existing simplified deploy.sh with northtrade-staging AWS
+profile and retained trial pair 2b6783b / CI 46494995206. Preflight found no legacy reservation or
+simplified job, both pairs' checksums passed, and all sites were healthy. Workflow exited 0 after
+root backup/check/activation, frontend publication and successful CloudFront invalidation wait.
+No failure, retry or improvised recovery occurred. Native PID changed 1391559 to 1668090 as expected.
+
+Agent post-checks passed: native local/public UP, trial S3 commit/HTML/JS/CSS bytes, 8 categories,
+14 products/detail lookup, login availability and HTTP 302 to Google (no OAuth values logged).
+Docker webshop stayed UP with 14 products/unchanged HTML; North Genetics stayed status ok with
+unchanged HTML/PID 1391563; Caddy 867 and Docker daemon 1398753 unchanged. No other-app changes.
+
+Recorded exact evidence and requested independent protected JAR/environment/baseline/backup metadata
+plus browser Google/UI verification in the [trial record](native-deployment.md#step-5-controlled-trial--deployed).
+Those confirmations remain pending; backup creation/nonempty/protection checks passed through the
+root workflow but the agent cannot independently inspect its private directory without interactive
+sudo. Baseline pair/ZIPs preserved. Step 6 migration-aware rollback is prepared for separate approval,
+not executed. No database restore, new scripts, legacy retirement, app build/tests or Git publication.
+
+## Native Step 4 live access/isolation checks passed — 4 December 2026
+
+Agent-run standard SSH/SFTP tests authenticated both dedicated keys. Synthetic inbox canary uploaded,
+downloaded byte-identically and removed; jail traversal remained confined and a jail-root write was
+denied. Upload exec/shell and control exec/shell/arbitrary sudo requests were rejected; control SFTP,
+PTY and both TCP-forwarding directions were denied. No deploy/rollback command or service-stop
+probe was sent. Agent/X11 forwarding were not separately exercised; effective policy disables them.
+
+Fresh administrator access and local/public UP health passed before/after; native PID stayed 1391559,
+public HTML matched baseline, no job instances loaded and legacy status returned active:null. Final
+jail/inbox listings were clean; local synthetic files removed. No application/config/database/AWS
+changes, legacy disablement or new diagnostic script. These are live access checks, not deployment,
+backup or rollback evidence; detailed results are in the [guide](native-deployment.md#step-4-access-and-isolation--verified).
+
+Prepared ignored local baseline/trial pairs from retained verified CI ZIPs; payload checks and actual
+CI frontend --check preflights passed. Step 5 controlled restart/S3 publication/CloudFront invalidation
+is prepared for separate approval and requires one operator/no concurrent publishers. No jobs ran,
+no app builds/tests were rerun, and no Git publication was authorized.
+
+## Native Step 3 installed; final sudo-listing check corrected — 4 December 2026
+
+Operator output confirms SSH/sudo validation, unchanged nz/legacy effective policies, locked dedicated
+accounts (upload 994:984, control 993:983) with only primary groups, protected keys/rules and only
+inbox ownership assigned to upload. Control has exactly the two NOSETENV/NOPASSWD systemctl-start
+grants; output explicitly denies upload sudo. SSH was reloaded, without restarting applications.
+
+The final STOP was a false positive in the agent-provided conditional: bare sudo -l -U returned
+success despite reporting no upload privilege. Removed that conditional from the recorded procedure;
+no policy changes/rollback/reinstallation are needed. Installed sudo documentation distinguishes
+listing completion from a command-specific permission query; no custom parser/test framework added.
+Agent then verified a fresh administrator login, installed SSH hash/key fingerprints/modes, unchanged
+native PID 1391559, active SSH PID 1391453 and zero loaded deployment instances. Step 3 is complete.
+
+Updated status/handoff/current docs and [access record](native-deployment.md#step-3-access--complete).
+Step 4 harmless role-key/confinement checks remain separately unapproved. No deployment job,
+app restart, database/AWS change, legacy disablement, diagnostic scripts or Git publication.
+
+## Existing sudoers mode corrected; Step 3 ready to resume — 4 December 2026
+
+Operator reports correcting only /etc/sudoers.d/zinin from 0640 to 0440; all five sudoers files
+now pass visudo -c. Agent made no repair. Read-only resume checks confirm new accounts/groups,
+SSH targets and candidate backups absent, all four staged hashes unchanged, and native app still
+active/running with PID 1391559. Original Step 3 operator block can be rerun unchanged, retaining
+validation and admin-session safeguards. Step 3 remains incomplete pending successful execution.
+Recorded this minor prerequisite correction without new diagnostic scripts, access activation,
+app restarts, database/AWS changes or Git publication. Earlier blocker entries below are historical.
+
+## Native Step 3 halted by existing sudoers permission error — 4 December 2026
+
+Operator checksum checks passed, but initial sudo visudo -c rejected /etc/sudoers.d/zinin permissions
+(expects 0440). The set-e block stopped before account creation, ownership changes, backups or
+policy activation. Agent read-only SSH confirmed new accounts and candidate backups absent and
+native app still active/running with PID 1391559. Root:root 0750 sudoers.d prevents unprivileged
+file metadata inspection. No contents were read or repairs made; metadata and separate approval
+are needed before altering this existing file outside the scoped North Trade policy. Step 3 remains
+incomplete; no validation bypass, diagnostic scripts, deployment, app restart or Git publication.
+
+## Native Step 3 prepared; interactive sudo pending — 4 December 2026
+
+Under Step 3 approval, created only two new local Ed25519 role keys (passphrase-free for BatchMode,
+0600; private material never transferred), installed local aliases and confirmed administrator client
+settings unchanged. Staged restricted public-key files and SSH/sudo snippets at
+/tmp/northtrade-simple-access.VmegpX3g (nz:nz 0700); remote hashes/fingerprints match. Account and policy
+names were unused; app remained active/running with PID 1391559. Sudo still requires an interactive
+password, so no server accounts, access rules or inbox ownership changed.
+
+Added explicit public-key-only/no-external-key-command/no-user-RC settings and NOSETENV sudo tags.
+Ten source configuration lines increase replacement/retained footprint to 864 lines (89.1% below
+baseline), within budget. Fresh 19-test native suite passed; local visudo parse passed with its known
+sandbox owner warning. Root candidate validation/effective-policy comparisons and SSH reload are
+prepared in the [operator block](native-deployment.md#step-3-access--complete), not executed.
+Keep the current admin terminal open; Step 4 harmless confinement checks require separate approval.
+No jobs, app restarts, database/AWS operations, legacy disablement, diagnostic scripts or Git publication.
+
+## Native Step 2 installation verified — 4 December 2026
+
+Operator output confirms four source checksums, unzip 6.0-28ubuntu4.1 installation (zero packages
+upgraded), protected directories/helpers/templates, systemd validation, daemon-reload and file cmp
+checks. Agent read-only SSH verification independently confirms installed hashes/modes, unzip,
+both units static, zero loaded job instances and app PID 1391559 still active/running. A non-root
+systemd-analyze repeat returned zero with an unrelated protected-timer read warning; no permissions
+were changed. No deployment job, app restart, SSH/access change, database/AWS operation or legacy
+disablement. Needrestart deferred service restarts; its kernel notice grants no reboot authorization.
+
+Updated the [installation record](native-deployment.md#step-2-installation--complete), current docs
+and handoff. Step 2 is complete; inbox remains root:root 0700. Step 3 restricted access is prepared
+but needs separate approval; live deployment/backup/rollback remain unverified. No scripts, app
+changes, test/build reruns or Git publication. Earlier staging/pending entries below are historical.
+
+## Native Step 2 approved; files staged, sudo installation pending — 4 December 2026
+
+Using existing pinned administrator SSH access, confirmed new destinations absent and created
+/tmp/northtrade-simple-stage.7GjaVC30 (nz:nz 0700). Transferred only the two helpers/two templates;
+all remote SHA-256 values match local source and both helpers pass bash -n. Native app remained
+active/running with PID 1391559 before/after. Unzip is still missing; sudo -n requires an interactive
+password, so no permanent installation, unit validation or daemon-reload was attempted.
+
+Prepared the [exact operator commands](native-deployment.md#step-2-installation--complete)
+with needrestart list-only package handling, documented by the installed VPS manual. Keep the inbox
+root-owned pending Step 3. Installation success and Step 3 execution remain unconfirmed/unapproved
+respectively. No deployment jobs, app restarts, SSH/access changes, database/AWS operations, legacy
+disablement or diagnostic scripts. Updated progress docs without claiming Step 2 complete; no
+application tests/builds or Git publication. Await operator output before recording installation success.
+
+## Native transition baseline verified — 4 December 2026
+
+Completed Step 1 using earlier agent-run read-only SSH/AWS/public checks, fresh GitHub REST run/artifact
+metadata, retained artifact checksums and operator-supplied privileged output. Live baseline 783546a
+matches CI 46966168058's JAR; permissions are protected and all three Flyway history entries succeeded.
+Trial 2b6783b / CI 46494995206 has identical packaged SQL/properties and unchanged backend source;
+its older frontend UI is a temporary trial downgrade. Both retained pairs match GitHub digests.
+
+Recorded exact baseline/inspection evidence once in the [native guide](native-deployment.md#verified-baseline--step-1-complete),
+linked from status/plan/README/AGENTS/handoff. Legacy status reported no active operation at inspection.
+Step 2 commands remain valid with unzip installation and an initially root-owned inbox until Step 3.
+Step 2 is ready but requires separate execution approval; no VPS/AWS/database/service changes or
+diagnostic scripts were made. Remote replacement deployment/rollback acceptance remains pending.
+Documentation-only checks; application/operational tests were not rerun. No commit/push authorized.
+
 ## Simplified native source publication review — 3 December 2026
 
 The user approved implementation/complexity and requested commit/push to feature/docker. Reviewed

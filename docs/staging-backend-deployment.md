@@ -1,10 +1,14 @@
 # Manual staging backend deployment
 
-> **Legacy native framework — retained for current operation and transition.** The
-> [simplified replacement](native-deployment.md) is locally validated but not installed remotely.
-> Preserve this procedure until approved remote deployment/rollback acceptance; do not mix the two
-> processes or repeat historical troubleshooting commands as pending work. These advanced features
-> are not requirements of the replacement. Retirement and main merge require remote validation.
+> **Historical legacy runbook — retired from current use, 4 December 2026.**
+> Its scripts and installed VPS helpers/legacy keys/sudo rule were retired under completed Step 7.
+> Operator privileged output and independent post-cleanup access/health checks passed. Use [the native deployment guide](native-deployment.md)
+> for current operation. Do not execute the historical commands below or reinstall legacy access.
+
+<details>
+<summary>Historical implementation, commands and evidence</summary>
+
+
 
 For subsequent releases, see [release delivery](staging-release-delivery.md). The default invocation
 remains first-deployment-only; --upgrade and --rollback are explicit new modes, locally tested only.
@@ -24,7 +28,7 @@ or store the sudo password. SSH uses
 existing keys, BatchMode and StrictHostKeyChecking=yes. It never changes SSH configuration or
 sudoers. If authentication/permissions fail, it stops; it does not retry through a weaker method.
 
-The remote implementation is [deploy-staging-backend-remote.sh](../script/deploy-staging-backend-remote.sh).
+The remote implementation is `script/deploy-staging-backend-remote.sh` (historical source).
 The wrapper transfers and checksums that script, the shared `staging_backend_checks.py` validator,
 and the artifact. Do not invoke the remote
 script directly on a workstation. Run `bash script/deploy-staging-backend.sh --help` for options.
@@ -487,3 +491,5 @@ The present command is prepared, not executed. No new deployment outcome is clai
 Verification: 76 offline tests, including no-reset inactive state, failed reset handling, concurrent
 activation refusal, retained JAR/backup/CI/file-set rejection, authorization and code-only transport;
 shell/Python syntax, whitespace checks and local --yes --check-only passed. No application rebuild.
+
+</details>

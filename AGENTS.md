@@ -34,15 +34,26 @@ This is a new, independent webshop modernization and DevOps learning project.
 Preserve essential security, deployment isolation, health checks and basic rollback capabilities
 when simplifying or extending the project.
 
-Current direction: the user approved a small manual native replacement alongside the frozen legacy
-framework. script/native is implemented/tested locally; docs/native-deployment.md owns commands,
-security/rollback limits and the transition plan. Keep legacy scripts and installed environments
-functional through successful remote acceptance; do not extend their advanced features. Optional native Actions CD
-and AWS OIDC are deferred. Docker CI/CD, then standard Kubernetes, remain the training direction.
-The user approved the implementation/complexity and requested publication to feature/docker.
-Inspect Git log/upstream for publication state; future writes require current user authorization.
-No VPS/AWS/database changes, legacy removal or main merge are authorized. Remote validation must
-precede any legacy retirement or main merge; do not treat this publication as deployment approval.
+Current native direction: script/native is the accepted manual route. Steps 1–6 passed, including
+live trial/previous-pair rollback, operator protected-file checks and post-rollback Google/frontend
+verification. Baseline 783546a / CI 46966168058 is active (native PID 1684134 at latest inspection).
+docs/native-deployment.md owns commands, security/rollback limits and the Step 7 record.
+
+Step 7 retirement is complete. The 58 legacy-only local scripts/tests/config files are
+removed. Operator terminal output confirms removal of /usr/local/libexec/northtrade, the two legacy
+public-key files and /etc/sudoers.d/northtrade-deployment; SSH/sudo validation passed. Protected
+retirement backup: /var/backups/northtrade/legacy-retirement.sJA2XGk6. Step 7 is complete: agent fresh
+admin/new-role access, both legacy-key denials and all three app health/fingerprints passed; PIDs
+unchanged. Do not repeat cleanup. The user accepted completion and authorized commit/push of this
+transition to feature/docker; main merge remains unauthorized. Future publication needs new approval.
+Preserve all of script/native and the five useful top-level files listed in the Step 7 record.
+Preserve existing releases (including active /opt/northtrade/releases), backups/state, runtime
+credentials, administrator/new-role access and all running applications. Keep the two locked legacy
+accounts/homes and restrictive SSH block; do not reinstall their access. Legacy runbooks are history.
+Do not repeat deployments, rollback, restore dumps or add replacement scripts. The current
+feature/docker publication is approved; do not merge main or infer approval for later changes.
+One operator/no concurrent publishers. Native CD/OIDC remain deferred; Docker CI/CD then Kubernetes
+remain the training direction. Earlier implementation publication does not authorize new Git writes.
 
 ## Current decisions and authorized scope
 
@@ -69,23 +80,11 @@ current publication state. Earlier operational/UI work is committed. Preserve th
 commit/push requests do not authorize a new commit/push in a documentation-only task. Operational
 regressions are local tests, not yet hosted CI jobs.
 
-Delivery phases 1–5 implement artifact provenance/retrieval, subsequent backend/rollback, private
-configuration, restricted SSH and unified orchestration. The operator confirms staging app/OAuth/
-catalogue/admin, both identities' live authorization/denials, helper directory repair and boot
-enablement. First unified operation 945c70e2a01e461aa968d500dac2675f completed: backend already current,
-readiness passed, frontend/invalidation/27 public checks passed; diagnostic confirmed completed record,
-no active reservation and correct pointers. These are operator reports, not a new agent remote check.
-
-Prepared follow-ups, execution unconfirmed: helper-only install of the stdout-to-stderr progress
-fix; separate guarded root:root 0711 identity-home parent repair, preserving both empty 0755 homes.
-Do not redeploy/replay finish/abandon/rollback the successful run or full-reprovision/regenerate keys.
-Commands and invariants: docs/unified-staging-deployment.md. Future full provisioning explicitly
-sets0711 despite umask077; helper-only mode must preserve directory permissions.
-
-Historical tests:204 pass/1 optional SQL skip for phase 5; targeted repair14 pass includes4 completion
-and2 helper-only tests already reported separately. Never sum overlapping reports or call them fresh
-runs. Do not rerun tests/builds for docs-only edits. No SQL, application rebuild or dependency update
-was part of the recent operational fixes. Vulnerabilities remain deferred, not resolved.
+Historical native phases 1–5, the first unified operation and subsequent repair evidence are
+retained in docs/changelog.md and the marked historical legacy runbooks. They are not pending tasks
+or operational commands. The native replacement supersedes the custom framework. Do not replay old
+finish/abandon/repair/provisioning commands or regenerate keys. Historical test counts overlap; do
+not sum them or call them fresh runs. Deferred dependency vulnerabilities remain unresolved.
 
 Current GHCR work: .github/workflows/docker-publish.yml runs on feature/docker pushes plus
 optional workflow_dispatch. Every job requires that exact ref and an allowed event. Push execution

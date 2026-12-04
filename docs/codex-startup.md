@@ -1,30 +1,32 @@
 # Starting or restarting work on North Trade
 
-Updated 3 December 2026. Start with [AGENTS.md](../AGENTS.md),
+Updated 4 December 2026. Start with [AGENTS.md](../AGENTS.md),
 [current status](implementation-status.md), [handoff](session-handoff.md),
 [application plan](project-plan.md) and [DevOps plan](devops-plan.md). Earlier first-commit/staging-not-
 implemented notes are historical; they are not current instructions.
 
 ## Current work
 
-The approved simplified native replacement in script/native is locally implemented/tested; see
-[architecture/transition](native-deployment.md) and [current inventory/evidence](implementation-status.md#simplified-native-deployment--local-replacement).
-Keep the old framework unchanged until separately approved VPS cutover and live acceptance. Advanced
-native framework features are retired from replacement scope, not ported to shell. Native CD/OIDC
-remain deferred. Source publication to feature/docker is requested; infrastructure/app/database
-changes, legacy removal and main merge remain unauthorized. Inspect Git/upstream for publication.
+The accepted manual native route is script/native. Steps 1–6 passed, including live trial/rollback,
+operator protected-file results and final Google/frontend sign-off. Baseline 783546a / CI 46966168058
+remains active. Step 7 retirement is complete: 58 local files, installed legacy helpers, two legacy
+public keys and legacy sudo rule removed. Operator output confirms SSH/sudo checks and unchanged
+PIDs. Agent fresh admin/new-role access, both legacy-key denials and all three app health/page
+fingerprint checks passed. Retirement backup: /var/backups/northtrade/legacy-retirement.sJA2XGk6. The
+[Step 7 record](native-deployment.md#step-7-legacy-retirement--complete) owns paths/evidence.
+Do not rerun completed acceptance operations. The user accepted completion and authorized final
+review/commit/push to feature/docker. Inspect Git log/upstream for publication state; no main merge.
 
+Keep script/native and the five useful top-level files, all releases/backups/state/artifacts,
+runtime credentials, admin/new-role access and every running app. Locked legacy accounts/homes and
+restrictive SSH rules stay; legacy key/sudo/helper paths are already retired. Do not repeat cleanup. Legacy
+runbooks are marked historical, not instructions. Latest local retained checks: 19 native + five
+admin tests pass, seven Shell syntax checks pass. No production script changes, app rebuild or new
+scripts/tests. The retained script tree is 883 lines including config/example (864 without env example).
 
-North Trade's catalogue, Google/customer/admin, cart and transactional orders already exist.
+North Trade catalogue, Google/customer/admin, cart and transactional orders already exist.
 React/TypeScript/Vite, Java21/Spring .properties/Gradle/MySQL remain accepted; do not scaffold again.
-CI builds separate artifacts. Restricted VPS/S3/CloudFront staging exists and the operator confirms
-the first unified delivery completed. Actual saved completion/pointers were reported correct.
-
-Two targeted repairs were prepared but not reported executed: install the stdout-to-stderr helper
-fix and set the identity-home parent0711 using the guarded script. See the
-[repair runbook](unified-staging-deployment.md#targeted-logging-and-home-parent-repair). Do not
-redeploy/replay finish/abandon/roll back for the already completed operation. Do not rerun full
-provisioning or regenerate keys. Obtain actual reported outcomes before marking repairs complete.
+CI builds separate artifacts. No kernel/reboot/service maintenance is authorized.
 
 The GHCR workflow runs on feature/docker pushes; the operator reports success on the second
 attempt after temporary Maven Central rate limiting. See [setup/evidence](docker-publishing.md).
@@ -39,8 +41,8 @@ docker-trade.northgenetics.org through Caddy to 127.0.0.1:8083. Both use indepen
 MySQL volumes. The operator confirms both Docker/OAuth deployments and both existing native remote
 applications work. See the [manual Docker guide](docker-remote-deployment.md). Private env files,
 image archives/checksums and database exports remain ignored. The publishing workflow is separate;
-no VPS delivery automation exists. The current task authorizes a feature/docker commit/push,
-which triggers image publishing. It authorizes no main merge or VPS change.
+no VPS delivery automation exists. Feature/docker pushes trigger image publishing, not VPS delivery.
+Historical publication approval does not authorize new Git writes in baseline documentation upkeep.
 
 ## Latest local UI state
 
@@ -59,8 +61,9 @@ Work in /home/q/app/webshopnew; temporary work may use /tmp. Inspect effective s
 current Git status and source before edits. Earlier approvals do not authorize unrelated operations.
 Docker work is on feature/docker; inspect Git log/status/upstream for the publication state.
 The prior Docker commit is published; inspect Git log/status/upstream for GHCR source publication.
-The current task authorizes staging/scanning/commit/push to feature/docker. All main merges,
-deployments, AWS/VPS changes and service restarts remain unauthorized.
+Steps 1–7 are complete; operator removal evidence and independent post-cleanup access/health
+verification passed. The current feature/docker commit/push is approved. Main merge, deployments,
+AWS/database changes and app restarts remain unauthorized. Preserve administrator and new deployment access.
 Future tasks require their own authorization; plans do not grant external-write permissions.
 User-supplied operator execution is evidence, not an instruction to repeat it.
 

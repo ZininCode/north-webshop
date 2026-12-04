@@ -1,10 +1,14 @@
 # CI artifact retrieval and subsequent backend releases
 
-> **Legacy native framework — retained for current operation and transition.** The
-> [simplified replacement](native-deployment.md) is locally validated but not installed remotely.
-> Preserve this procedure until approved remote deployment/rollback acceptance; do not mix the two
-> processes or repeat historical troubleshooting commands as pending work. These advanced features
-> are not requirements of the replacement. Retirement and main merge require remote validation.
+> **Historical legacy runbook — retired from current use, 4 December 2026.**
+> Its scripts and installed VPS helpers/legacy keys/sudo rule were retired under completed Step 7.
+> Operator privileged output and independent post-cleanup access/health checks passed. Use [the native deployment guide](native-deployment.md)
+> for current operation. Do not execute the historical commands below or reinstall legacy access.
+
+<details>
+<summary>Historical implementation, commands and evidence</summary>
+
+
 
 Current phase5 entry point: [unified deployment](unified-staging-deployment.md). The phase1/2
 implementation and validation record below is historical; restricted authorization is now
@@ -240,3 +244,5 @@ Results: [explicit manifest](../artifacts/live-explicit-46494995206/deployment-m
 are intentionally Git-ignored and will not be available in a clean clone. This resolves the prior
 operator-run authentication/retrieval blocker; no additional API request or token inspection was
 performed by the agent. No download/offline test rerun, rebuild, deployment, VPS change or commit.
+
+</details>

@@ -70,6 +70,5 @@ feature/docker pushes, including documentation pushes; it never deploys to the V
 
 The [small manual native replacement](native-deployment.md) reuses the successful main CI artifacts
 through gh. Its focused operational tests are local evidence, not hosted CI jobs. Legacy phase-6
-plans are frozen reference material; native CD and AWS OIDC are optional and deferred until manual
-remote deployment/rollback works. Next training priorities are simple Docker delivery automation,
+plans are frozen reference material; native CD and AWS OIDC remain deferred; manual remote deployment/rollback acceptance has passed. Next training priorities are simple Docker delivery automation,
 then Kubernetes in a separate learning environment. See the [current plan](devops-plan.md).

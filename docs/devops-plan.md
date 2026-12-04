@@ -1,22 +1,30 @@
 # DevOps and CI/CD plan
 
-Updated 3 December 2026. This is the current agreed delivery plan; it supersedes the older
+Updated 4 December 2026. This is the current agreed delivery plan; it supersedes the older
 29 November roadmap whose phase numbers and hosting assumptions no longer match the project.
-See [current evidence](implementation-status.md) and [operating guide](unified-staging-deployment.md).
+See [current evidence](implementation-status.md) and [operating guide](native-deployment.md).
 A plan is not authorization to run external changes.
 
-## Approved local native replacement
+## Accepted manual native deployment and completed retirement
 
-The user approved replacing the architecture rather than preserving advanced features in Bash.
-[The replacement](native-deployment.md) is implemented and locally tested alongside the unchanged
-legacy framework. Keep trusted artifacts, isolation/secrets, health, backups and migration-aware
-basic rollback; retire custom protocols, transactions, resumable orchestration and historical repair
-features from the new process. [Current status](implementation-status.md#simplified-native-deployment--local-replacement)
-owns measured line counts and test evidence. Next gate: separately approve installation and a
-controlled code-only release/rollback; then remove retired code/tests after live acceptance.
-Native Actions CD and AWS OIDC are deferred until the manual route works live. Implementation and
-complexity are approved for source publication to feature/docker; VPS/AWS changes, legacy removal
-and main merge are not authorized. Remote release/rollback acceptance precedes legacy retirement.
+The accepted [manual native route](native-deployment.md) uses trusted successful main CI artifacts,
+SFTP/SSH, systemd, AWS CLI and existing Flyway. Preserve isolation, secrets, health, backups and basic
+migration-aware rollback. Custom protocols, durable orchestration, configuration transactions and
+historical repair utilities are outside the replacement. Native Actions CD/OIDC remain deferred.
+
+Steps 1–6 passed remotely, including a real trial/previous-pair rollback and final operator protected
+metadata/Google/frontend verification. Baseline 783546a / CI 46966168058 is active; no DB restore.
+Step 7 is complete: 58 obsolete local files and exclusive installed legacy helpers/keys/sudo rule
+removed. Operator terminal checks plus independent fresh access/key-denial/health checks passed. Preserve locked old accounts/
+homes/restrictive SSH rules, runtime credentials, all releases, backups/state, new roles and running
+apps. [Current evidence](implementation-status.md#simplified-native-deployment--local-replacement)
+records exact measurements: 8,711 → 883 script/test/config lines, including Python 7,429 → 490 and
+Shell 1,190 → 306. The preserved env example explains the 19-line difference from the earlier estimate.
+
+The user accepted completion and authorized final Git review/commit/push to feature/docker.
+No new deployment/rollback, app restart, database/AWS change or main merge is authorized.
+Fresh administrator/new-role access, legacy-key denial and health passed after cleanup.
+Use standard tools and retained tests. Do not expand the native framework or add recovery scripts.
 
 ## Current Docker training track
 
@@ -68,11 +76,10 @@ The earlier focused-consolidation estimate was 25–40% (roughly
 That conservative cleanup estimate is superseded by the approved replacement architecture above;
 it was not a validated refactor plan or evidence that these lines could safely be deleted.
 
-**Decision: freeze further development of the conventional/native deployment framework.** Preserve
-its code, tests, deployment documentation and working environments; do not refactor, delete or
-extend it now. Local implementation of the small replacement is separately approved; retain the
-legacy framework for transition, then retire it after live acceptance. The native phases and
-outstanding checks below remain reference material, not the active backlog.
+**Historical decision:** freeze further development of the conventional framework and replace it
+with the small manual native route. That replacement now passed live acceptance; Step 7 retirement
+is approved as recorded above. Preserve historical runbooks/Git history, backups and applications;
+the old source/tests are removed locally. Do not port their advanced features or reinstall access.
 
 Follow [the permanent engineering principles](../AGENTS.md#engineering-principles): prefer GitHub
 Actions triggers/permissions/concurrency, Docker Compose lifecycle/health checks, Flyway migrations,
@@ -86,6 +93,16 @@ MySQL storage independent; application rollback does not undo schema/data change
 standard Kubernetes workloads, Services/Ingress, Secrets/configuration and persistent storage in a
 separate learning environment. Avoid custom deployment frameworks, operators and speculative
 recovery layers. Neither step is implemented or authorized for remote execution by this roadmap.
+
+## Historical native framework phases and goals
+
+The original phases below describe retired tooling and unimplemented ideas; they are not current
+operating instructions or authorization. The current native route and Step 7 status are above.
+Logging/identity-parent repair commands and advanced transaction/recovery scenarios are no longer
+pending implementation work. Native CD/OIDC remain deferred; Docker CI/CD then Kubernetes are next.
+
+<details>
+<summary>Historical phases, results and deferred acceptance ideas</summary>
 
 ## Native/AWS goal and current position
 
@@ -163,6 +180,9 @@ After manual CD is reliable, consider automatic delivery after successful CI on 
 step. CI passing, a no-op backend exercise or a successful frontend publication is not proof of all
 rollback, disaster-recovery or production-readiness scenarios.
 
+
+</details>
+
 ## Operational goals still open
 
 Retained limitations, outside the current framework implementation scope.
@@ -182,9 +202,8 @@ deferred; no update or security fix is implied by these deployment changes.
 
 Use synthetic fixtures and isolated MySQL for tests, never the running shop or SNPVars database.
 Do not inspect/print credentials without an authorized need, change SSH/sudo rules to bypass a problem, regenerate working keys,
-rebuild approved artifacts or mutate SNPVars. The separately requested local Docker stack and
-[remote Docker environment](docker-remote-deployment.md) reuse the app Dockerfiles; they do not
-replace the CI-artifact staging flow above. The operator confirms local/remote Docker and OAuth,
+rebuild approved artifacts or mutate SNPVars. The local Docker stack and [remote Docker environment](docker-remote-deployment.md) reuse the app
+Dockerfiles and remain separate from the accepted manual native CI-artifact route. The operator confirms local/remote Docker and OAuth,
 along with both existing native remote applications. These are operator reports, not a new remote
 check in this documentation synchronization. Kubernetes is a later learning step, not current
 implementation scope. Documentation/roadmap changes authorize no remote provisioning or deployment.

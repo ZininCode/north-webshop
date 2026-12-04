@@ -1,10 +1,14 @@
 # Manual North Trade staging frontend deployment
 
-> **Legacy native framework — retained for current operation and transition.** The
-> [simplified replacement](native-deployment.md) is locally validated but not installed remotely.
-> Preserve this procedure until approved remote deployment/rollback acceptance; do not mix the two
-> processes or repeat historical troubleshooting commands as pending work. These advanced features
-> are not requirements of the replacement. Retirement and main merge require remote validation.
+> **Historical legacy runbook — retired from current use, 4 December 2026.**
+> Its scripts and installed VPS helpers/legacy keys/sudo rule were retired under completed Step 7.
+> Operator privileged output and independent post-cleanup access/health checks passed. Use [the native deployment guide](native-deployment.md)
+> for current operation. Do not execute the historical commands below or reinstall legacy access.
+
+<details>
+<summary>Historical implementation, commands and evidence</summary>
+
+
 
 Current phase5 publisher requires an active [unified staging operation](unified-staging-deployment.md)
 for AWS writes; use deploy-staging.sh after its helper-only update. Direct --check-only and
@@ -121,3 +125,5 @@ cache rules, wrong-origin/header overrides, sanitized errors, asset-before-index
 invalidation/wait/verification sequencing, upload failure and no-write preflight. AWS operations
 in those tests are mocked. Shell/Python syntax and whitespace/local documentation links checked.
 No frontend rebuild, AWS write, infrastructure/credential/backend/SNPVars change or commit occurred.
+
+</details>

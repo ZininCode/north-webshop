@@ -1,10 +1,14 @@
 # Restricted staging SSH access
 
-> **Legacy native framework — retained for current operation and transition.** The
-> [simplified replacement](native-deployment.md) is locally validated but not installed remotely.
-> Preserve this procedure until approved remote deployment/rollback acceptance; do not mix the two
-> processes or repeat historical troubleshooting commands as pending work. These advanced features
-> are not requirements of the replacement. Retirement and main merge require remote validation.
+> **Historical legacy runbook — retired from current use, 4 December 2026.**
+> Its scripts and installed VPS helpers/legacy keys/sudo rule were retired under completed Step 7.
+> Operator privileged output and independent post-cleanup access/health checks passed. Use [the native deployment guide](native-deployment.md)
+> for current operation. Do not execute the historical commands below or reinstall legacy access.
+
+<details>
+<summary>Historical implementation, commands and evidence</summary>
+
+
 
 The operator confirms both restricted identities passed live authorization/forbidden-operation
 verification, boot enablement succeeded and the helper-directory bug is repaired. Phase 4 is complete.
@@ -253,3 +257,5 @@ compilation checks pass. This environment has no sshd binary; actual sshd syntax
 checks are therefore built into provisioning and still need execution on the VPS. The operator subsequently confirmed restricted-key login/denials, corrected provisioning and
 boot enablement. Only the later logging/home-parent follow-ups remain awaiting execution reports. The operator-reported interrupted provisioning/rollback is recorded above. Existing
 application artifacts were not rebuilt.
+
+</details>

@@ -1,10 +1,14 @@
 # Unified staging deployment
 
-> **Legacy native framework — retained for current operation and transition.** The
-> [simplified replacement](native-deployment.md) is locally validated but not installed remotely.
-> Preserve this procedure until approved remote deployment/rollback acceptance; do not mix the two
-> processes or repeat historical troubleshooting commands as pending work. These advanced features
-> are not requirements of the replacement. Retirement and main merge require remote validation.
+> **Historical legacy runbook — retired from current use, 4 December 2026.**
+> Its scripts and installed VPS helpers/legacy keys/sudo rule were retired under completed Step 7.
+> Operator privileged output and independent post-cleanup access/health checks passed. Use [the native deployment guide](native-deployment.md)
+> for current operation. Do not execute the historical commands below or reinstall legacy access.
+
+<details>
+<summary>Historical implementation, commands and evidence</summary>
+
+
 
 Phases 1–5 have implemented delivery code. The operator confirms the first unified run completed:
 verified CI artifacts, backend no-op/readiness, frontend publication, full invalidation and27 public
@@ -221,3 +225,5 @@ can require operator recovery; there is no force rollback, DB restore, zero-down
 automatic resume after reboot. Historical operation files are retained for administrative review;
 --status shows the active record. No manually triggered CD workflow, AWS OIDC or automatic delivery
 is implemented in this phase.
+
+</details>

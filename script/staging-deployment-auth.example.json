@@ -1,5 +1,0 @@
-{
-  "configuration_users": ["northtrade-config"],
-  "deployment_users": ["northtrade-config", "northtrade-ci"],
-  "ci_users": ["northtrade-ci"]
-}

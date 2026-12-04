@@ -1,10 +1,14 @@
 # Initialize the staging synthetic catalogue
 
-> **Legacy native framework — retained for current operation and transition.** The
-> [simplified replacement](native-deployment.md) is locally validated but not installed remotely.
-> Preserve this procedure until approved remote deployment/rollback acceptance; do not mix the two
-> processes or repeat historical troubleshooting commands as pending work. These advanced features
-> are not requirements of the replacement. Retirement and main merge require remote validation.
+> **Historical legacy runbook — retired from current use, 4 December 2026.**
+> Its scripts and installed VPS helpers/legacy keys/sudo rule were retired under completed Step 7.
+> Operator privileged output and independent post-cleanup access/health checks passed. Use [the native deployment guide](native-deployment.md)
+> for current operation. Do not execute the historical commands below or reinstall legacy access.
+
+<details>
+<summary>Historical implementation, commands and evidence</summary>
+
+
 
 Prepared 1 December 2026; no remote initialization performed by the agent.
 The operator reports frontend/backend deployment, SPA routing and Google login working. The empty
@@ -95,3 +99,5 @@ this successful run. No running local/staging/SNPVars database was used.
 78 deployment/runtime offline tests passed, including explicit staging location acceptance and rejection
 of other locations. Shell/Python syntax, local --yes --check-only, whitespace and documentation links
 passed. No app build, staging execution, remote configuration/DB changes, deployment or commit occurred.
+
+</details>

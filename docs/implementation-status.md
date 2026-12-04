@@ -2,55 +2,71 @@
 
 ## Simplified native deployment — local replacement
 
-Approved replacement is implemented in [script/native](../script/native/) alongside the unchanged
-legacy framework. [Manual architecture, commands and transition](native-deployment.md) are canonical.
-It uses explicit trusted main CI selection through gh, SFTP uploads, a fixed systemd release job,
-protected versioned JARs/backups, local/public health, ordinary AWS CLI publication and previous-pair
-rollback. No operational Python is added. Runtime configuration stays outside routine deployment.
-Advanced recovery/configuration transactions/custom protocols and historical troubleshooting are
-retired from the replacement's requirements; their old source remains for safe transition.
+The accepted manual native route is [script/native](../script/native/). Its
+[architecture, commands and acceptance record](native-deployment.md) are canonical. **Steps 1–6 are
+complete. Step 7 local and VPS retirement is complete and verified.** Baseline 783546a / CI 46966168058 remains active. Operator post-rollback output
+confirms current release, JAR/environment checksums, unchanged Flyway history and backup root:root
+0600 / 12,454 bytes. Operator also confirms restored frontend and manual Google login/basic UI.
+No database restore occurred. Broader browser scenarios and restore-tested recovery are not implied.
 
-| File | Physical lines |
-| --- | ---: |
-| script/native/artifacts.sh | 44 |
-| script/native/control.sh | 11 |
-| script/native/deploy.sh | 36 |
-| script/native/frontend.sh | 53 |
-| script/native/release.sh | 137 |
-| script/native/config/northtrade-release@.service | 11 |
-| script/native/config/northtrade-rollback@.service | 11 |
-| script/native/config/ssh.config.example | 16 |
-| script/native/config/sshd.conf.example | 17 |
-| script/native/config/sudoers.example | 3 |
-| script/native/tests/commands.py | 63 |
-| script/native/tests/test_native.py | 312 |
-| **New replacement total** | **714** |
-| Retain existing check-local.sh (7), grant-staging-admin.sh (18), grant_staging_admin.py (62), test_staging_admin.py (53) | 140 |
-| **Post-cutover scripts/tests/config footprint** | **854** |
+Step 7 dependency review found no references to the 58 removed files in either Actions workflow or
+retained scripts/tests. The retained admin helper uses Python standard-library imports only. Remote
+northtrade.service starts the JAR directly; the legacy directory listing matched the 16 installed
+helper names. Operator terminal output confirms the bounded privileged removal succeeded, with
+SSH/sudo validation and unchanged native/snpvars/Caddy activity/PIDs. Protected retirement backup:
+/var/backups/northtrade/legacy-retirement.sJA2XGk6. The final sudo listing excludes the legacy rule
+and retains northtrade-simple. No application restart or SSH reload occurred. Locked legacy
+accounts/homes and restrictive SSH block remain. Agent post-cleanup fresh administrator SSH, upload
+SFTP listing and harmless control-wrapper rejection (126) passed; both former legacy keys fail
+authentication with Permission denied (publickey), exit 255. No deployment, rollback, application
+rebuild, SQL change or AWS write ran. Earlier broad unprivileged unit/container inspection was
+permission limited; no complete schedule/container audit is claimed.
 
-854 lines is approximately the approved 850-line lower target and 89.3% below the audited 7,963
-script/test lines, including supporting configuration in the new total. It is not a reduction already
-achieved in the worktree: the old framework remains byte-for-byte unchanged and both coexist.
-Post-cutover deletion, specialized catalogue-tool retirement and VPS acceptance are pending.
-Docs, app tests, standard Gradle wrapper and unrelated Docker/native CI files are excluded from both
-scope comparisons. New scripts/config are 339 lines; new Python is 375 lines of focused tests/doubles.
+The 58 obsolete top-level legacy files have been removed; retained files are all of script/native,
+check-local.sh, grant-staging-admin.sh, grant_staging_admin.py, test_staging_admin.py and
+staging.env.example. Releases, artifacts/ZIP pairs, protected backups/state, runtime credentials,
+new deployment units/roles and historical runbooks are preserved. The user accepted completion and
+authorized final review/commit/push to feature/docker; inspect Git log/upstream for publication state.
+No main merge or further deployment is authorized.
 
-Fresh local validation on 3 December 2026:
+### Measured retirement reduction — 4 December 2026
+
+Physical lines counted with Python bytes.splitlines over Git-tracked files under script/, immediately
+before deletion and the same retained set afterward. Ignored/generated/private files, Gradle wrapper,
+application source, workflows and documentation are excluded. Existing worktree edits are included.
+
+| Category | Before files / lines | After files / lines | Removed lines |
+| --- | ---: | ---: | ---: |
+| Python, including tests | 44 / 7,429 | 4 / 490 | 6,939 |
+| Shell | 24 / 1,190 | 7 / 306 | 884 |
+| Supporting configuration | 7 / 92 | 6 / 87 | 5 |
+| **Total** | **75 / 8,711** | **17 / 883** | **7,828 (89.9%)** |
+
+Code alone (Python + Shell) falls from 8,619 to 796 lines (90.8%). Python falls 93.4%; Shell falls
+74.3%. The 883-line tree includes the preserved 19-line staging.env.example. Excluding that example,
+864 lines matches the earlier estimate. The older 7,963-line audit described the legacy code alone
+before the replacement coexisted; do not confuse it with the immediate 8,711-line before measurement.
+
+### Fresh retained local checks — 4 December 2026
 
 - `python3 -m unittest discover -s script/native/tests -p 'test_*.py' -v`: 19 passed.
-  Real disposable files/archives/checksums/symlinks/flock; external tools/privileges doubled.
-- `bash -n` on all five new scripts: passed. Initial tests exposed filename normalization and fixture
-  issues; corrected before the successful run. No application builds or app tests rerun.
-- `systemd-analyze verify --man=no`: both templates passed with only ExecStart relocated to the local
-  executable helper copy; templates were not installed and jobs were not run.
-- `ssh -G -F script/native/config/ssh.config.example northtrade-native-control`: parsed locally,
-  without connection. `visudo -c -f script/native/config/sudoers.example`: parsed OK; sandbox reported
-  host /etc/sudo.conf owner UID 65534 instead of root. No sudo policy was installed.
-- ShellCheck and sshd are unavailable locally. Real SSH restrictions/sudo/systemd, MySQL backups,
-  AWS publication and a live rollback remain unverified and require separate transition approval.
+- `python3 -m unittest discover -s script -p 'test_staging_admin.py' -v`: 5 passed.
+- `bash -n` on the five native shell files and grant-staging-admin.sh, plus `sh -n` on check-local.sh:
+  passed. Production native scripts/configuration and admin helpers were not modified in this cleanup.
 
-Rollback deliberately blocks changed migration content, configuration or history. Database dumps
-are never restored automatically. No GitHub CD/OIDC, VPS, AWS, database or running-app changes.
+These are local synthetic tests with external boundaries doubled; no live deployment/rollback was
+repeated. Earlier installation/confinement/trial/rollback evidence remains in the native guide and
+changelog. ShellCheck is unavailable locally. No new tests or replacement scripts were introduced.
+
+Fresh agent-run post-cleanup SSH/curl checks: native and Docker health UP; North Genetics health ok.
+Native/Docker homepage SHA-256 both 9bb34e7350d85d394c611be87ec6117b1d0c64e14317033cd2d382182aab9b56;
+North Genetics cba50a273b4ff4481e8fa965555350e9eecc26ac6b8e352d4fb16e5ccbb86d21, matching recorded
+acceptance fingerprints. Native/snpvars/Caddy/Docker service PIDs unchanged at
+1684134/1391563/867/1398753, matching pre-cleanup state. Together with operator removal output,
+these post-cleanup checks complete Step 7.
+Documentation checks passed: 163 local links/anchors, nine native-guide Bash blocks and
+`git diff --check`. No deleted source references remain in current instructions; historical commands
+are clearly marked/collapsed.
 
 ## GHCR workflow — feature/docker push trigger
 
@@ -112,20 +128,16 @@ The prior review also passed local HTTP/OAuth-redirect, Compose isolation and cr
 checks before publishing Docker commit 85863be. Those results are historical; GHCR implementation-task
 validation is above. See [changelog](changelog.md) for the earlier commands and publication sequence.
 
-Updated 3 December 2026. This is the current snapshot, not a chronological task log. Earlier
+Updated 4 December 2026. This is the current snapshot, not a chronological task log. Earlier
 investigations and historical test runs remain in [changelog](changelog.md).
 
 ## What changed in the project
 
-The webshop application is implemented. The currently operational legacy delivery framework includes: verified CI artifact retrieval; immutable backend releases and conservative rollback; S3/
-CloudFront publication; optional private environment updates; restricted SSH authorization; durable
-VPS-wide reservations; retained frontend archives; interruption recovery; diagnostics and repair tools.
-The latest local frontend changes include styling, Google sign-in presentation, modal editing and
-separate admin routes. Backend/workflow source is unchanged by those UI tasks.
-Operational tooling and UI work are in existing commits; Docker files and documentation
-are maintained on `feature/docker`. The small replacement above is locally validated and approved
-for source publication; it has not replaced the operational native/AWS deployment. Advanced legacy
-features remain in source during transition, not requirements to port into the replacement.
+The webshop application is implemented. Native delivery now uses the small manual route above;
+custom legacy orchestration and its tests are removed locally under approved retirement. Historical
+phases, live observations and overlapping earlier test counts are retained in changelog and the
+marked historical runbooks. Current frontend includes styling, Google sign-in presentation, modal
+editing and separate admin routes. Backend, frontend, Docker and Actions source are unchanged.
 
 ## Current frontend
 
@@ -138,73 +150,22 @@ features remain in source during transition, not requirements to port into the r
 - Administration lists products with links to /admin/products/new, /admin/categories and
   /admin/orders. Add/category forms are separate pages and shared navigation links back.
 
-Latest implementation run: **31 frontend tests** and TypeScript/Vite build passed. No browser is available
-here; interaction/direct-refresh/live Google/CRUD acceptance is manual. Backend/CI artifacts,
-database and staging were not changed or rebuilt for this UI task. Future native/AWS publication requires a successful
-CI frontend artifact; Docker uses separately built images. The inventory restore/stock-100 request still needs
+Historical UI implementation validation passed **31 frontend tests** and TypeScript/Vite build.
+Native baseline UI and Google/basic functionality are now operator-confirmed after rollback;
+expanded direct-refresh/CRUD/accessibility scenarios remain manual. Native delivery uses successful
+CI artifacts; Docker uses separately built images. No app build or database change in retirement. The inventory restore/stock-100 request still needs
 local-vs-staging clarification; no stock or product data was changed by the agent.
-
-## Confirmed live state — operator reports
-
-- Backend/frontend staging, Google OAuth, synthetic catalogue and intended administrator work.
-- Both restricted identities passed permitted/forbidden checks. Helper-directory permissions were
-  repaired and northtrade.service is enabled for boot. Actual reboot recovery is not claimed.
-- Successful CI run 46494995206 supplied the verified backend/frontend pair for commit 2b6783b.
-  Explicit/latest artifact retrieval was exercised; local archives/manifests were previously inspected.
-- First unified operation `945c70e2a01e461aa968d500dac2675f` completed. Backend was already current,
-  readiness passed and restart was skipped; frontend publication, full invalidation and27 public
-  checks passed. Follow-up diagnostic confirmed saved completed state, no reservation and correct
-  backend/retained frontend pointers. This was not a genuine new-backend upgrade/rollback exercise.
-
-These are operator-reported live observations, not new agent SSH/AWS/browser checks in this review.
-The final local JSON parse error did not reverse or invalidate the completed deployment.
-
-## Prepared follow-ups — execution not yet confirmed
-
-| Item | Local implementation | Live state last reported |
-| --- | --- | --- |
-| Final structured response | verify_active progress moved to stderr; JSON parser remains strict | Installed helper still printed to stdout; helper-only update prepared |
-| Identity-home traversal | Provisioning explicitly sets root:root 0711 despite umask077; targeted guarded repair added | Parent root:root 0700, individual homes root:root 0755; repair prepared |
-| Configuration-only / optional env modes | Private validation, transfer, backup, atomic replacement, health and guarded recovery implemented/tested | Unified live scenarios not confirmed |
-| Concurrency/interruption/paired rollback | Durable reservation, retained archives and conservative recovery implemented/tested locally | Controlled live exercises not confirmed |
-| Native/AWS CD | No deployment workflow exists; Docker publishing is separate | Native phase 6 deferred; OIDC/IAM not provisioned |
-
-Use [targeted repair commands](unified-staging-deployment.md#targeted-logging-and-home-parent-repair)
-then record the read-only verification result. Do not redeploy, replay finish, abandon a reservation
-or roll back to correct the old response-formatting issue. Preserve policies, keys, credentials,
-services, application data and SNPVars.
-
-## Verification evidence and limits
-
-| Evidence | Result / provenance |
-| --- | --- |
-| Earlier frontend implementation | Historical 31-test/build run; current GHCR-task results are recorded above |
-| Earlier phase 5 component run | 204 passed, one opt-in MySQL/Flyway test skipped; agent-run local synthetic/component tests |
-| Completion-response follow-up | Four focused tests passed; included in the targeted-repair run below |
-| Targeted repair follow-up | 14 focused tests passed:8 identity-directory,4 completion,2 helper-only preservation; historical local run |
-| First live unified run | Operator reports27 public checks, backend readiness, invalidation and durable completion passed |
-| Earlier documentation review | Local source/Git/doc consistency and links/whitespace only; no application/operational tests rerun |
-
-The counts overlap; do not sum them into a new test-run claim. SSH/systemd/AWS were mocked in
-local tests; flock inheritance used real local descriptors/processes. The skipped SQL exercise was
-not needed for unchanged SQL/migrations. Earlier isolated MySQL/Flyway tests are recorded in the
-release guide. Passing unit/build/deployment checks does not prove all browser or recovery scenarios.
 
 ## Current goals
 
-1. Continue with simple, standard Docker CI/CD, then Kubernetes in a separate learning environment.
-   GHCR publication has succeeded according to the operator; VPS automation/Kubernetes remain planned.
-2. Keep the legacy native framework frozen and intact until the approved small replacement
-   passes separate VPS acceptance. Preserve its code, tests and runbooks during transition.
-   The [complexity audit and decision](devops-plan.md#native-deployment-complexity-audit-and-freeze)
-   document the reasons and the [engineering principles](../AGENTS.md#engineering-principles).
-3. Retain pending browser/recovery acceptance and unconfirmed native logging/0711 repairs as
-   limitations; do not treat them as authority to modify environments or expand the frozen framework.
-4. Revisit deferred dependency findings separately. No production-readiness or recovery claim is made.
+1. Keep the accepted manual native route and completed retirement intact. The current feature/docker
+   publication is approved; main merge needs separate approval. No native deployment/cleanup is pending.
+2. Continue simple Docker CI/CD, then Kubernetes in a separate learning environment.
+3. Keep broader browser/recovery acceptance distinct from successful deployment and basic UI checks.
+4. Revisit deferred dependency findings separately; no security fix or restore-readiness is claimed.
 
-Canonical plan: [DevOps phases and goals](devops-plan.md). Procedures and limits:
-[unified deployment](unified-staging-deployment.md), [configuration](staging-configuration-management.md),
-[restricted access](staging-access-provisioning.md), [health](health.md).
+Canonical plan: [DevOps goals](devops-plan.md). Current operating procedure:
+[native deployment](native-deployment.md); [readiness endpoint](health.md).
 
 ## Implemented application
 

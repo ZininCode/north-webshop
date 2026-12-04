@@ -41,40 +41,31 @@ Docker builds include this UI; native/AWS delivery continues to use its separate
 
 ## Staging deployment
 
-A [simplified manual native replacement](docs/native-deployment.md) is implemented and tested locally:
-trusted CI artifacts via gh, SFTP/systemd backend activation, standard AWS CLI frontend publication,
-health checks and migration-aware basic rollback. It is **not installed on the VPS**. Its planned
-post-cutover footprint is approximately 850 lines including tests/config and retained small helpers;
-[current status](docs/implementation-status.md#simplified-native-deployment--local-replacement)
-records the 854-line post-cutover total (89.3% below the audited baseline), including supporting
-configuration. This reduction is expected after retirement, not achieved while both coexist. Native
-CD/OIDC are deferred. The existing process below remains
-usable until separately approved cutover; never run both processes concurrently.
+Use the [simplified manual native deployment](docs/native-deployment.md): explicit successful main
+CI artifacts via gh, restricted SFTP upload, systemd backend activation, standard AWS CLI frontend
+publication, health checks and migration-aware basic rollback. Steps 1–6 passed, including a real
+trial/previous-pair rollback and operator protected-file, Google login and frontend verification.
+The active baseline is 783546a / CI 46966168058. Do not repeat the completed acceptance operations.
 
-The operator confirms working backend/frontend/OAuth/catalogue/admin staging and completed restricted
-SSH authorization/boot enablement. The [unified deployment](docs/unified-staging-deployment.md) is implemented and its first live run
-completed, including frontend publication and 27 public checks (operator-reported). A logging fix
-and home-parent repair are prepared; their execution is not yet confirmed. Normal deployment
-retrieves exact artifacts from a successful CI run:
+Step 7 legacy retirement is complete: 58 obsolete local files and the exclusive VPS helpers,
+legacy public keys and sudo rule are removed. Fresh admin/new-role access, both legacy-key denials
+and all three application health/fingerprint checks passed; service PIDs are unchanged. The two new roles and existing runtime
+configuration, releases, backup/state and administrator access are retained. The complete script tree
+now has 883 physical lines including tests/configuration and the retained environment example.
+See [current evidence and measurements](docs/implementation-status.md#simplified-native-deployment--local-replacement).
+Native Actions CD/OIDC remain deferred. Docker CI/CD, then Kubernetes, are the next learning steps.
 
-```bash
-bash script/deploy-staging.sh --yes
-```
-
-Use --ci-run-id RUN_ID for reproducibility; optional --env-file supplies your external private
-configuration. --env-file with --config-only performs no artifact retrieval or AWS access. The
-unified flow coordinates backend first, then frontend, durable locking and guarded recovery.
-The [legacy backend guide](docs/staging-backend-deployment.md) remains for exceptional bootstrap;
-do not use first-deployment/resume against this initialized staging database. No automated CD
-workflow exists yet. The [release guide](docs/staging-release-delivery.md) documents resolver details.
+For an explicitly approved future deployment, select one reviewed numeric CI run and a new local
+directory, following the [native guide](docs/native-deployment.md#manual-commands-after-approved-installation).
+Deployment is manual; neither Actions workflow delivers to the VPS. Historical legacy runbooks
+are preserved for evidence only and must not be used to operate the application.
 
 ## Database and configuration
 
-See [configuration management](docs/staging-configuration-management.md), the secret-free
-[staging.env example](script/staging.env.example) and [restricted SSH](docs/staging-access-provisioning.md).
-Keep private staging.env outside Git. Routine unified deployments use restricted identities without
-personal sudo; privileged helper maintenance remains administrative. Without --env-file, the working
-VPS configuration is preserved. No phase 5 remote changes were performed by the agent.
+Use the secret-free [staging.env example](script/staging.env.example). Keep private staging.env
+outside Git; routine native deployment preserves `/etc/northtrade/staging.env` and does not rotate
+credentials. Configuration changes require separate administrator maintenance and approval.
+See [security/rollback boundaries](docs/native-deployment.md#security-and-rollback-boundaries).
 
 Use the existing dedicated webshop database/account, separate from SNPVars. On a fresh setup,
 create a dedicated MySQL database/user with schema/data privileges for Flyway. The app uses

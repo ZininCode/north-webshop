@@ -1,26 +1,42 @@
-# Session handoff — 3 December 2026
+# Session handoff — 4 December 2026
 
-## Latest task: simplified manual native replacement
+## Native retirement — Steps 1–7 complete
 
-Implementation and complexity are approved; source publication to feature/docker is requested.
-Inspect Git log/upstream for publication state. No remote installation or validation has occurred.
-Read [the guide/transition plan](native-deployment.md) and
-[exact inventory/results](implementation-status.md#simplified-native-deployment--local-replacement).
-19 disposable local tests pass; bash/config checks passed with the documented tooling limitations.
-Replacement plus retained small helpers is 854 lines (about 89% smaller than the audited baseline).
-Legacy files remain unchanged, so repository size has temporarily increased, not decreased.
+Baseline 783546a / CI 46966168058 remains active after the successful real trial and rollback.
+The operator supplied passing final sudo checks (release/JAR/env, unchanged Flyway history and backup
+root:root 0600 / 12,454 bytes) and confirmed manual Google login/frontend verification. Steps 1–6
+are complete. No dump restore occurred; broader browser/recovery acceptance remains separate.
+The [native guide](native-deployment.md#step-7-legacy-retirement--complete) owns exact
+scope, removed manifest and evidence. Do not repeat deployment/rollback or install old tooling.
 
-New architecture: gh selects an explicit trusted main CI run; SFTP uploads only JAR/checksum/run ID;
-root-owned systemd job activates the JAR, retains a DB backup and checks health; AWS CLI publishes
-assets then HTML. Only identical SQL/config/history allows ordinary rollback; migration failures
-need admin review. Configuration rotation, resumable/paired recovery, custom protocols and historical
-troubleshooting are intentionally excluded. There is no operational Python in the new path.
+Step 7 is explicitly approved. The 58 obsolete tracked top-level legacy files are removed locally;
+all of script/native and the five useful top-level files remain. Neither Actions workflow nor any
+retained code depends on removed filenames; the app unit runs the JAR directly. Fresh local results:
+19 native tests + five admin tests pass; seven Shell files pass syntax checks. No app build, new tests,
+new scripts or application/workflow source changes. Metrics: Python 7,429 → 490, Shell 1,190 → 306, supporting
+config 92 → 87; total 8,711 → 883 physical lines (89.9%). The retained env example adds 19 lines to
+the earlier 864 estimate. See [measurement method](implementation-status.md#measured-retirement-reduction--4-december-2026).
 
-Next: review/approve VPS installation and code-only deployment/rollback, then retire old source/tests
-after live acceptance. No native CD/OIDC yet. Keep old framework functional meanwhile; never mix
-old/new live operations or assume old helpers understand the new layout. No VPS/AWS/DB/app changes,
-legacy removal or main merge are authorized. Future Git writes require current user authorization. Do not execute legacy denied-access probes against
-unrelated services. See the guide for confinement/privilege checks still needing live verification.
+**Privileged retirement complete — operator evidence:** the bounded terminal cleanup passed.
+Removed /usr/local/libexec/northtrade, the northtrade-ci/northtrade-config public-key files under
+/etc/ssh/northtrade-keys and /etc/sudoers.d/northtrade-deployment. SSH/sudo validation passed and
+native/snpvars/Caddy activity/PIDs were unchanged. Protected retirement backup:
+/var/backups/northtrade/legacy-retirement.sJA2XGk6. No application restart or SSH reload. Do not repeat
+cleanup. Keep locked legacy accounts/homes and restrictive SSH block.
+
+**Independent post-cleanup agent evidence:** fresh administrator SSH succeeds; new-role SFTP ls
+succeeds (0), new control key rejects harmless unsupported command (126), both former legacy keys
+are denied authentication (publickey, 255) using only read-only nt-status. All three public health
+checks pass and homepage hashes match recorded acceptance. Native/snpvars/Caddy/Docker service PIDs
+remain 1684134/1391563/867/1398753, all active. No live deployment/rollback, app rebuild or SQL/AWS
+write was repeated. Docs: 163 local links/anchors, nine Bash blocks and whitespace passed.
+
+Preserve all releases, especially active /opt/northtrade/releases/783546a..., both artifact pairs/ZIPs,
+protected backups/state, credentials, admin/new-role access and all running apps. Historical runbooks
+are marked and collapsed; current docs use native-deployment.md. The user accepted completion and
+authorized final review/commit/push to feature/docker. Inspect Git log/upstream for publication state;
+main merge and further changes remain unauthorized.
+Native CD/OIDC remain deferred; Docker CI/CD then Kubernetes remain the next learning steps.
 
 ## Completed Docker work
 
@@ -47,7 +63,8 @@ The publishing guide owns names, tagging, triggers and commands; historical loca
 [implementation status](implementation-status.md), historical GHCR checks, separate from the new native tests above.
 
 The read-only audit found native tooling disproportionate to this project. Further conventional
-framework development is frozen: preserve code/tests/runbooks without refactoring or deletion.
+framework development remains frozen; Step 7 retired its exclusive code/tests/access. Preserve
+historical runbooks/Git history and the simplified route.
 See the [audit and decision](devops-plan.md#native-deployment-complexity-audit-and-freeze) and
 [permanent principles](../AGENTS.md#engineering-principles); use standard tools, focused tests and
 harmless security probes. Substantial complexity requires explanation and user approval.
@@ -63,9 +80,10 @@ harmless security probes. Substantial complexity requires explanation and user a
 The earlier Docker review/publication checks remain historical in changelog. Do not combine
 those counts with the GHCR implementation-task run. No runtime database or running container was changed.
 
-Prepared native logging/home-parent repairs remain unconfirmed; do not redeploy/replay the
-successful unified operation to address them. See [targeted repairs](unified-staging-deployment.md#targeted-logging-and-home-parent-repair).
-Broader configuration/concurrency/paired-rollback, browser and reboot/restore drills remain open.
+Legacy repair observations are historical, not pending maintenance; the old framework is retired
+locally under Step 7. Do not rerun repair/provisioning or replay a completed operation.
+Broader browser and reboot/restore drills remain open. Advanced legacy configuration/concurrency/
+paired-recovery scenarios are historical limits, not pending replacement features.
 The inventory restore/stock-100 request still needs an explicit local-versus-staging target.
 Dependency findings remain deferred, not resolved. Do not sum overlapping historical test reports.
 
@@ -75,5 +93,5 @@ Preserve React/TypeScript/Vite, Java21/Spring .properties/Gradle, standalone JAR
 and Flyway. No scaffolding or schema reset. Tests use disposable databases, never a running shop.
 Keep .env/.env.remote, private Google configuration, credentials, database data, image archives,
 checksums and build outputs out of Git. The two environment examples are secret-free.
-SNPVars remains read-only. No VPS, native MySQL, Caddy, DNS, AWS or hosted GitHub settings change
-is authorized. This replacement adds no workflow changes; native ci.yml and Docker publishing remain unchanged. The source of truth for chronology is [changelog](changelog.md).
+SNPVars remains read-only. Step 7 cleanup is complete; further VPS mutations require new authorization; no native MySQL, Caddy, DNS, AWS or hosted
+GitHub settings changes are authorized. This replacement adds no workflow changes; native ci.yml and Docker publishing remain unchanged. The source of truth for chronology is [changelog](changelog.md).

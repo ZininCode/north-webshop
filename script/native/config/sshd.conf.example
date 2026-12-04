@@ -1,17 +1,27 @@
 # Review/install only at approved cutover. These are NEW dedicated accounts.
 Match User northtrade-upload
+    AuthenticationMethods publickey
+    PubkeyAuthentication yes
+    PubkeyAcceptedAlgorithms ssh-ed25519
     ChrootDirectory /var/lib/northtrade-simple-upload
     ForceCommand internal-sftp -d /inbox
     AuthorizedKeysFile /etc/ssh/authorized_keys/%u
+    AuthorizedKeysCommand none
     PasswordAuthentication no
     KbdInteractiveAuthentication no
     DisableForwarding yes
     PermitTTY no
+    PermitUserRC no
 Match User northtrade-release
+    AuthenticationMethods publickey
+    PubkeyAuthentication yes
+    PubkeyAcceptedAlgorithms ssh-ed25519
     ForceCommand /usr/local/libexec/northtrade-simple/control.sh
     AuthorizedKeysFile /etc/ssh/authorized_keys/%u
+    AuthorizedKeysCommand none
     PasswordAuthentication no
     KbdInteractiveAuthentication no
     DisableForwarding yes
     PermitTTY no
+    PermitUserRC no
 Match all
