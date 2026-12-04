@@ -53,20 +53,17 @@ credentials, administrator/new-role access and all running applications. Keep th
 accounts/homes and restrictive SSH block; do not reinstall their access. Legacy runbooks are history.
 Do not repeat deployments, rollback, restore dumps or add replacement scripts. The approved branch
 transition publishes source/images only; it does not authorize later deployment or infrastructure work.
-One operator/no concurrent publishers. Native CD/OIDC remain deferred; Docker CI/CD then Kubernetes
-remain the training direction. Earlier implementation publication does not authorize new Git writes.
+One operator/no concurrent publishers. Native CD/OIDC remain deferred; Docker delivery and Kubernetes training are complete. Earlier implementation publication does not authorize new Git writes.
 
 ## Kubernetes current stage
 
-Operator confirms Kubernetes HTTPS/Google OAuth, three frontend replicas, Service endpoint
-registration, Pod self-healing, RollingUpdate (maxSurge 1/maxUnavailable 0), rolling restart
-and frontend rollback 3 → 2 recorded as revision 4. Backend/MySQL unchanged; health UP after
-each experiment. Frontend manifest reflects that state. docs/kubernetes.md owns evidence
-and script/deploy-k8s.sh usage/manual rollback. The SSH/kubectl launcher is implemented
-using existing GHCR SHA tags; operator confirms live checks passed with the existing SHA
-(both rollouts and health UP). No new workflow.
-Preserve storage/Secrets/Services/Caddy and both existing workflows. Current task authorizes completed Kubernetes work and footer marker “NORTH TRADE · Edition 2”
-commit/push to main, not another remote deployment. This supersedes older Kubernetes-later notes.
+Kubernetes training is complete. Operator verified HTTPS/OAuth, frontend scaling/self-healing/
+rolling updates and single-command new-version deployment, rollback and redeployment.
+Both manifest images match current runtime bf34334ea1a938b9fdd97b06351f7c3c4682a806.
+docs/kubernetes.md owns routine launcher/rollback and single-node, manually triggered CD,
+backend Recreate/manual rollback limits. Preserve storage/Secrets/Services/Caddy and both
+workflows. Current task authorizes documentation/image-reference commit/push, no deployment.
+Older Kubernetes-later planning is superseded; no completed experiment needs repetition.
 
 ## Current decisions and authorized scope
 
@@ -107,7 +104,7 @@ packages:write. Earlier feature publishing run 47317800674 for ff6ed01 was agent
 Inspect main Actions for the exact integration SHA/results; source push alone does not establish
 registry success. Main manual dispatch is available once the workflow is on default main and remains
 separately unverified. Setup/evidence: docs/docker-publishing.md and implementation status.
-Local WSL Docker delivery is installed and first live delivery passed per operator; Kubernetes is later; native/AWS phase 6 and further native framework development are frozen.
+Local WSL Docker delivery is installed and first live delivery passed per operator; Kubernetes training is complete; native/AWS phase 6 and further native framework development are frozen.
 
 Current state/evidence: docs/implementation-status.md; goals: docs/devops-plan.md and project-plan.md;
 chronology: docs/changelog.md; next-session details: docs/session-handoff.md. Keep current documents
@@ -183,7 +180,7 @@ routine command/security/rollback; status/handoff own evidence. No new framework
   northtrade-remote on loopback 8083 behind HTTPS Caddy; independent MySQL volumes and private env
   files. Both Docker/OAuth deployments and both existing native remote apps are operator-confirmed
   working. See docs/docker-remote-deployment.md. No new remote action follows from that report.
-  Kubernetes is a later planned learning step after GHCR/Docker CI/CD, not an implemented system.
+  Kubernetes training is complete; docs/kubernetes.md owns its separate environment and evidence.
 
 ## Working practices
 

@@ -30,7 +30,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: backend
-          image: ghcr.io/zinincode/northtrade-backend:24e961be4f6dcda077f9e27fd5ef7f046171c3e3
+          image: ghcr.io/zinincode/northtrade-backend:bf34334ea1a938b9fdd97b06351f7c3c4682a806
           ports:
             - name: http
               containerPort: 8090

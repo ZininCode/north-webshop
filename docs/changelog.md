@@ -1,5 +1,15 @@
 # Change history
 
+## 4 December 2026 — Kubernetes training completed
+
+Operator confirms single-command deployment of bf34334ea1a938b9fdd97b06351f7c3c4682a806,
+rollback to 24e961be4f6dcda077f9e27fd5ef7f046171c3e3 and successful redeployment of
+bf34334e. Synchronized both manifest image references to that current runtime. Condensed
+README/Kubernetes guide and reconciled current records; documented routine launcher and
+single-node, manually triggered automation, backend Recreate and manual rollback limits.
+Local YAML/reference/Bash/link/whitespace checks passed; no new application test run,
+workflow change or remote deployment. Current task authorizes commit/push to main only.
+
 ## 4 December 2026 — Live launcher accepted; next image marker
 
 Operator confirms live Kubernetes launcher verification using the existing image SHA:

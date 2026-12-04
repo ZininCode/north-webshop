@@ -56,7 +56,7 @@ configuration, releases, backup/state and administrator access are retained. The
 had 883 physical lines at native retirement, including tests/configuration and the retained
 environment example; the separate Docker CD helper is counted in its own status record.
 See [current evidence and measurements](docs/implementation-status.md#simplified-native-deployment--local-replacement).
-Native Actions CD/OIDC remain deferred. Docker CI/CD, then Kubernetes, are the next learning steps.
+Native Actions CD/OIDC remain deferred. Docker delivery and Kubernetes training are complete.
 
 For an explicitly approved future deployment, select one reviewed numeric CI run and a new local
 directory, following the [native guide](docs/native-deployment.md#manual-commands-after-approved-installation).
@@ -213,19 +213,27 @@ The existing `docker-publish.yml` tests/builds/publishes linux/amd64 backend and
 SHA-tagged images on main. [Publishing setup](docs/docker-publishing.md#github-setup-and-triggers)
 owns package permissions and optional dispatch. GitHub only publishes; local operator invocation
 controls delivery. Administrator-only [manual rollback](docs/docker-cd.md#health-state-and-manual-rollback)
-uses the retained previous pair and requires migration compatibility. Kubernetes HTTPS/OAuth and frontend scaling, self-healing, rolling restart and rollback are
-operator-verified. Source specifies three frontend replicas with RollingUpdate; see
-[Kubernetes launcher, evidence and manual rollback](docs/kubernetes.md).
-For a future approved release: `bash script/deploy-k8s.sh FULL_COMMIT_SHA` from WSL;
-verify successful main image publication first. Operator confirms live launcher verification with existing images: both rollouts passed
-and public health returned UP. The next image adds footer marker “NORTH TRADE · Edition 2”;
-source publication does not deploy it.
+uses the retained previous pair and requires migration compatibility. Kubernetes training is complete at https://k8s-trade.northgenetics.org with Google OAuth.
+Operator verified deployment of `bf34334ea1a938b9fdd97b06351f7c3c4682a806`, rollback to
+`24e961be4f6dcda077f9e27fd5ef7f046171c3e3` and redeployment of the latest version.
+Both manifest image references match the current runtime; the footer reads “NORTH TRADE · Edition 2”.
+
+From WSL, after verifying successful main image publication:
+
+```bash
+bash script/deploy-k8s.sh FULL_COMMIT_SHA
+```
+
+The launcher updates backend/frontend, waits for rollouts and verifies public health.
+See [Kubernetes implementation, evidence and manual rollback](docs/kubernetes.md).
+Limits: single node, manually triggered automated delivery, backend Recreate downtime/
+session loss and manual rollback. Source publication does not deploy the application.
 
 This small webshop and practical DevOps training project favors standard platform tools and
 focused tests. The native deployment complexity audit led to a freeze on further framework
 development. The simplified manual native route is accepted, Steps 1–7 are complete, and exclusive
-legacy tooling/access is retired; historical runbooks remain for evidence. Next: simple Docker CI/CD, then
-standard Kubernetes implementations, preserving isolation, health checks and basic rollback.
+legacy tooling/access is retired; historical runbooks remain for evidence. Docker delivery and
+standard Kubernetes training are complete, preserving isolation, health checks and basic rollback.
 See the [engineering principles](AGENTS.md#engineering-principles) and
 [audit and training plan](docs/devops-plan.md#native-deployment-complexity-audit-and-freeze).
 

@@ -1,28 +1,20 @@
 # Session handoff — 4 December 2026
 
-## Kubernetes — OAuth and frontend experiments verified
+## Kubernetes — training complete
 
-Operator confirms https://k8s-trade.northgenetics.org works including Google OAuth.
-Frontend scaled from one to three replicas with automatic Service endpoint registration;
-Pod deletion self-healed. RollingUpdate with maxSurge 1/maxUnavailable 0, rolling restart
-and rollback from revision 3 to revision 2 (recorded as revision 4) succeeded. Backend
-and MySQL remained running and unchanged; public health was UP after each experiment.
-These are operator-verified results, not agent-run checks. The frontend manifest now
-matches three replicas and that strategy; backend/MySQL configuration remains unchanged.
-[Kubernetes guide](kubernetes.md) owns launcher usage and manual rollback commands.
-The minimal script/deploy-k8s.sh uses existing administrator SSH and kubectl to update
-backend then frontend to a supplied full SHA, wait for rollouts and check public health UP.
-Failures stop with nonzero status; no automatic rollback. Operator confirms successful
-live launcher verification using the existing image SHA: both rollouts completed and
-public health returned UP. This validates the launcher path with existing images, not
-delivery of a new image. Footer marker “NORTH TRADE · Edition 2” identifies the next image.
-Current task authorizes completed Kubernetes work/marker publication to main, not deployment.
-Existing workflows remain unchanged.
-
-Current publication checks (agent-run): frontend `npm test` passed 31 tests and
-`npm run build` passed TypeScript/Vite. Kubernetes YAML parsing, launcher/guide Bash
-syntax, local links and whitespace checks passed. Backend code is unchanged; backend
-tests were not rerun locally. Hosted CI/publication results remain separate.
+Operator confirms HTTPS/Google OAuth, three frontend replicas, Service registration,
+self-healing, RollingUpdate/restart and frontend revision rollback. Single-command
+new-version deployment, rollback to 24e961be4f6dcda077f9e27fd5ef7f046171c3e3 and
+redeployment of bf34334ea1a938b9fdd97b06351f7c3c4682a806 succeeded. Both manifest
+image references now match that deployed version (“NORTH TRADE · Edition 2”).
+These are operator-reported results; no remote operation was repeated by the agent.
+[Routine launcher and manual rollback](kubernetes.md) own commands and limits:
+single node/local disk, manually triggered automated delivery, backend Recreate/session
+loss, manual migration-compatible rollback; database restore is not validated.
+Workflows, launcher and existing native/Docker deployments remain unchanged.
+Current task validates YAML, references, Bash syntax, links and whitespace locally;
+application tests are historical (31 frontend tests and TypeScript/Vite passed for
+bf34334e), not rerun for image-reference/documentation synchronization.
 
 
 ## Latest result: first live scripted GHCR Docker delivery passed
@@ -105,7 +97,7 @@ protected backups/state, credentials, admin/new-role access and all running apps
 are marked and collapsed; current docs use native-deployment.md. The user accepted completion;
 retirement was published in ff6ed01. The subsequent approved main integration changes source
 publication policy only; no further deployment, cleanup or infrastructure change is authorized.
-Native CD/OIDC remain deferred; Docker CI/CD then Kubernetes remain the next learning steps.
+Native CD/OIDC remain deferred; Docker delivery and Kubernetes training are complete.
 
 ## Completed Docker work
 
@@ -140,7 +132,7 @@ harmless security probes. Substantial complexity requires explanation and user a
 
 1. Use the accepted single-command Docker delivery for future approved releases; keep rollback,
    broader browser and restore acceptance distinct. No deployment job or extra secrets in GitHub.
-2. Standard Kubernetes in a separate learning environment after Docker CI/CD is reliable.
+2. Kubernetes training is complete; use the documented launcher for future approved releases.
 
 ## Verification and remaining work
 

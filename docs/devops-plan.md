@@ -1,12 +1,10 @@
 # DevOps and CI/CD plan
 
-Current Kubernetes scope: operator confirms HTTPS/Google OAuth and frontend scaling,
-self-healing, rolling restart and frontend rollback. Three frontend replicas/RollingUpdate
-are reflected in source. [Minimal Kubernetes launcher](kubernetes.md#kubernetes-deployment-launcher)
-is implemented using existing SHA-tagged GHCR images, SSH and kubectl; operator confirms
-live checks passed with the existing SHA (both rollouts, health UP). New-image delivery
-remains separate. Existing workflows
-remain unchanged. This supersedes later-only Kubernetes planning below.
+Kubernetes training is complete: operator verified HTTPS/OAuth, frontend experiments,
+new-version deployment, rollback and redeployment. Current app version is
+bf34334ea1a938b9fdd97b06351f7c3c4682a806. [Routine launcher and limits](kubernetes.md)
+cover manually triggered delivery, single-node storage, backend Recreate and manual
+rollback. Existing workflows remain unchanged; older later-only planning is superseded.
 
 Updated 4 December 2026. This is the current agreed delivery plan; it supersedes the older
 29 November roadmap whose phase numbers and hosting assumptions no longer match the project.
@@ -42,7 +40,7 @@ Use standard tools and retained tests. Do not expand the native framework or add
 | Local and remote Docker Compose | Completed: Google OAuth, remote HTTPS, persistent MySQL volumes and health checks; runtime operation confirmed by the operator |
 | GHCR | main push-triggered workflow implemented: tested backend/remote frontend, SHA tags and job-scoped package write; operator reports publication succeeded on attempt two after temporary Maven Central rate limiting |
 | Docker delivery | Installed 18-line WSL launcher/83-line helper; first exact-SHA live delivery and health passed per operator; rollback/restore drills remain separate |
-| Kubernetes | Later, after Docker CI/CD: learn workloads, services/ingress, configuration/secrets and persistent storage in a separate learning environment |
+| Kubernetes | Complete: HTTPS/OAuth, workloads, Services, private Secrets, local storage, deployment/rollback/redeployment |
 
 [GHCR workflow/setup](docker-publishing.md) uses main pushes; publishing jobs guard refs/heads/main
 and push/workflow_dispatch events. Native CI remains unchanged and runs on main pushes/PRs. The
@@ -66,7 +64,7 @@ configuration, exact SHA, existing private env/volume, health, flock and adminis
 are preserved. [Setup and operator command](docker-cd.md) own instructions. No framework or automatic DB restore. Installation/access is complete and first live delivery at
 24e961b passed by operator report. No native/AWS changes or repeat deployment in final verification.
 Future deployments remain operator-initiated; live rollback/restore drills need separate approval.
-Kubernetes follows this working delivery route.
+Kubernetes training using the same published images is complete.
 
 ## Native deployment complexity audit and freeze
 
@@ -109,19 +107,17 @@ systemd services and standard CLI tools over custom equivalents. Keep tests focu
 behavior and security boundaries, with synthetic fixtures and harmless denial probes. Explain and
 obtain approval before substantial architectural complexity; maintain affected documentation.
 
-Next implement a simple reviewed Docker delivery step using the published image pair, private
-runtime configuration, health verification and a retained previous pair for basic rollback. Keep
-MySQL storage independent; application rollback does not undo schema/data changes. Then learn
-standard Kubernetes workloads, Services/Ingress, Secrets/configuration and persistent storage in a
-separate learning environment. Avoid custom deployment frameworks, operators and speculative
-recovery layers. Neither step is implemented or authorized for remote execution by this roadmap.
+Docker delivery and standard Kubernetes training are implemented and operator-verified.
+Use their documented launchers for future approved releases; keep MySQL storage independent
+and rollback migration-compatible. Avoid custom frameworks and speculative recovery layers.
+Completed training does not authorize further remote operations.
 
 ## Historical native framework phases and goals
 
 The original phases below describe retired tooling and unimplemented ideas; they are not current
 operating instructions or authorization. The current native route and Step 7 status are above.
 Logging/identity-parent repair commands and advanced transaction/recovery scenarios are no longer
-pending implementation work. Native CD/OIDC remain deferred; Docker CI/CD then Kubernetes are next.
+pending implementation work. Native CD/OIDC remain deferred; Docker delivery and Kubernetes training are complete.
 
 <details>
 <summary>Historical phases, results and deferred acceptance ideas</summary>
@@ -227,5 +223,4 @@ Do not inspect/print credentials without an authorized need, change SSH/sudo rul
 rebuild approved artifacts or mutate SNPVars. The local Docker stack and [remote Docker environment](docker-remote-deployment.md) reuse the app
 Dockerfiles and remain separate from the accepted manual native CI-artifact route. The operator confirms local/remote Docker and OAuth,
 along with both existing native remote applications. These are operator reports, not a new remote
-check in this documentation synchronization. Kubernetes is a later learning step, not current
-implementation scope. Documentation/roadmap changes authorize no remote provisioning or deployment.
+check in this documentation synchronization. Kubernetes training is complete in its independent environment. Documentation/roadmap changes authorize no remote provisioning or deployment.

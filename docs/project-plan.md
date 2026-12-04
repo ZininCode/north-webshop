@@ -1,12 +1,10 @@
 # Application and delivery plan
 
-Current Kubernetes scope: operator confirms HTTPS/Google OAuth and frontend scaling,
-self-healing, rolling restart and frontend rollback. Three frontend replicas/RollingUpdate
-are reflected in source. [Minimal Kubernetes launcher](kubernetes.md#kubernetes-deployment-launcher)
-is implemented using existing SHA-tagged GHCR images, SSH and kubectl; operator confirms
-live checks passed with the existing SHA (both rollouts, health UP). New-image delivery
-remains separate. Existing workflows
-remain unchanged. This supersedes later-only Kubernetes planning below.
+Kubernetes training is complete: operator verified HTTPS/OAuth, frontend experiments,
+new-version deployment, rollback and redeployment. Current app version is
+bf34334ea1a938b9fdd97b06351f7c3c4682a806. [Routine launcher and limits](kubernetes.md)
+cover manually triggered delivery, single-node storage, backend Recreate and manual
+rollback. Existing workflows remain unchanged; older later-only planning is superseded.
 
 Updated 4 December 2026 from source, Git state and operator-reported Docker/native results. The older
 29 November assumption that staging/deployment did not exist is superseded. Current evidence is
@@ -142,7 +140,7 @@ not deploy the application. Inspect Git log/upstream and Actions for publication
    successful. Inspect the main run for each published commit. See [publishing instructions](docker-publishing.md).
 2. Use the accepted single-command Docker delivery for future approved releases; keep rollback/
    restore/browser acceptance separate. No GitHub deployment job or key setup is needed.
-3. Follow with standard Kubernetes in a separate learning environment after Docker CI/CD is reliable.
+3. Kubernetes training is complete, including deployment, rollback and redeployment.
 4. Preserve completed legacy retirement, verified access/health and the accepted
    native route and historical evidence. See the
    [audit and strategy](devops-plan.md#native-deployment-complexity-audit-and-freeze) and

@@ -7,12 +7,11 @@ implemented notes are historical; they are not current instructions.
 
 ## Current work
 
-Operator confirms Kubernetes HTTPS/OAuth and frontend scaling/self-healing/rolling restart/
-rollback. Source now matches three frontend replicas and RollingUpdate; see [guide](kubernetes.md).
-Operator confirms script/deploy-k8s.sh live acceptance with existing images: both rollouts
-passed and health UP. Footer marker “NORTH TRADE · Edition 2” identifies the next image.
-Current task authorizes completed Kubernetes work/marker commit and push to main; no
-new remote deployment or workflow changes.
+Kubernetes training is complete. Operator verified latest deployment, rollback and
+redeployment; both manifest images match bf34334ea1a938b9fdd97b06351f7c3c4682a806.
+[Routine commands/evidence/limits](kubernetes.md) are current. Do not repeat deployment.
+Current task authorizes image-reference/documentation commit/push only; workflows and
+running applications remain unchanged.
 
 
 Docker delivery is installed and first live validation passed by operator report: both app images
@@ -51,7 +50,7 @@ CI builds separate artifacts. No kernel/reboot/service maintenance is authorized
 
 The GHCR workflow runs on main pushes; earlier feature run 47317800674 for ff6ed01 was agent-verified
 successful. Check main Actions for the exact integration commit. See [setup/evidence](docker-publishing.md).
-Native CI is unchanged. Simple Docker deployment automation, then standard Kubernetes, are next.
+Native CI is unchanged. Docker automation and Kubernetes training are complete.
 Further native framework development is frozen; preserve its code, tests and guides. See
 [training plan](devops-plan.md). Keep broader browser/recovery acceptance distinct from deployment.
 
@@ -108,6 +107,6 @@ existing Flyway/configuration rollback guards; no silent lock expiry or automati
 ## Suggested next-session brief
 
 Read current status and handoff, preserve all working environments and inspect Git state.
-Next review simple Docker CI/CD, then Kubernetes; follow the permanent engineering principles
+Docker delivery and Kubernetes training are complete; follow the permanent engineering principles
 and native framework freeze in the DevOps plan. Keep native repair evidence separate. Record only
 observed/reported evidence. Do not infer fresh execution permission from historical plans or test logs.
