@@ -7,6 +7,14 @@ implemented notes are historical; they are not current instructions.
 
 ## Current work
 
+Operator confirms Kubernetes HTTPS/OAuth and frontend scaling/self-healing/rolling restart/
+rollback. Source now matches three frontend replicas and RollingUpdate; see [guide](kubernetes.md).
+Operator confirms script/deploy-k8s.sh live acceptance with existing images: both rollouts
+passed and health UP. Footer marker “NORTH TRADE · Edition 2” identifies the next image.
+Current task authorizes completed Kubernetes work/marker commit and push to main; no
+new remote deployment or workflow changes.
+
+
 Docker delivery is installed and first live validation passed by operator report: both app images
 24e961be4f6dcda077f9e27fd5ef7f046171c3e3, helper health checks passed. The 18-line WSL launcher and
 83-line VPS helper total 101 Shell lines. [Routine command/setup/rollback](docker-cd.md) and

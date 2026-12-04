@@ -1,5 +1,56 @@
 # Change history
 
+## 4 December 2026 — Live launcher accepted; next image marker
+
+Operator confirms live Kubernetes launcher verification using the existing image SHA:
+both rollout checks passed and public health returned UP. Added harmless visible footer
+“NORTH TRADE · Edition 2” to distinguish the next frontend image. Agent-run frontend
+`npm test`: 31 passed; `npm run build`: TypeScript/Vite passed. YAML parsing, launcher/
+guide Bash syntax, local links and whitespace passed. Backend source unchanged; no new
+local backend test run. User authorizes completed Kubernetes implementation/documentation
+commit and push to main to trigger existing CI/image publication; no remote deployment
+or workflow changes. New image delivery and hosted Actions results remain separate.
+
+## 4 December 2026 — Minimal Kubernetes launcher
+
+Added script/deploy-k8s.sh: validates one full SHA, uses existing administrator SSH,
+prints previous image pair, updates backend/frontend sequentially with rollout waits,
+then verifies public health UP. Errors stop with nonzero exit; no automatic rollback.
+Documented local usage, explicit migration-compatible manual rollback and manifest image
+reconciliation. No workflow, native/Docker, database/storage or Kubernetes manifest changes.
+Local Bash syntax, isolated command-stub checks and documentation/whitespace checks passed;
+no remote deployment, commit or push. Live launcher acceptance remains pending.
+
+## 4 December 2026 — Kubernetes frontend live state reconciled
+
+Operator confirms HTTPS/Google OAuth, frontend scaling 1 → 3, automatic Service endpoint
+registration, Pod-deletion self-healing, RollingUpdate (maxSurge 1/maxUnavailable 0),
+rolling restart and rollback revision 3 → 2 recorded as revision 4. Backend/MySQL stayed
+running unchanged; public health UP after every experiment. Updated only frontend replicas/
+strategy in manifests. Inspected existing CI/publishing source and documented proposed
+operator-initiated kubectl CD using matching full-SHA GHCR images, no new framework,
+GitHub secrets or workflow edits. Local YAML/document/shell/whitespace checks only;
+no repeated remote experiment, deployment, commit or push. Backend rollback/DB restore
+remain unvalidated; CD is proposed only.
+
+## 4 December 2026 — Kubernetes Google OAuth prepared
+
+Operator reports all Kubernetes Pods running, initialized MySQL/storage and public HTTPS
+through Caddy. Added google profile alongside local, dedicated private OAuth Secret
+references, public callback/frontend URL, Secure cookies and fixed HTTPS Nginx headers.
+Reused existing images; no application, workflow, native/Docker or storage/DB changes.
+Updated exact transfer/Secret/validation/rollout instructions. Local YAML/configuration,
+link, shell syntax and whitespace validation only; remote rollout/login remain pending.
+No remote execution, commit or push.
+
+## 4 December 2026 — Kubernetes stage 1 prepared
+
+Added standard manifests and an operator guide for an isolated namespace, single app
+replicas, MySQL StatefulSet/static Retain local PV, private Secret inputs, resource budgets
+and probes. Reused matching full-SHA GHCR images with a Kubernetes HTTP Nginx override.
+OAuth/HTTPS and live deployment remain deferred. No existing deployment/workflow edits,
+remote execution or Git commit/push. Local YAML/document checks only; no new app test run.
+
 ## Final MySQL preservation verification completed — 4 December 2026
 
 Operator confirms read-only metadata verification passed after the first scripted Docker delivery:

@@ -213,7 +213,13 @@ The existing `docker-publish.yml` tests/builds/publishes linux/amd64 backend and
 SHA-tagged images on main. [Publishing setup](docs/docker-publishing.md#github-setup-and-triggers)
 owns package permissions and optional dispatch. GitHub only publishes; local operator invocation
 controls delivery. Administrator-only [manual rollback](docs/docker-cd.md#health-state-and-manual-rollback)
-uses the retained previous pair and requires migration compatibility. Kubernetes remains later work.
+uses the retained previous pair and requires migration compatibility. Kubernetes HTTPS/OAuth and frontend scaling, self-healing, rolling restart and rollback are
+operator-verified. Source specifies three frontend replicas with RollingUpdate; see
+[Kubernetes launcher, evidence and manual rollback](docs/kubernetes.md).
+For a future approved release: `bash script/deploy-k8s.sh FULL_COMMIT_SHA` from WSL;
+verify successful main image publication first. Operator confirms live launcher verification with existing images: both rollouts passed
+and public health returned UP. The next image adds footer marker “NORTH TRADE · Edition 2”;
+source publication does not deploy it.
 
 This small webshop and practical DevOps training project favors standard platform tools and
 focused tests. The native deployment complexity audit led to a freeze on further framework

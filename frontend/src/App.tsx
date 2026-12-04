@@ -163,6 +163,6 @@ export function App({ client = api }: { client?: CatalogueApi }) {
       {/^\/(cart|account|orders|admin)(?:[/?]|$)/.test(path) ? <ShopPage path={path} key={path} /> : route.kind === 'product' ? <ProductDetail key={path} id={route.id} client={client} />
         : <Catalogue key={path} filters={route.filters} client={client} />}
     </main>
-    <footer><span>NORTH TRADE</span><p>Synthetic products for a webshop learning project. Demonstration orders only. No payment is collected.</p></footer>
+    <footer><span>NORTH TRADE · Edition 2</span><p>Synthetic products for a webshop learning project. Demonstration orders only. No payment is collected.</p></footer>
   </ShopProvider>;
 }

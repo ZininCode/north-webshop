@@ -1,5 +1,30 @@
 # Current implementation status
 
+## Kubernetes — OAuth and frontend experiments verified
+
+Operator confirms https://k8s-trade.northgenetics.org works including Google OAuth.
+Frontend scaled from one to three replicas with automatic Service endpoint registration;
+Pod deletion self-healed. RollingUpdate with maxSurge 1/maxUnavailable 0, rolling restart
+and rollback from revision 3 to revision 2 (recorded as revision 4) succeeded. Backend
+and MySQL remained running and unchanged; public health was UP after each experiment.
+These are operator-verified results, not agent-run checks. The frontend manifest now
+matches three replicas and that strategy; backend/MySQL configuration remains unchanged.
+[Kubernetes guide](kubernetes.md) owns launcher usage and manual rollback commands.
+The minimal script/deploy-k8s.sh uses existing administrator SSH and kubectl to update
+backend then frontend to a supplied full SHA, wait for rollouts and check public health UP.
+Failures stop with nonzero status; no automatic rollback. Operator confirms successful
+live launcher verification using the existing image SHA: both rollouts completed and
+public health returned UP. This validates the launcher path with existing images, not
+delivery of a new image. Footer marker “NORTH TRADE · Edition 2” identifies the next image.
+Current task authorizes completed Kubernetes work/marker publication to main, not deployment.
+Existing workflows remain unchanged.
+
+Current publication checks (agent-run): frontend `npm test` passed 31 tests and
+`npm run build` passed TypeScript/Vite. Kubernetes YAML parsing, launcher/guide Bash
+syntax, local links and whitespace checks passed. Backend code is unchanged; backend
+tests were not rerun locally. Hosted CI/publication results remain separate.
+
+
 ## Docker delivery — live validated
 
 The operator confirms the first scripted GHCR Docker deployment succeeded for

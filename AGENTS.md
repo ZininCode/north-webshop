@@ -56,6 +56,18 @@ transition publishes source/images only; it does not authorize later deployment 
 One operator/no concurrent publishers. Native CD/OIDC remain deferred; Docker CI/CD then Kubernetes
 remain the training direction. Earlier implementation publication does not authorize new Git writes.
 
+## Kubernetes current stage
+
+Operator confirms Kubernetes HTTPS/Google OAuth, three frontend replicas, Service endpoint
+registration, Pod self-healing, RollingUpdate (maxSurge 1/maxUnavailable 0), rolling restart
+and frontend rollback 3 → 2 recorded as revision 4. Backend/MySQL unchanged; health UP after
+each experiment. Frontend manifest reflects that state. docs/kubernetes.md owns evidence
+and script/deploy-k8s.sh usage/manual rollback. The SSH/kubectl launcher is implemented
+using existing GHCR SHA tags; operator confirms live checks passed with the existing SHA
+(both rollouts and health UP). No new workflow.
+Preserve storage/Secrets/Services/Caddy and both existing workflows. Current task authorizes completed Kubernetes work and footer marker “NORTH TRADE · Edition 2”
+commit/push to main, not another remote deployment. This supersedes older Kubernetes-later notes.
+
 ## Current decisions and authorized scope
 
 Latest local UI (2 December): smaller titles/lighter buttons, aligned profile/Edit/Delete actions,

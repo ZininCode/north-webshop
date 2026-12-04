@@ -1,5 +1,13 @@
 # Application and delivery plan
 
+Current Kubernetes scope: operator confirms HTTPS/Google OAuth and frontend scaling,
+self-healing, rolling restart and frontend rollback. Three frontend replicas/RollingUpdate
+are reflected in source. [Minimal Kubernetes launcher](kubernetes.md#kubernetes-deployment-launcher)
+is implemented using existing SHA-tagged GHCR images, SSH and kubectl; operator confirms
+live checks passed with the existing SHA (both rollouts, health UP). New-image delivery
+remains separate. Existing workflows
+remain unchanged. This supersedes later-only Kubernetes planning below.
+
 Updated 4 December 2026 from source, Git state and operator-reported Docker/native results. The older
 29 November assumption that staging/deployment did not exist is superseded. Current evidence is
 in [implementation status](implementation-status.md); chronology is in [changelog](changelog.md).

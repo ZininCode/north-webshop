@@ -1,0 +1,42 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-config
+  namespace: northtrade
+data:
+  SERVER_ADDRESS: 0.0.0.0
+  SERVER_FORWARD_HEADERS_STRATEGY: framework
+  SPRING_PROFILES_ACTIVE: local,google
+  WEBSHOP_DB_URL: jdbc:mysql://mysql:3306/northtrade_k8s?connectionTimeZone=UTC&allowPublicKeyRetrieval=true&useSSL=false
+  WEBSHOP_DB_USERNAME: northtrade
+  WEBSHOP_FRONTEND_URL: https://k8s-trade.northgenetics.org
+  WEBSHOP_GOOGLE_REDIRECT_URI: https://k8s-trade.northgenetics.org/login/oauth2/code/google
+  WEBSHOP_SECURE_COOKIE: "true"
+  JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=65.0
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: frontend-config
+  namespace: northtrade
+data:
+  default.conf: |
+    server {
+        listen 80;
+        server_name k8s-trade.northgenetics.org;
+        root /usr/share/nginx/html;
+        index index.html;
+        location ~ ^/(api|oauth2|login/oauth2)(/|$) {
+            proxy_pass http://backend:8090;
+            proxy_set_header Host k8s-trade.northgenetics.org;
+            proxy_set_header X-Forwarded-Host k8s-trade.northgenetics.org;
+            # TLS terminates at the existing Caddy proxy.
+            proxy_set_header X-Forwarded-Proto https;
+            proxy_set_header X-Forwarded-Port 443;
+            proxy_set_header X-Forwarded-For $remote_addr;
+            proxy_set_header Forwarded "";
+        }
+        location / {
+            try_files $uri $uri/ /index.html;
+        }
+    }
