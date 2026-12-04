@@ -17,7 +17,9 @@ Repository: [ZininCode/north-webshop](https://github.com/ZininCode/north-webshop
 by the user. The first source commit (`ba7c9c1`) was pushed successfully to `main`; SSH origin
 is configured. Active development is on `main`; `feature/docker` is retained as a historical branch.
 GitHub Actions CI is configured in [.github/workflows/ci.yml](.github/workflows/ci.yml);
-see [CI checks and artifacts](docs/ci.md). No automated deployment is configured. SNPVars remains an independent read-only reference.
+see [CI checks and artifacts](docs/ci.md). Docker delivery is installed and live validated through
+[one local WSL command](docs/docker-cd.md#routine-single-command-deployment). Actions holds no
+deployment key and never deploys. SNPVars remains an independent read-only reference.
 
 ## Current interface and admin pages
 
@@ -51,7 +53,8 @@ Step 7 legacy retirement is complete: 58 obsolete local files and the exclusive 
 legacy public keys and sudo rule are removed. Fresh admin/new-role access, both legacy-key denials
 and all three application health/fingerprint checks passed; service PIDs are unchanged. The two new roles and existing runtime
 configuration, releases, backup/state and administrator access are retained. The complete script tree
-now has 883 physical lines including tests/configuration and the retained environment example.
+had 883 physical lines at native retirement, including tests/configuration and the retained
+environment example; the separate Docker CD helper is counted in its own status record.
 See [current evidence and measurements](docs/implementation-status.md#simplified-native-deployment--local-replacement).
 Native Actions CD/OIDC remain deferred. Docker CI/CD, then Kubernetes, are the next learning steps.
 
@@ -182,13 +185,22 @@ from Git and image build contexts; never pass credentials as image build argumen
 
 ## Remote Docker Compose
 
-The [manual deployment guide](docs/docker-remote-deployment.md) covers the explicit
-[remote override](compose.remote.yaml), [.env.remote.example](.env.remote.example), image
-build/save/SSH/load commands and secure OAuth input. Remote images are built locally for
-`linux/amd64` and loaded on the VPS under `/opt/northtrade-docker`; that remains the current
-deployment path. A separate [GHCR publishing workflow](docs/docker-publishing.md) runs on pushes
-to `main`; run status and image references are recorded by GitHub Actions. No automatic
-VPS deployment exists. The private `.env.remote` uses separate remote credentials.
+Routine delivery uses [the WSL launcher](docs/docker-cd.md#routine-single-command-deployment).
+After checking successful main publication and its exact SHA in your browser, run from your
+agent-enabled WSL terminal:
+
+```bash
+bash /home/q/app/webshopnew/script/deploy-docker.sh FULL_COMMIT_SHA
+```
+
+The 18-line launcher verifies both public SHA tags before restricted SSH; the installed 83-line
+root-owned helper pulls and updates only backend/frontend, then checks health. Private key/host pin
+stay in WSL. No gh login/API, extra GitHub secrets or automatic deployment on source push. The
+operator confirms the first live run at 24e961be4f6dcda077f9e27fd5ef7f046171c3e3 passed. MySQL volume,
+private environment and unrelated applications are preserved; live rollback/DB restore are separate.
+The [manual guide](docs/docker-remote-deployment.md) retains initial setup/maintenance context; do
+not repeat old build/save/load procedures for routine GHCR delivery. The private `.env.remote`
+uses separate remote credentials.
 Set `REMOTE_SPRING_PROFILES_ACTIVE=google` for remote login; the synthetic catalogue configuration
 is independent of that profile. Remote Nginx forwards HTTPS metadata and session cookies are Secure.
 
@@ -197,11 +209,11 @@ checks work; remote HTTPS terminates at Caddy. The operator confirms runtime ope
 existing non-Docker remote applications. These are operator-reported results. Native startup,
 existing databases, the native/AWS deployment flow and its CI workflow remain separate and unchanged.
 
-The new `docker-publish.yml` runs tests then builds/publishes `linux/amd64` backend and remote
-frontend images with full commit-SHA tags on pushes to `main`.
-[GitHub setup](docs/docker-publishing.md#github-setup-and-triggers) covers package permissions and
-optional manual dispatch. No PAT/runtime credentials are needed in Actions. Select images from a
-successful run and retain their SHA/digests; VPS deployment automation and Kubernetes remain future work.
+The existing `docker-publish.yml` tests/builds/publishes linux/amd64 backend and remote frontend
+SHA-tagged images on main. [Publishing setup](docs/docker-publishing.md#github-setup-and-triggers)
+owns package permissions and optional dispatch. GitHub only publishes; local operator invocation
+controls delivery. Administrator-only [manual rollback](docs/docker-cd.md#health-state-and-manual-rollback)
+uses the retained previous pair and requires migration compatibility. Kubernetes remains later work.
 
 This small webshop and practical DevOps training project favors standard platform tools and
 focused tests. The native deployment complexity audit led to a freeze on further framework

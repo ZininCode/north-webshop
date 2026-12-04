@@ -6,7 +6,10 @@
 Other branch/tag pushes and pull requests do not start publishing. Manual runs on another ref
 skip the jobs. Main is the active development branch; the retained feature/docker branch no longer
 triggers publishing. Main pushes run both native CI and this separate publishing workflow.
-There is no VPS deployment step. Git history/upstream tracking records workflow publication.
+There is no deployment job. The operator verifies successful main publication/SHA in the browser;
+a separate [local WSL launcher](docker-cd.md) checks both public tags and initiates restricted SSH.
+Docker delivery requires no gh authentication/API access; its key stays in local WSL. Git history/upstream records publication;
+delivery is installed and first live validation passed by operator report; see the linked procedure.
 
 | State | Evidence |
 | --- | --- |
@@ -36,8 +39,9 @@ ghcr.io/zinincode/northtrade-frontend:<full-commit-SHA>
 The run summary records both tag and digest references. There is no `latest` tag. Use the pair
 from a successful run; two registry pushes are not atomic. SHA tags identify source, but rebuilds
 can differ because upstream base images use tags. Digest references identify exact image bytes
-for a future reviewed deployment. This workflow does not change remote environment files or pull
-images on the VPS; the existing [manual deployment](docker-remote-deployment.md) stays in place.
+for a reviewed deployment. Publishing itself does not change remote environment files or pull
+images on the VPS. The [WSL launcher](docker-cd.md) starts delivery only when explicitly invoked
+by the operator; existing [manual deployment](docker-remote-deployment.md) remains for administration.
 
 ## GitHub setup and triggers
 
@@ -45,7 +49,10 @@ Push the reviewed commit to `main` normally; this triggers tests, builds and GHC
 publishing. The workflow file comes from the pushed main commit.
 [GitHub push-event documentation](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#push).
 Every later push to this branch repeats the pipeline, including documentation-only pushes.
-Only image publication is automatic; the VPS and running containers are never changed.
+Only image publication is automatic. Successful publication does not update the VPS. After
+verified setup, the operator invokes the local launcher with a selected full SHA. It verifies the
+two public tags before SSH; you must verify successful main publication and the SHA in your browser. The
+VPS helper changes only backend/frontend; native apps, AWS, MySQL/volumes and credentials stay intact.
 
 To inspect the resulting run, use GitHub's Actions tab or:
 
@@ -75,12 +82,13 @@ Repository/account checks:
   job adds `packages: write`. No broader contents, OIDC or attestation permissions are needed.
 - No PAT or repository secret is required for publishing: GitHub supplies `GITHUB_TOKEN`.
   If account/organization policy restricts package publishing, an administrator must allow it.
-  Do not add OAuth, database, VPS, AWS or SSH credentials to Actions for this workflow.
+  Do not add OAuth, database, AWS or SSH credentials to Actions. The deployment key/host pin
+  remain in local WSL OpenSSH configuration; see docker-cd.md.
 - If either target package already exists, connect it to `ZininCode/north-webshop` and grant
   that repository **Write** under the package's **Manage Actions access** settings if it does
   not inherit access. Source labels and workflow-token publishing link newly created packages
-  to the repository. New GHCR packages default to private; leave visibility private unless a
-  public release is separately intended.
+  to the repository. The operator confirms both North Trade packages are public, so VPS pulls
+  need no registry credentials. This task does not change package visibility.
 
 See GitHub's [container registry authentication/linking guidance](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry)
 and [package access settings](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility).
@@ -101,5 +109,6 @@ exclusion. Exact results are in [implementation status](implementation-status.md
 The earlier feature-branch [run 47317800674](https://github.com/ZininCode/north-webshop/actions/runs/47317800674)
 was independently inspected as successful for ff6ed01. Current main publication must be checked
 against its own SHA and job results; historical success does not establish a newer run. The optional
-manual-dispatch path remains separately unverified. No VPS changes or deployment are authorized
-by this pipeline.
+manual-dispatch path remains separately unverified. [Local Docker delivery](docker-cd.md) is
+installed and first live delivery passed by operator report. Future deployment requires an explicit
+operator command; pushing source or publishing images never starts it automatically. No workflow enablement or deployment secrets are required.

@@ -41,7 +41,7 @@ Version pins describe source, not a fresh support/security audit. Architecture r
 | Cart/orders | Browser cart; exact server totals/snapshots, transactional stock, idempotency, history/cancellation; automated correctness/concurrency checks | Full browser checkout/retry/cancellation journey |
 | Administration | Local product-list, Add product and Categories pages plus existing orders; modal product Edit; staging admin user-confirmed on the older deployed build | New-route refresh/keyboard, modal save/cancel/errors and CRUD/stale-stock/order walkthrough |
 | Health | Public GET /api/health, bounded MySQL readiness, minimal status JSON, no-store | Broader outage/watchdog/recovery exercises |
-| Delivery | CI builds/artifacts, accepted small manual native deployment and real trial/rollback | Legacy retirement complete; native CD/OIDC deferred |
+| Delivery | CI builds/artifacts, accepted small manual native deployment and real trial/rollback | Legacy retirement complete; local WSL Docker delivery installed/live validated; native CD/OIDC deferred |
 
 A successful login or deployment does not establish every browser workflow passed. Preserve the
 [browser acceptance checklist](app-verification.md). Dependency vulnerabilities were deferred by the
@@ -74,8 +74,17 @@ Remote browser HTTPS docker-trade.northgenetics.org -> Caddy -> 127.0.0.1:8083
     -> Docker Nginx/React -> Spring backend -> separate Docker MySQL/named volume
 ```
 
-Only Docker Nginx is published. App images are built locally and delivered manually by
-save/SSH/load; [the manual guide](docker-remote-deployment.md) includes environment and OAuth setup.
+Only Docker Nginx is published. CI publishes public GHCR app images; routine deployment uses the
+local WSL launcher and installed restricted helper. [The manual guide](docker-remote-deployment.md)
+retains initial environment/OAuth and historical image-transfer setup.
+Docker delivery: operator verifies successful main Actions publication/SHA in browser -> WSL
+launcher checks both public SHA tags -> local pinned SSH -> root-owned helper -> Compose backend/
+frontend update and health checks. No Docker gh login/API requirement. GitHub publishes only, with no deployment SSH secrets.
+It reuses the installed root-owned Compose/Nginx files and private environment; configuration updates
+remain administrator maintenance. [Setup, permission boundaries and rollback](docker-cd.md).
+Setup/access is complete; first live delivery at 24e961b and health checks passed per operator.
+MySQL volume, native apps and AWS remain outside the helper.
+
 Existing native/AWS staging remains:
 
 ```text
@@ -123,8 +132,8 @@ not deploy the application. Inspect Git log/upstream and Actions for publication
 
 1. GHCR publishing is implemented for main pushes; earlier feature run 47317800674 was agent-verified
    successful. Inspect the main run for each published commit. See [publishing instructions](docker-publishing.md).
-2. Next design simple Docker CI/CD using standard Actions/Compose functionality, published image
-   references, health checks and basic rollback; VPS automation is not implemented yet.
+2. Use the accepted single-command Docker delivery for future approved releases; keep rollback/
+   restore/browser acceptance separate. No GitHub deployment job or key setup is needed.
 3. Follow with standard Kubernetes in a separate learning environment after Docker CI/CD is reliable.
 4. Preserve completed legacy retirement, verified access/health and the accepted
    native route and historical evidence. See the

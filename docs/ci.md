@@ -18,7 +18,10 @@ Jobs have timeouts, repository permissions are `contents: read`, checkout does n
 credentials, and actions are pinned to verified commit SHAs. Gradle and npm dependencies are cached.
 Newer runs for the same ref cancel obsolete runs. Pull requests use `pull_request`, not privileged
 `pull_request_target`. This CI workflow itself contains no VPS deployment steps or AWS OIDC setup. Restricted deployment
-identities exist on staging, but they are not yet wired into an Actions CD workflow.
+identities exist for manual native staging. Docker delivery is initiated from the installed, live-validated
+[local WSL launcher](docker-cd.md#routine-single-command-deployment). Both GitHub workflows are unchanged; no Actions
+deployment job or deployment SSH secrets are used. Docker delivery does not require gh API/login;
+the operator verifies the publishing run/SHA in the browser and the launcher checks public tags.
 
 ## Reports and artifacts
 
@@ -66,7 +69,8 @@ and [upload-artifact](https://github.com/actions/upload-artifact).
 
 ci.yml still has backend/frontend jobs only and is unchanged. The separate
 [Docker publishing workflow](docker-publishing.md) tests/builds/publishes GHCR images on
-main pushes, including documentation pushes; it never deploys to the VPS. Main is the active
+main pushes, including documentation pushes. Deployment is separate: an operator invokes the
+[WSL launcher](docker-cd.md) with a selected SHA after verified setup. Main is the active
 development branch. Both workflows run on main pushes; PRs targeting main run native CI only.
 
 The [small manual native replacement](native-deployment.md) reuses the successful main CI artifacts

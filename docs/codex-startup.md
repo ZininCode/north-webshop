@@ -7,6 +7,17 @@ implemented notes are historical; they are not current instructions.
 
 ## Current work
 
+Docker delivery is installed and first live validation passed by operator report: both app images
+24e961be4f6dcda077f9e27fd5ef7f046171c3e3, helper health checks passed. The 18-line WSL launcher and
+83-line VPS helper total 101 Shell lines. [Routine command/setup/rollback](docker-cd.md) and
+[current status](implementation-status.md#docker-delivery--live-validated) own evidence/limits.
+Native/other-app PIDs and health were independently checked unchanged. MySQL container/volume
+metadata confirmation is pending the operator's read-only sudo output. Do not repeat deployment.
+No gh/API requirement for Docker, Actions deploy job or extra secrets. Existing key/agent/pin stay
+in WSL; native gh retrieval and both workflows remain unchanged. No installer rerun/key regeneration.
+User authorized final Git review/commit/push to main, not another deployment. Future writes/actions
+require their own current authorization. Runtime stays at 24e961b when source is published.
+
 The accepted manual native route is script/native. Steps 1–6 passed, including live trial/rollback,
 operator protected-file results and final Google/frontend sign-off. Baseline 783546a / CI 46966168058
 remains active. Step 7 retirement is complete: 58 local files, installed legacy helpers, two legacy
@@ -22,7 +33,8 @@ runtime credentials, admin/new-role access and every running app. Locked legacy 
 restrictive SSH rules stay; legacy key/sudo/helper paths are already retired. Do not repeat cleanup. Legacy
 runbooks are marked historical, not instructions. Latest local retained checks: 19 native + five
 admin tests pass, seven Shell syntax checks pass. No production script changes, app rebuild or new
-scripts/tests. The retained script tree is 883 lines including config/example (864 without env example).
+scripts/tests in native retirement. Its footprint was 883 lines including config/example (864 without
+env example); the new Docker CD helper is counted separately.
 
 North Trade catalogue, Google/customer/admin, cart and transactional orders already exist.
 React/TypeScript/Vite, Java21/Spring .properties/Gradle/MySQL remain accepted; do not scaffold again.
@@ -41,8 +53,8 @@ docker-trade.northgenetics.org through Caddy to 127.0.0.1:8083. Both use indepen
 MySQL volumes. The operator confirms both Docker/OAuth deployments and both existing native remote
 applications work. See the [manual Docker guide](docker-remote-deployment.md). Private env files,
 image archives/checksums and database exports remain ignored. The publishing workflow is separate;
-no VPS delivery automation exists. Main pushes trigger image publishing, not VPS delivery;
-feature/docker is retained and no longer publishes.
+GitHub publishes images only. After one-time setup, the operator initiates verified exact-SHA
+delivery from WSL; feature/docker is retained and no longer publishes.
 Historical publication approval does not authorize new Git writes in baseline documentation upkeep.
 
 ## Latest local UI state

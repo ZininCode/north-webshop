@@ -33,10 +33,10 @@ Use standard tools and retained tests. Do not expand the native framework or add
 | --- | --- |
 | Local and remote Docker Compose | Completed: Google OAuth, remote HTTPS, persistent MySQL volumes and health checks; runtime operation confirmed by the operator |
 | GHCR | main push-triggered workflow implemented: tested backend/remote frontend, SHA tags and job-scoped package write; operator reports publication succeeded on attempt two after temporary Maven Central rate limiting |
-| Automated Docker CI/CD | Tests/build/publish run automatically on main pushes; simple Compose-based VPS deployment is next, subject to separate review/authorization |
+| Docker delivery | Installed 18-line WSL launcher/83-line helper; first exact-SHA live delivery and health passed per operator; rollback/restore drills remain separate |
 | Kubernetes | Later, after Docker CI/CD: learn workloads, services/ingress, configuration/secrets and persistent storage in a separate learning environment |
 
-[GHCR workflow/setup](docker-publishing.md) uses main pushes; all three jobs guard refs/heads/main
+[GHCR workflow/setup](docker-publishing.md) uses main pushes; publishing jobs guard refs/heads/main
 and push/workflow_dispatch events. Native CI remains unchanged and runs on main pushes/PRs. The
 retained feature/docker branch no longer publishes. Earlier feature run 47317800674 for ff6ed01
 was independently inspected as successful; main publication requires its own successful run. Manual
@@ -45,6 +45,20 @@ The publishing guide owns image names, tagging and publishing instructions. Keep
 out of images/registry/Git and preserve database volumes. Current architecture/URLs and manual
 commands are in [README](../README.md#local-docker-compose-optional) and
 [the Docker guide](docker-remote-deployment.md).
+
+## Operator-initiated Docker delivery boundary
+
+The revised approved implementation preserves both GitHub workflows and the 83-line root-owned
+helper. An 18-line WSL launcher checks both public SHA tags before restricted SSH. The operator
+verifies the successful main Actions run and selected SHA manually in the browser; Docker delivery
+needs no gh authentication or API calls. Native gh artifact retrieval stays unchanged. Dedicated deployment
+key/agent and verified host pin stay in WSL, following native practice. GitHub stores no extra
+secrets and never initiates delivery. Public pulls need no registry credentials. Root-owned code/
+configuration, exact SHA, existing private env/volume, health, flock and administrator-only rollback
+are preserved. [Setup and operator command](docker-cd.md) own instructions. No framework or automatic DB restore. Installation/access is complete and first live delivery at
+24e961b passed by operator report. No native/AWS changes or repeat deployment in final verification.
+Future deployments remain operator-initiated; live rollback/restore drills need separate approval.
+Kubernetes follows this working delivery route.
 
 ## Native deployment complexity audit and freeze
 

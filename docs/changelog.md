@@ -1,5 +1,98 @@
 # Change history
 
+## First live scripted Docker delivery passed — 4 December 2026
+
+Operator confirms first WSL-initiated GHCR delivery succeeded for
+24e961be4f6dcda077f9e27fd5ef7f046171c3e3, both backend/frontend images and helper health checks.
+Agent did not repeat deployment. Fresh agent read-only checks: native webshop UP, North Genetics ok,
+Docker UP; active native/snpvars/Caddy/Docker PIDs unchanged at 1684134/1391563/867/1398753. Docker
+MySQL container/volume metadata needs interactive sudo; operator commands supplied and evidence
+pending. No raw database/env/secret inspection. Live rollback/DB restore remain unverified.
+
+Consolidated current README/deployment/architecture/status/handoff/setup guidance for installed,
+live-validated delivery and routine single-command use. CI/GHCR remain unchanged and publication
+never deploys; private key stays in WSL. Temporary installer body removed from docs and kept outside
+Git. Prior implementation checks remain evidence, not fresh test reruns. User authorized final
+Git review/commit/push to main; no additional scripts/tests/refactoring or another deployment.
+Git log/upstream own final publication state; runtime remains 24e961b after source publication.
+Final review passed: 180 local documentation links/anchors, removed-legacy references, whitespace
+and Git path/credential checks; only the two deployment scripts are new executable source.
+MySQL metadata verification remains pending operator sudo output, not silently counted as passed.
+
+## Docker dedicated-key access accepted — 4 December 2026
+
+Operator loaded the dedicated encrypted key in the local WSL agent and ran the invalid-SHA probe.
+Response "ERROR: Expected a full lowercase commit SHA." confirms SSH authentication and root forced
+sudo/helper execution, with rejection before Docker operations. Together with preceding agent
+ownership/helper hash/group/SSH Include, administrator access, unchanged PIDs and healthy Docker
+checks, setup/access is accepted. First live deployment command for the reviewed 24e961b public pair
+is ready for the operator; no deployment/rollback was executed by the agent. Temporary installer
+stays outside Git. No commit/push.
+
+## Docker setup applied; final key acceptance pending — 4 December 2026
+
+Operator ran the temporary installation script and supplied output truncated after the nz policy
+comparison. Fresh agent checks confirm the Docker SSH Include is present, role UID:GID 992:982 has
+only its primary group, helper hash matches source, and Docker directories/config/helper/key paths
+are root-owned with intended modes (env 0600). Fresh administrator SSH succeeds, service PIDs are
+unchanged and Docker public health is UP. The sudo-rule path is protected by /etc/sudoers.d 0750;
+an unprivileged existence probe was inconclusive, not evidence that the rule is missing. No setup
+replay. Final dedicated-key/forced-sudo acceptance remains pending: the agent session has no signing
+agent for the passphrase-protected key. Operator must use the WSL agent and invalid-SHA probe,
+which performs no deployment. Do not supply a real SHA until this passes. No commit/push.
+
+## Docker launcher simplified; SSH/VPS setup staged — 4 December 2026
+
+The operator removed the Docker gh authentication/API requirement and assumes browser verification
+of successful main publication/SHA. Launcher reduced from 30 to 18 lines: explicit SHA, anonymous
+manifest checks for both public images, restricted SSH. Existing CI/publishing/native gh retrieval
+and the 83-line VPS helper logic are unchanged (101 Shell lines total). Earlier gh CLI installation
+is left intact; Docker needs no login or extra auth. Current docs remove the obsolete login steps.
+Existing dedicated key confirmed passphrase-protected, q-owned/private 0600/public 0644, fingerprint
+SHA256:U6ohvf9EeABb1xytB7v6ENaX6QpazKL8VpmJawmpu3s. No regeneration or private-key transfer.
+
+User approved continued SSH/VPS setup, without application deployment. Agent administrator preflight
+confirmed matching installed Compose/Nginx hashes, absent new setup paths, unchanged native/snpvars/
+Caddy/Docker PIDs and existing Docker config nz ownership. sudo needs a password. Only helper/public
+key/SSH/sudo snippets staged at /tmp/northtrade-docker-setup.nf8xaPHO with matching hashes; privileged
+installation awaits operator terminal output. Exact bounded block in docker-cd.md parsed locally.
+No helper invocation with real SHA, pull/up/restart, private-env copy, app change, commit or push.
+Simplified launcher command-double success/failure/cleanup/no-gh cases, Bash syntax and actionlint
+passed. Both real public image manifests for 24e961b were fetched anonymously with an empty Docker
+config after sandbox network escalation; no image layers pulled or Docker daemon operation. Actions
+success remains operator-verified in the browser, not inferred from image availability.
+
+## Earlier local WSL preparation (gh login now superseded for Docker) — 4 December 2026
+
+Approved Step 1 installed official gh 2.106.1 to ~/.local/bin/gh after archive checksum verification;
+no pre-existing gh CLI/standard credential file/token env was available in the agent session.
+Created Docker-only ~/.ssh/northtrade-docker.conf and prepended its Include to user config, mode
+0600 under existing 0700 .ssh. Kept native config/pinned host file byte-identical; exact effective
+administrator/native configurations match before/after. Docker alias strict host pin, dedicated
+identity and options/ownership/modes passed local checks, with no SSH connection. No private key
+or token printed, generated by the agent, staged or uploaded. Operator terminal key generation,
+browser GitHub login and agent loading commands were supplied; completion remains pending. Step 1
+is partial, not VPS-ready yet. No repository code changes, commit/push, GitHub secret or VPS change.
+
+## Operator-initiated Docker delivery from WSL — 4 December 2026
+
+Revised the uncommitted Docker delivery implementation at user request before publication. Removed
+the proposed Actions deploy job and its enablement/secrets setup; existing CI and Docker publishing
+workflows are unchanged. GitHub publishes only. Added a 30-line local WSL launcher that verifies
+the selected SHA's latest trusted main publishing run, all three successful publishing jobs and
+both public image manifests before restricted SSH. The dedicated key/pin/authentication stays
+local in WSL; no extra GitHub secrets. Retained the 83-line VPS helper with only its caller comment
+changed; exact images, root-owned code/configuration, MySQL/env protection, health checks, flock
+and administrator-only local-image rollback are preserved. Total Shell implementation: 113 lines.
+Current docs now describe operator initiation and pending setup, not automatic deployment on publish.
+
+Reuse prior local VPS-helper/Compose/sudo validations because executable helper logic is unchanged.
+Fresh launcher command-double success/denial/failure checks, Bash syntax, actionlint, local alias
+parsing, 180 documentation links/anchors, obsolete-config/credential-pattern review and whitespace
+checks passed; both workflows are byte-identical to HEAD. Limits are recorded in implementation status. No extra test suite,
+framework, commit/push, network credential setup or VPS connection/mutation. First installation,
+restricted-access acceptance and live deployment/rollback remain separately authorized work.
+
 ## Main development and publishing policy — 4 December 2026
 
 The user approved publishing a preparation commit on feature/docker, then fast-forwarding/pushing

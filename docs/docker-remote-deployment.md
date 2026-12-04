@@ -1,14 +1,18 @@
 # Manual Docker deployment
 
-Updated 3 December 2026. Local and remote Docker deployment is complete, including Google
+Updated 4 December 2026. Local and remote Docker deployment is complete, including Google
 OAuth, persistent named MySQL volumes and health checks. The operator confirms the remote
 application, Caddy/DNS/HTTPS and readiness at https://docker-trade.northgenetics.org. Local Docker and
 both existing native remote applications were also reported working. These are operator reports,
 not new remote checks in the commit review. This Docker installation remains separate from the
 native/AWS staging installation. A [GHCR workflow](docker-publishing.md) publishes images on
-main pushes; use the linked guide to inspect successful runs and image references. VPS delivery
-remains manual. Later deployment automation
-and Kubernetes follow the [training plan](devops-plan.md).
+main pushes; use the linked guide to inspect successful runs and image references.
+[Operator-initiated WSL delivery](docker-cd.md#routine-single-command-deployment) is installed and
+live validated: the operator confirms both app images at 24e961be4f6dcda077f9e27fd5ef7f046171c3e3
+and passing health checks. GitHub publishes only. Browser publication/SHA verification precedes the
+single local command; no gh login or registry credentials. Root-owned helper/Compose/Nginx and the
+existing private env are preserved. No GitHub deployment key or automatic delivery. Do not replay
+initial setup; use this guide only for initial-host/reference maintenance and the linked routine.
 The commands below document initial setup and later maintenance;
 they are not pending actions against the already working environment.
 

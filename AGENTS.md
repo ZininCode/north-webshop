@@ -88,18 +88,32 @@ finish/abandon/repair/provisioning commands or regenerate keys. Historical test 
 not sum them or call them fresh runs. Deferred dependency vulnerabilities remain unresolved.
 
 Current GHCR work: .github/workflows/docker-publish.yml runs on main pushes plus optional
-workflow_dispatch. All three jobs require refs/heads/main and an allowed event. Main pushes also
+workflow_dispatch. All three publishing jobs require refs/heads/main and an allowed event. Main pushes also
 run unchanged native CI; feature/docker pushes no longer publish. Tests precede linux/amd64
 backend/remote frontend builds; full SHA tags use built-in token with contents:read and publisher-only
 packages:write. Earlier feature publishing run 47317800674 for ff6ed01 was agent-inspected successful.
 Inspect main Actions for the exact integration SHA/results; source push alone does not establish
 registry success. Main manual dispatch is available once the workflow is on default main and remains
 separately unverified. Setup/evidence: docs/docker-publishing.md and implementation status.
-Automatic VPS delivery and Kubernetes remain future steps; native/AWS phase 6 and further native framework development are frozen.
+Local WSL Docker delivery is installed and first live delivery passed per operator; Kubernetes is later; native/AWS phase 6 and further native framework development are frozen.
 
 Current state/evidence: docs/implementation-status.md; goals: docs/devops-plan.md and project-plan.md;
 chronology: docs/changelog.md; next-session details: docs/session-handoff.md. Keep current documents
 consistent and historical task details in changelog, not contradictory 'latest' notes here.
+
+Current Docker delivery: installed and first live GHCR update passed per operator report, both
+backend/frontend 24e961be4f6dcda077f9e27fd5ef7f046171c3e3 with passing health. 18-line WSL launcher,
+83-line root-owned VPS helper. Browser Actions/SHA verification by operator, both public manifests
+checked before restricted SSH; no Docker gh/API, extra GitHub secrets or deployment job. Existing
+local encrypted key/agent/pin stay in WSL; native gh and both workflows unchanged. Installed
+root-owned helper/configuration/parents, no Docker group/socket, shell/forwarding, arbitrary sudo
+or privileged-file writes for the role. Setup/access accepted; do not regenerate keys/replay setup.
+Native/other-app service PIDs and health independently unchanged after delivery; MySQL metadata
+verification awaits operator read-only sudo output. Live rollback/DB restore are not validated.
+The user authorized final review/commit/push to main, not another deployment. Runtime stays at
+24e961b after source push until a future approved operator invocation. Temporary installer stays
+outside Git; no credentials, backups or generated artifacts in publication. docs/docker-cd.md owns
+routine command/security/rollback; status/handoff own evidence. No new framework/scripts/tests.
 
 ## Credential and artifact handling
 

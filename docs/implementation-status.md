@@ -1,5 +1,64 @@
 # Current implementation status
 
+## Docker delivery — live validated
+
+The operator confirms the first scripted GHCR Docker deployment succeeded for
+24e961be4f6dcda077f9e27fd5ef7f046171c3e3: both backend/frontend use that SHA and the deployment
+health checks passed. This is operator runtime evidence; the agent did not repeat the deployment.
+The [routine command, setup reference and rollback limits](docker-cd.md) are canonical.
+
+[Local launcher](../script/deploy-docker.sh): 18 lines. [VPS helper](../script/deploy-docker-remote.sh):
+83 lines; 101 Shell lines total. The operator verifies successful main publication and exact SHA
+in the browser, then runs the single local command. The launcher checks both anonymous public GHCR
+tags before restricted SSH; tag existence does not prove CI success or branch provenance. No Docker
+gh login/API, registry credentials, GitHub deployment secrets or Actions deployment job. Existing
+native gh artifact retrieval and both GitHub workflows are unchanged.
+
+The installed root-owned helper uses fixed project northtrade-remote, root-owned Compose/Nginx
+configuration and the existing private env. It pulls both images before activation, updates only
+backend/frontend, recreates Nginx after backend, waits for health and checks local/public readiness.
+MySQL is excluded from pulls and up commands; volume removal, credential rotation and automatic
+rollback/database restore are absent. Current/previous accepted image pairs are root-only; the
+initial manually loaded pair is supported for administrator-only rollback. Live rollback/DB restore
+are not tested and must not be inferred from this successful deployment. Review migration
+compatibility before any rollback; brief downtime/session loss and partial failures are limitations.
+
+### Final post-deployment verification
+
+Agent-run read-only administrator SSH checks: native webshop health UP, North Genetics health ok,
+Docker health UP. Services remain active with unchanged PIDs: native 1684134, snpvars 1391563,
+Caddy 867, Docker daemon 1398753. No native/AWS deployment or unrelated service mutation occurred.
+MySQL container/volume inspection requires interactive sudo; two metadata-only commands were
+supplied to the operator. Its metadata confirmation is pending, not an agent-verified result yet.
+No database rows, credentials, backups or raw container environments are inspected.
+
+### Installed access and retained validation
+
+Dedicated WSL key is passphrase-protected, q-owned/private 0600/public 0644. Alias/include are 0600
+under .ssh 0700 with the established host pin. Existing administrator/native SSH settings are
+preserved. The role UID:GID 992:982 has only its primary group, no direct Docker socket, shell/
+forwarding or privileged-file writes. Helper/configuration ownership/hash/modes were agent-checked;
+operator WSL invalid-SHA response proved dedicated-key authentication and root forced-sudo execution
+before any Docker command. Actual first live delivery is now operator-confirmed.
+
+Prior local validation (not repeated for this final documentation/publication task): Bash syntax,
+actionlint, synthetic Compose configuration, focused disposable helper/launcher failure and rollback
+checks, local alias parsing, sudo snippet syntax, anonymous public manifests and credential-pattern
+reviews passed. No added test suite/framework; no application build or repeated deployment here.
+
+Final Git/documentation review passed: 180 local links/anchors, removed-legacy reference checks,
+whitespace and credential/path review of 135 intended tracked/new files. Only docs and the two
+18/83-line deployment scripts are added/modified; workflows/Compose are unchanged. Standard Gradle
+wrapper JAR and application migrations remain expected source dependencies. No test/build/deploy
+was repeated. MySQL metadata confirmation remains explicitly pending as above.
+
+Temporary installer is only under /tmp locally/on VPS; its body is not included in repository docs.
+No private key/token/env/backup is included in Git. Native transition Steps 1–7 remain complete.
+The user authorized final review/commit/push to main; inspect Git log/upstream for publication state.
+Source publication triggers CI/GHCR only and does not update the running Docker deployment, which
+remains at 24e961b until another explicit operator invocation. No further deployment is authorized.
+The native-retirement 883-line measurement below is historical; Docker delivery is counted separately.
+
 ## Simplified native deployment — local replacement
 
 The accepted manual native route is [script/native](../script/native/). Its
@@ -94,7 +153,8 @@ Local validation from the preceding GHCR implementation task on 3 December 2026 
 [run 47317800674](https://github.com/ZininCode/north-webshop/actions/runs/47317800674) completed
 successfully for ff6ed01. The main-only trigger and all three ref guards were changed together for
 the branch transition. Main pushes run native CI plus Docker tests/build/publication; feature pushes
-no longer start either workflow. No automatic VPS deployment exists. Inspect the
+no longer start either workflow. GitHub only publishes; operator-initiated WSL delivery is implemented
+locally and has now passed setup/access and the first live run by operator report. Inspect the
 [main CI runs](https://github.com/ZininCode/north-webshop/actions/workflows/ci.yml?query=branch%3Amain)
 and [main publishing runs](https://github.com/ZininCode/north-webshop/actions/workflows/docker-publish.yml?query=branch%3Amain)
 for the exact integration commit and published image references. Manual dispatch on main becomes
@@ -127,8 +187,8 @@ Active development is on `main`; `feature/docker` is retained. Use Git history/u
 The reviewed Docker change does not alter native application source/configuration, migrations,
 deployment scripts, dependencies or `.github/workflows/ci.yml`. CI still has backend/frontend
 jobs for native artifacts, with main-push, pull-request-to-main and manual triggers. The new
-GHCR workflow runs on main pushes as recorded above; automatic VPS deployment and Kubernetes
-remain future steps. Native/AWS phase 6 is documented separately. See [training plan](devops-plan.md).
+GHCR workflow runs on main pushes as recorded above; local WSL delivery is live validated,
+while Kubernetes remains later training. Native/AWS phase 6 is documented separately. See [training plan](devops-plan.md).
 
 ## Earlier Docker review
 
@@ -145,7 +205,7 @@ The webshop application is implemented. Native delivery now uses the small manua
 custom legacy orchestration and its tests are removed locally under approved retirement. Historical
 phases, live observations and overlapping earlier test counts are retained in changelog and the
 marked historical runbooks. Current frontend includes styling, Google sign-in presentation, modal
-editing and separate admin routes. Backend, frontend, Docker and Actions source are unchanged.
+editing and separate admin routes. Backend/frontend application source is unchanged; the later local Docker delivery scripts are described above.
 
 ## Current frontend
 
@@ -166,8 +226,8 @@ local-vs-staging clarification; no stock or product data was changed by the agen
 
 ## Current goals
 
-1. Continue development on main; retain the accepted manual native route and completed retirement.
-   No native deployment/cleanup is pending. Source integration does not deploy to VPS/AWS.
+1. Continue development on main with the accepted native route and live-validated operator-initiated
+   Docker delivery. No native deployment/cleanup or additional Docker deployment is pending.
 2. Continue simple Docker CI/CD, then Kubernetes in a separate learning environment.
 3. Keep broader browser/recovery acceptance distinct from successful deployment and basic UI checks.
 4. Revisit deferred dependency findings separately; no security fix or restore-readiness is claimed.

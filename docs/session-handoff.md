@@ -1,15 +1,46 @@
 # Session handoff — 4 December 2026
 
+## Latest result: first live scripted GHCR Docker delivery passed
+
+Operator confirms backend/frontend use 24e961be4f6dcda077f9e27fd5ef7f046171c3e3 and the helper's
+health checks passed. Do not repeat deployment. Agent post-deployment administrator SSH checks:
+native webshop UP, North Genetics ok, Docker UP; unchanged active service PIDs native 1684134,
+snpvars 1391563, Caddy 867, Docker 1398753. MySQL container/volume inspection needs interactive sudo;
+metadata-only commands were supplied and confirmation is still pending. Do not claim it verified yet.
+
+Routine delivery from the operator's agent-enabled WSL terminal, after verifying the successful
+main Actions publishing run and full SHA in the browser:
+
+```bash
+bash /home/q/app/webshopnew/script/deploy-docker.sh FULL_COMMIT_SHA
+```
+
+The 18-line local launcher checks only both anonymous public tags, then restricted SSH; no gh login/
+API or GitHub deployment secrets. The installed 83-line root-owned VPS helper keeps the fixed
+project, MySQL volume/private env, paired pulls, backend/frontend-only update and health checks.
+Admin-only --rollback retains the previous pair/local images; live rollback/DB restore remain
+unverified. [Canonical routine/setup/security/rollback](docker-cd.md). Native gh retrieval and both
+GitHub workflows are unchanged. Existing WSL key/alias/pin are installed; do not regenerate keys or
+replay installation. Passphrase/agent use stays local; the agent environment need not be shared.
+
+Temporary installer remains outside Git in /tmp; its full body is removed from docs. No new scripts,
+tests/refactoring or another deployment in final verification. Prior local checks remain historical
+validations, not new runs. User authorized final review/commit/push to main. Inspect Git log/upstream
+for publication state; source push runs CI/GHCR but does not deploy. Runtime remains 24e961b until
+another explicitly authorized operator command. feature/docker is retained. No further live actions.
+
 ## Active development on main
 
 The approved integration uses a fast-forward from the reviewed feature/docker history. Main is the
 active development branch; feature/docker is retained, not deleted. The Docker publisher now accepts
 main pushes/manual dispatch only, including all three job guards; native ci.yml is unchanged.
-Main pushes run CI plus GHCR publication, never VPS/AWS deployment. Inspect Git log/upstream and
+Main pushes run CI/GHCR publication only; Docker deployment starts from the local WSL launcher
+through the installed and verified restricted access. Native/AWS deployment stays separate. Inspect Git log/upstream and
 the [main CI](https://github.com/ZininCode/north-webshop/actions/workflows/ci.yml?query=branch%3Amain)
 and [publishing runs](https://github.com/ZininCode/north-webshop/actions/workflows/docker-publish.yml?query=branch%3Amain)
 for the exact integration commit and results. The preparation push to feature/docker starts no
-workflows under the new main-only policy. No new scripts/tests/refactoring or app changes.
+workflows under the main-only policy. The later local Docker implementation above adds only its two
+scripts; no workflow/app changes or refactoring.
 
 ## Native retirement — Steps 1–7 complete
 
@@ -80,8 +111,8 @@ harmless security probes. Substantial complexity requires explanation and user a
 
 ## Next learning steps
 
-1. Simple Docker CI/CD using published images, standard Actions/Compose functionality, private
-   configuration, health checks and basic rollback. Automatic VPS delivery is not implemented.
+1. Use the accepted single-command Docker delivery for future approved releases; keep rollback,
+   broader browser and restore acceptance distinct. No deployment job or extra secrets in GitHub.
 2. Standard Kubernetes in a separate learning environment after Docker CI/CD is reliable.
 
 ## Verification and remaining work
@@ -103,5 +134,4 @@ and Flyway. No scaffolding or schema reset. Tests use disposable databases, neve
 Keep .env/.env.remote, private Google configuration, credentials, database data, image archives,
 checksums and build outputs out of Git. The two environment examples are secret-free.
 SNPVars remains read-only. Step 7 cleanup is complete; further VPS mutations require new authorization; no native MySQL, Caddy, DNS, AWS or hosted
-GitHub settings changes are authorized. Native ci.yml remains unchanged; only the Docker publisher branch trigger/ref guards changed for
-the main transition. The source of truth for chronology is [changelog](changelog.md).
+GitHub settings changes are authorized. Both GitHub workflows remain unchanged; Docker delivery is operator-initiated from WSL. The source of truth for chronology is [changelog](changelog.md).
