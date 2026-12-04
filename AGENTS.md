@@ -108,8 +108,9 @@ checked before restricted SSH; no Docker gh/API, extra GitHub secrets or deploym
 local encrypted key/agent/pin stay in WSL; native gh and both workflows unchanged. Installed
 root-owned helper/configuration/parents, no Docker group/socket, shell/forwarding, arbitrary sudo
 or privileged-file writes for the role. Setup/access accepted; do not regenerate keys/replay setup.
-Native/other-app service PIDs and health independently unchanged after delivery; MySQL metadata
-verification awaits operator read-only sudo output. Live rollback/DB restore are not validated.
+Native/other-app service PIDs and health independently unchanged after delivery. Operator confirms
+final MySQL metadata verification passed: original container, start timestamp and persistent volume
+preserved. Live Docker delivery verification is complete; live rollback/DB restore are not validated.
 The user authorized final review/commit/push to main, not another deployment. Runtime stays at
 24e961b after source push until a future approved operator invocation. Temporary installer stays
 outside Git; no credentials, backups or generated artifacts in publication. docs/docker-cd.md owns

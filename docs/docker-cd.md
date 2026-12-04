@@ -13,6 +13,9 @@ Actions succeeded, which branch produced it, or migration compatibility; those a
 
 Setup/access is complete. The operator reports the first live run succeeded for
 24e961be4f6dcda077f9e27fd5ef7f046171c3e3, with both app images at that SHA and health checks passed.
+Operator also confirms final MySQL metadata verification passed: the original container, start
+timestamp and persistent volume were preserved. Final live validation is complete, combining that
+operator report with agent post-deployment native/other-app health/PID checks.
 Do not repeat it for validation. For a future approved release, verify successful main publication
 and copy the matching full SHA in your browser. From the existing agent-enabled WSL terminal:
 

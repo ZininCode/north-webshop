@@ -1,5 +1,15 @@
 # Change history
 
+## Final MySQL preservation verification completed — 4 December 2026
+
+Operator confirms read-only metadata verification passed after the first scripted Docker delivery:
+original MySQL container, start timestamp and persistent volume were preserved. This completes the
+remaining live validation item for the 24e961be4f6dcda077f9e27fd5ef7f046171c3e3 delivery, alongside
+earlier operator image/health confirmation and agent native/other-app health/PID checks. MySQL
+metadata result is operator-reported, not a new agent inspection. Live rollback/DB restore remain
+unverified. Reconciled current status, routine guide, startup/agent notes and session handoff.
+Documentation-only commit/push to main authorized; no tests, deployments or implementation changes.
+
 ## First live scripted Docker delivery passed — 4 December 2026
 
 Operator confirms first WSL-initiated GHCR delivery succeeded for

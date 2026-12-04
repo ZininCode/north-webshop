@@ -28,8 +28,10 @@ compatibility before any rollback; brief downtime/session loss and partial failu
 Agent-run read-only administrator SSH checks: native webshop health UP, North Genetics health ok,
 Docker health UP. Services remain active with unchanged PIDs: native 1684134, snpvars 1391563,
 Caddy 867, Docker daemon 1398753. No native/AWS deployment or unrelated service mutation occurred.
-MySQL container/volume inspection requires interactive sudo; two metadata-only commands were
-supplied to the operator. Its metadata confirmation is pending, not an agent-verified result yet.
+Operator confirms the final read-only MySQL metadata verification passed: the original MySQL
+container, start timestamp and persistent volume northtrade-remote_mysql_data were preserved.
+This is operator-reported verification, not a new agent Docker inspection. Final live Docker
+delivery verification is complete; live rollback/DB restore remain unverified.
 No database rows, credentials, backups or raw container environments are inspected.
 
 ### Installed access and retained validation
@@ -50,7 +52,7 @@ Final Git/documentation review passed: 180 local links/anchors, removed-legacy r
 whitespace and credential/path review of 135 intended tracked/new files. Only docs and the two
 18/83-line deployment scripts are added/modified; workflows/Compose are unchanged. Standard Gradle
 wrapper JAR and application migrations remain expected source dependencies. No test/build/deploy
-was repeated. MySQL metadata confirmation remains explicitly pending as above.
+was repeated. Final MySQL metadata preservation is operator-confirmed as above.
 
 Temporary installer is only under /tmp locally/on VPS; its body is not included in repository docs.
 No private key/token/env/backup is included in Git. Native transition Steps 1–7 remain complete.

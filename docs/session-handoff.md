@@ -5,8 +5,10 @@
 Operator confirms backend/frontend use 24e961be4f6dcda077f9e27fd5ef7f046171c3e3 and the helper's
 health checks passed. Do not repeat deployment. Agent post-deployment administrator SSH checks:
 native webshop UP, North Genetics ok, Docker UP; unchanged active service PIDs native 1684134,
-snpvars 1391563, Caddy 867, Docker 1398753. MySQL container/volume inspection needs interactive sudo;
-metadata-only commands were supplied and confirmation is still pending. Do not claim it verified yet.
+snpvars 1391563, Caddy 867, Docker 1398753. Operator confirms final MySQL metadata verification
+passed: original container, start timestamp and persistent volume preserved. Final live validation
+is complete; this MySQL result is operator-reported, not a fresh agent inspection. No deployment
+or additional tests needed. Live rollback/DB restore remain separate, unverified acceptance.
 
 Routine delivery from the operator's agent-enabled WSL terminal, after verifying the successful
 main Actions publishing run and full SHA in the browser:

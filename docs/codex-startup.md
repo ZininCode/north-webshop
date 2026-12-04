@@ -11,8 +11,9 @@ Docker delivery is installed and first live validation passed by operator report
 24e961be4f6dcda077f9e27fd5ef7f046171c3e3, helper health checks passed. The 18-line WSL launcher and
 83-line VPS helper total 101 Shell lines. [Routine command/setup/rollback](docker-cd.md) and
 [current status](implementation-status.md#docker-delivery--live-validated) own evidence/limits.
-Native/other-app PIDs and health were independently checked unchanged. MySQL container/volume
-metadata confirmation is pending the operator's read-only sudo output. Do not repeat deployment.
+Native/other-app PIDs and health were independently checked unchanged. Operator confirms final
+MySQL metadata verification passed: original container, start timestamp and persistent volume
+preserved. Final live delivery validation is complete. Do not repeat deployment or tests.
 No gh/API requirement for Docker, Actions deploy job or extra secrets. Existing key/agent/pin stay
 in WSL; native gh retrieval and both workflows remain unchanged. No installer rerun/key regeneration.
 User authorized final Git review/commit/push to main, not another deployment. Future writes/actions
