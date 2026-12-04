@@ -1,25 +1,31 @@
 # WebshopNew — North Trade
 
-A local webshop modernization and DevOps learning project. Catalogue, Google accounts, profiles,
-cart, demonstration checkout, history/cancellation and admin management are implemented. The user
-confirmed local catalogue operation and Google sign-in. Remaining browser acceptance/release
-preparation is listed in [current status](docs/implementation-status.md) and the
-[verification checklist](docs/app-verification.md). No real payments are collected.
+North Trade is a modernized NZ webshop and practical DevOps project: catalogue, Google
+accounts, cart, demonstration checkout, order history/cancellation and administration.
+Native/AWS, Docker and Kubernetes delivery are implemented and live-verified within their
+recorded scopes. No real payments are collected. See [current evidence and remaining
+acceptance](docs/implementation-status.md) and the [browser checklist](docs/app-verification.md).
 
 ## Stack and repository
 
-Java 21 / Spring Boot 3.5.16 / Gradle 8.14.4; MySQL 8.0.16+, JPA/JDBC and Flyway.
-React 19.2.6 / TypeScript 5.9.3 / Vite 7.3.3; Node 22.22.2 / npm 10.9.7.
-Spring configuration uses `.properties`, not YAML. React/Gradle supersede earlier Angular/Maven choices.
-Backend JAR and static frontend output are separate artifacts.
+| Area | Technologies |
+| --- | --- |
+| Backend | Java 21, Spring Boot 3.5.16, Gradle 8.14.4, JPA/JDBC, Flyway |
+| Frontend | React 19.2.6, TypeScript 5.9.3, Vite 7.3.3, Node 22 |
+| Database | MySQL 8 |
+| Containers and orchestration | Docker, Docker Compose, Kubernetes (kubeadm), containerd, Flannel |
+| CI and image registry | GitHub Actions, GitHub Container Registry (GHCR), full commit SHA image tags |
+| Hosting and delivery | Ubuntu/Contabo VPS, Nginx, Caddy HTTPS, systemd, AWS S3 and CloudFront |
+| Authentication | Google OpenID Connect, backend sessions and CSRF protection |
 
-Repository: [ZininCode/north-webshop](https://github.com/ZininCode/north-webshop), created private
-by the user. The first source commit (`ba7c9c1`) was pushed successfully to `main`; SSH origin
-is configured. Active development is on `main`; `feature/docker` is retained as a historical branch.
-GitHub Actions CI is configured in [.github/workflows/ci.yml](.github/workflows/ci.yml);
-see [CI checks and artifacts](docs/ci.md). Docker delivery is installed and live validated through
-[one local WSL command](docs/docker-cd.md#routine-single-command-deployment). Actions holds no
-deployment key and never deploys. SNPVars remains an independent read-only reference.
+Repository: [ZininCode/north-webshop](https://github.com/ZininCode/north-webshop).
+GitHub Actions runs tests and builds separate backend/frontend artifacts; the
+[image publishing workflow](.github/workflows/docker-publish.yml) tests and publishes
+matching SHA-tagged images to GHCR. See [CI checks and artifacts](docs/ci.md).
+Docker and Kubernetes delivery is automated through operator-triggered commands.
+This is **automated deployment with manual triggering**, rather than fully automated
+continuous deployment: a successful push publishes artifacts/images but does not deploy them.
+Deployment credentials stay outside GitHub Actions.
 
 ## Current interface and admin pages
 
@@ -37,31 +43,21 @@ uses separate pages:
 These pages remain admin-only. Shared links support navigation between them. The old inline editor/
 scroll workaround is superseded; order contents/prices are not editable. Google sign-in uses a desktop
 popup with session refresh and a same-tab mobile/Safari/blocked-popup fallback. Backend auth is
-unchanged. Latest local evidence: **31 frontend tests and TypeScript/Vite build passed**; browser,
-refresh and real OAuth/CRUD acceptance is still listed in the [checklist](docs/app-verification.md).
+unchanged. Recorded validation for bf34334e: **31 frontend tests and TypeScript/Vite build passed**; browser,
+device/session/CRUD scenario acceptance remains in the [checklist](docs/app-verification.md).
 Docker builds include this UI; native/AWS delivery continues to use its separately verified CI artifacts.
 
 ## Staging deployment
 
-Use the [simplified manual native deployment](docs/native-deployment.md): explicit successful main
-CI artifacts via gh, restricted SFTP upload, systemd backend activation, standard AWS CLI frontend
-publication, health checks and migration-aware basic rollback. Steps 1–6 passed, including a real
-trial/previous-pair rollback and operator protected-file, Google login and frontend verification.
-The active baseline is 783546a / CI 46966168058. Do not repeat the completed acceptance operations.
+The [accepted manual native route](docs/native-deployment.md) retrieves an explicit successful
+main CI artifact pair, uploads the backend over restricted SFTP, activates through systemd
+and publishes the static frontend to AWS S3/CloudFront. It checks health and keeps a protected
+pre-release DB backup with guarded previous-pair rollback. The last verified baseline is
+783546a / CI 46966168058 at https://trade.northgenetics.org.
 
-Step 7 legacy retirement is complete: 58 obsolete local files and the exclusive VPS helpers,
-legacy public keys and sudo rule are removed. Fresh admin/new-role access, both legacy-key denials
-and all three application health/fingerprint checks passed; service PIDs are unchanged. The two new roles and existing runtime
-configuration, releases, backup/state and administrator access are retained. The complete script tree
-had 883 physical lines at native retirement, including tests/configuration and the retained
-environment example; the separate Docker CD helper is counted in its own status record.
-See [current evidence and measurements](docs/implementation-status.md#simplified-native-deployment--local-replacement).
-Native Actions CD/OIDC remain deferred. Docker delivery and Kubernetes training are complete.
-
-For an explicitly approved future deployment, select one reviewed numeric CI run and a new local
-directory, following the [native guide](docs/native-deployment.md#manual-commands-after-approved-installation).
-Deployment is manual; neither Actions workflow delivers to the VPS. Historical legacy runbooks
-are preserved for evidence only and must not be used to operate the application.
+Native transition Steps 1–7, real trial/rollback, Google/frontend sign-off and legacy retirement
+are complete. Historical runbooks preserve evidence; their removed commands must not be used.
+Native Actions CD/AWS OIDC remain deferred. Source publication does not deploy this environment.
 
 ## Database and configuration
 
@@ -72,7 +68,7 @@ See [security/rollback boundaries](docs/native-deployment.md#security-and-rollba
 
 Use the existing dedicated webshop database/account, separate from SNPVars. On a fresh setup,
 create a dedicated MySQL database/user with schema/data privileges for Flyway. The app uses
-**one permanent database**, selected by `WEBSHOP_DB_URL`; all catalogue/customer/order tables
+**one permanent database per environment**, selected by `WEBSHOP_DB_URL`; all catalogue/customer/order tables
 live there. Tests create separate temporary databases. Hibernate validates the schema; Flyway
 owns schema changes.
 
@@ -134,8 +130,8 @@ npm run dev
 
 Keep both processes running and open **http://127.0.0.1:3000**. Vite proxies `/api`, `/oauth2`
 and `/login/oauth2` to backend. Navigation uses clean paths such as `/products/1`, `/cart` and `/account`. Old hash bookmarks
-are converted to clean paths. Vite supports direct page loads and refreshes. Future static hosting
-must serve `index.html` for frontend routes while preserving API/OAuth proxy routes. The dev server is local;
+are converted to clean paths. Vite supports direct page loads and refreshes. Deployed static hosting
+serves `index.html` for frontend routes while preserving API/OAuth proxy routes. The dev server is local;
 the staging version is already hosted separately. `npm run preview` serves built frontend output locally.
 
 Google authorized callback:
@@ -145,7 +141,7 @@ http://127.0.0.1:3000/login/oauth2/code/google
 ```
 
 After login, the app returns to `/account`; failures use `/account?login=failed&reason=<safe-code>`.
-Restart the backend to apply the clean URL redirect change. The Google callback above is unchanged.
+The configured Google callback must match the selected environment.
 
 Use this origin consistently. Authorized JavaScript origins can remain empty for this backend
 OAuth flow. Login returns to `WEBSHOP_FRONTEND_URL` (default `http://127.0.0.1:3000`), with optional
@@ -213,29 +209,40 @@ The existing `docker-publish.yml` tests/builds/publishes linux/amd64 backend and
 SHA-tagged images on main. [Publishing setup](docs/docker-publishing.md#github-setup-and-triggers)
 owns package permissions and optional dispatch. GitHub only publishes; local operator invocation
 controls delivery. Administrator-only [manual rollback](docs/docker-cd.md#health-state-and-manual-rollback)
-uses the retained previous pair and requires migration compatibility. Kubernetes training is complete at https://k8s-trade.northgenetics.org with Google OAuth.
-Operator verified deployment of `bf34334ea1a938b9fdd97b06351f7c3c4682a806`, rollback to
-`24e961be4f6dcda077f9e27fd5ef7f046171c3e3` and redeployment of the latest version.
-Both manifest image references match the current runtime; the footer reads “NORTH TRADE · Edition 2”.
+uses the retained previous pair and requires migration compatibility.
 
-From WSL, after verifying successful main image publication:
+## Kubernetes Deployment
+
+Live application: **[k8s-trade.northgenetics.org](https://k8s-trade.northgenetics.org)**,
+with HTTPS and Google OAuth.
+
+A remote single-node kubeadm cluster on the Contabo VPS runs containerd and Flannel.
+The dedicated `northtrade` namespace contains frontend/backend Deployments, internal
+ClusterIP Services and a MySQL StatefulSet with independent persistent local storage.
+ConfigMaps hold application/Nginx settings; private Secrets supply database and OAuth
+credentials. Resource requests/limits and startup, readiness and liveness probes are configured.
+
+Live verification confirmed horizontal frontend scaling from one to three replicas,
+automatic Service endpoint registration, Pod self-healing, rolling updates/restarts,
+version rollback and single-command deployment. The operator also verified deployment
+of a new image version, rollback to the previous version and successful redeployment.
+
+From the repository root in WSL, after verifying successful main image publication:
 
 ```bash
 bash script/deploy-k8s.sh FULL_COMMIT_SHA
 ```
 
-The launcher updates backend/frontend, waits for rollouts and verifies public health.
-See [Kubernetes implementation, evidence and manual rollback](docs/kubernetes.md).
-Limits: single node, manually triggered automated delivery, backend Recreate downtime/
-session loss and manual rollback. Source publication does not deploy the application.
+The command deploys matching GHCR images, waits for backend/frontend rollouts and checks
+public health. Deployment is automated but manually triggered; GitHub Actions does not
+initiate it. Current limits are a single node, backend Recreate downtime/session loss
+and manual, migration-compatible rollback. See [architecture, verified results and
+routine operations](docs/kubernetes.md).
 
-This small webshop and practical DevOps training project favors standard platform tools and
-focused tests. The native deployment complexity audit led to a freeze on further framework
-development. The simplified manual native route is accepted, Steps 1–7 are complete, and exclusive
-legacy tooling/access is retired; historical runbooks remain for evidence. Docker delivery and
-standard Kubernetes training are complete, preserving isolation, health checks and basic rollback.
-See the [engineering principles](AGENTS.md#engineering-principles) and
-[audit and training plan](docs/devops-plan.md#native-deployment-complexity-audit-and-freeze).
+The project favors standard platform tools and focused checks. The retired native framework
+is frozen; current delivery uses the documented small scripts. See
+[engineering principles](AGENTS.md#engineering-principles) and the
+[audit decision](docs/devops-plan.md#native-deployment-complexity-audit-and-freeze).
 
 ## Check and build
 
@@ -274,17 +281,16 @@ Reports: `backend/build/reports/tests/`; XML under `backend/build/test-results/`
 only when Spring is ready and MySQL responds; otherwise HTTP 503 `{"status":"DOWN"}`.
 The database wait is bounded to two seconds. See [health checks and limitations](docs/health.md).
 
-First-commit preparation reran 19 unit/API and 15 MySQL tests, 20 frontend tests and both builds:
-all passed. The fresh JAR includes the Google fixes and passed a credential-content check.
-Detailed browser acceptance and deferred dependency findings remain; see
-[evidence/limits](docs/implementation-status.md). Operational tests currently run locally and are
-not yet included in the hosted CI workflow.
+Recorded test runs and unresolved dependency findings are in [current status](docs/implementation-status.md).
+Operational script tests are local checks, not hosted CI jobs. This documentation audit did not
+rerun application tests; live OAuth success does not replace full browser scenario acceptance.
 
 ## Project documents
 
 - [Current status and remaining work](docs/implementation-status.md)
 - [Application plan](docs/project-plan.md) and [phased CI/CD plan](docs/devops-plan.md)
 - [Simplified native architecture and VPS transition](docs/native-deployment.md)
+- [Kubernetes deployment, verified results and rollback](docs/kubernetes.md)
 - [Browser verification](docs/app-verification.md) and [account/order setup](docs/accounts-and-orders.md)
 - [Change history and image prompts](docs/changelog.md)
 - [Session handoff](docs/session-handoff.md), [startup/permissions](docs/codex-startup.md)

@@ -1,226 +1,84 @@
 # DevOps and CI/CD plan
 
-Kubernetes training is complete: operator verified HTTPS/OAuth, frontend experiments,
-new-version deployment, rollback and redeployment. Current app version is
-bf34334ea1a938b9fdd97b06351f7c3c4682a806. [Routine launcher and limits](kubernetes.md)
-cover manually triggered delivery, single-node storage, backend Recreate and manual
-rollback. Existing workflows remain unchanged; older later-only planning is superseded.
+Reviewed 4 December 2026. Training through Kubernetes is complete; ongoing acceptance
+and deferred work are distinct below. [Current status](implementation-status.md) owns
+version/evidence details; [changelog](changelog.md) preserves dated implementation history.
+Plans grant no permission to deploy, alter infrastructure or mutate data.
 
-Updated 4 December 2026. This is the current agreed delivery plan; it supersedes the older
-29 November roadmap whose phase numbers and hosting assumptions no longer match the project.
-See [current evidence](implementation-status.md) and [operating guide](native-deployment.md).
-A plan is not authorization to run external changes.
+## Completed training phases
 
-## Accepted manual native deployment and completed retirement
-
-The accepted [manual native route](native-deployment.md) uses trusted successful main CI artifacts,
-SFTP/SSH, systemd, AWS CLI and existing Flyway. Preserve isolation, secrets, health, backups and basic
-migration-aware rollback. Custom protocols, durable orchestration, configuration transactions and
-historical repair utilities are outside the replacement. Native Actions CD/OIDC remain deferred.
-
-Steps 1–6 passed remotely, including a real trial/previous-pair rollback and final operator protected
-metadata/Google/frontend verification. Baseline 783546a / CI 46966168058 is active; no DB restore.
-Step 7 is complete: 58 obsolete local files and exclusive installed legacy helpers/keys/sudo rule
-removed. Operator terminal checks plus independent fresh access/key-denial/health checks passed. Preserve locked old accounts/
-homes/restrictive SSH rules, runtime credentials, all releases, backups/state, new roles and running
-apps. [Current evidence](implementation-status.md#simplified-native-deployment--local-replacement)
-records exact measurements: 8,711 → 883 script/test/config lines, including Python 7,429 → 490 and
-Shell 1,190 → 306. The preserved env example explains the 19-line difference from the earlier estimate.
-
-The user accepted completion and approved fast-forward integration into main. Main is the active
-development branch; feature/docker remains retained. No deployment/rollback, app restart or
-database/AWS change is authorized by this source integration.
-Fresh administrator/new-role access, legacy-key denial and health passed after cleanup.
-Use standard tools and retained tests. Do not expand the native framework or add recovery scripts.
-
-## Current Docker training track
-
-| Step | State / next outcome |
+| Phase | Result / evidence |
 | --- | --- |
-| Local and remote Docker Compose | Completed: Google OAuth, remote HTTPS, persistent MySQL volumes and health checks; runtime operation confirmed by the operator |
-| GHCR | main push-triggered workflow implemented: tested backend/remote frontend, SHA tags and job-scoped package write; operator reports publication succeeded on attempt two after temporary Maven Central rate limiting |
-| Docker delivery | Installed 18-line WSL launcher/83-line helper; first exact-SHA live delivery and health passed per operator; rollback/restore drills remain separate |
-| Kubernetes | Complete: HTTPS/OAuth, workloads, Services, private Secrets, local storage, deployment/rollback/redeployment |
+| CI artifacts | GitHub Actions backend/frontend tests/builds; separate SHA-named JAR/static artifacts and checksums |
+| Native/AWS delivery | Accepted manual script/native route; restricted SFTP/systemd activation, AWS S3/CloudFront publication, health and pre-release backup |
+| Native acceptance/retirement | Steps 1–7 complete: controlled trial, previous-pair rollback, protected-file/Google/frontend sign-off, old tooling/access retirement and independent access/health checks |
+| Docker Compose | Local and remote stacks, independent persistent MySQL, remote HTTPS and Google OAuth verified |
+| GHCR publishing | Test-gated main push/manual-dispatch workflow, full-SHA linux/amd64 app images and built-in token; no deployment job |
+| Docker delivery | WSL launcher/restricted root-owned helper, app-only update and health verified; original MySQL container/volume preserved |
+| Kubernetes | Single-node kubeadm, Deployments/Services/ConfigMaps/Secrets, static local MySQL PV, OAuth/HTTPS; scaling/self-healing/rolling updates and new-version deployment/rollback/redeployment verified |
 
-[GHCR workflow/setup](docker-publishing.md) uses main pushes; publishing jobs guard refs/heads/main
-and push/workflow_dispatch events. Native CI remains unchanged and runs on main pushes/PRs. The
-retained feature/docker branch no longer publishes. Earlier feature run 47317800674 for ff6ed01
-was independently inspected as successful; main publication requires its own successful run. Manual
-dispatch can select main once the workflow is on default main; that path remains separately unverified.
-The publishing guide owns image names, tagging and publishing instructions. Keep runtime secrets
-out of images/registry/Git and preserve database volumes. Current architecture/URLs and manual
-commands are in [README](../README.md#local-docker-compose-optional) and
-[the Docker guide](docker-remote-deployment.md).
+Native phases 1–5 of the **retired framework** are historical, not pending reimplementation.
+Its phase 6 (Actions native CD/AWS OIDC) remains deferred. Native transition Steps 1–7 are
+a separate completed acceptance sequence; do not confuse those numbering systems.
 
-## Operator-initiated Docker delivery boundary
+## Current delivery boundary
 
-The revised approved implementation preserves both GitHub workflows and the 83-line root-owned
-helper. An 18-line WSL launcher checks both public SHA tags before restricted SSH. The operator
-verifies the successful main Actions run and selected SHA manually in the browser; Docker delivery
-needs no gh authentication or API calls. Native gh artifact retrieval stays unchanged. Dedicated deployment
-key/agent and verified host pin stay in WSL, following native practice. GitHub stores no extra
-secrets and never initiates delivery. Public pulls need no registry credentials. Root-owned code/
-configuration, exact SHA, existing private env/volume, health, flock and administrator-only rollback
-are preserved. [Setup and operator command](docker-cd.md) own instructions. No framework or automatic DB restore. Installation/access is complete and first live delivery at
-24e961b passed by operator report. No native/AWS changes or repeat deployment in final verification.
-Future deployments remain operator-initiated; live rollback/restore drills need separate approval.
-Kubernetes training using the same published images is complete.
+GitHub Actions CI and GHCR publishing run on main pushes; PRs to main run CI only.
+Both workflows also support manual dispatch, but main publishing dispatch lacks a separate
+recorded live acceptance. All publication jobs guard main and the allowed events; only the
+publisher has package-write permission. Feature/docker is retained and no longer publishes.
+
+Docker/Kubernetes launchers automate delivery **after manual operator invocation**. They are
+not fully automated continuous deployment. No new GitHub deployment secrets, runner, registry
+login or public Kubernetes API is needed. The operator verifies successful main publication
+and exact full SHA; public tag existence alone is not provenance or test evidence.
+
+| Route | Routine operation / rollback |
+| --- | --- |
+| [Native](native-deployment.md) | Explicit successful CI pair via gh, restricted upload/control, systemd backend then AWS frontend; guarded recorded previous pair |
+| [Docker](docker-cd.md) | WSL public-tag checks then restricted helper; app-only pull/update, health, flock; administrator-only retained previous-pair rollback (not live-tested) |
+| [Kubernetes](kubernetes.md) | Existing admin SSH/kubectl; backend then frontend image changes, rollout waits and public health; manually selected compatible previous SHA (live-tested) |
+
+Preserve runtime credentials/data, existing apps, versioned releases/backups/state and current
+access. Use one operator/no concurrent publishers. A source push does not update any runtime.
+Image/code rollback does not undo Flyway DDL or restore data. Brief backend downtime and session
+loss remain; Kubernetes frontend rolling updates do not make a single-node backend/DB HA.
 
 ## Native deployment complexity audit and freeze
 
-The read-only audit at `0200cfb` found the custom operational tooling disproportionate to this
-small webshop and practical training project:
+At historical commit 0200cfb, custom tooling totaled 61 files/7,963 physical lines:
+4,239 operational Python, 909 shell and 2,815 test lines. Gradle wrapper was excluded.
+Layered SSH protocols, durable reservations, configuration transactions, paired recovery and
+broad mocked infrastructure were disproportionate to this shop/training project. The earlier
+25–40% consolidation estimate was superseded by replacing the framework with standard tools.
 
-| Category | Files | Physical lines | Bytes |
-| --- | ---: | ---: | ---: |
-| Operational Python | 26 | 4,239 | 256,195 |
-| Operational shell | 19 | 909 | 57,526 |
-| Python tests, including embedded mocks/fixtures | 16 | 2,815 | 175,806 |
-| Total custom tooling | 61 | 7,963 | 489,527 |
+**Accepted decision:** freeze that framework, adopt script/native and retire its exclusive
+code/access after live acceptance. Retirement is complete, not merely approved. The immediate
+before/after measurement was 8,711 → 883 tracked script, test and configuration lines; this includes the
+replacement coexisting before deletion and excludes later Docker/Kubernetes launchers.
+[Measurement and evidence](implementation-status.md#measured-retirement-reduction--4-december-2026)
+and [native acceptance](native-deployment.md#step-7-legacy-retirement--complete) retain provenance.
 
-The standard Gradle wrapper is excluded. Python totals 432,001 bytes; about 41% is test code.
-Neither Actions workflow calls the custom Python/shell tooling; it supports documented native
-VPS/S3 procedures, not the application request path or Docker publishing. Most modules have
-runbook/import dependencies, so large file size alone does not establish that they are unused.
+Keep historical runbooks/Git history, but never execute retired finish/repair/provisioning
+commands, regenerate legacy keys or reinstall their access. Prefer standard GitHub Actions,
+Compose, kubectl, Flyway, systemd and CLI functionality. Do not introduce a replacement
+framework or substantial complexity without explicit approval. Use harmless, scoped security
+probes; never test destructive denials against unrelated applications.
 
-The main excess is layered orchestration, SSH/upload protocols, durable operation reservations,
-configuration transactions and paired frontend/backend recovery. Health polling, permission and
-checksum handling are repeated. Historical first-deployment diagnostics and incident-specific
-wrappers remain alongside current procedures. Custom configuration/CLI-output parsers and broad
-mocked infrastructure add maintenance cost. Native deployment also depends on unrelated SNPVars
-health, and denied-access tests include potentially destructive commands against that unrelated
-service; do not run those commands as security tests.
+## Remaining acceptance and deferred scope
 
-The earlier focused-consolidation estimate was 25–40% (roughly
-2,000–3,200 lines) while retaining essential security, isolation, health checks and basic rollback.
-That conservative cleanup estimate is superseded by the approved replacement architecture above;
-it was not a validated refactor plan or evidence that these lines could safely be deleted.
+- Browser scenario acceptance remains in [checklist](app-verification.md); successful OAuth
+  and deployment do not prove every shopping/admin/mobile/accessibility flow.
+- Docker live rollback and database restore/reboot drills remain unverified. Native pre-release
+  backups and Kubernetes persistent volumes do not establish restore-tested recovery.
+- Scheduled backups, retention, off-server copies/encryption, recovery objectives and broader
+  monitoring/alerting are not implemented as a complete operational program.
+- Dependency advisories remain deferred; a fresh assessment is needed. No vulnerability fix
+  or production-hardening certification is claimed by completed training.
+- Operational script tests remain local, outside hosted CI; adding such jobs is a future decision.
+- Native Actions CD/AWS OIDC and unattended delivery remain deferred; Helm, Terraform, extra
+  CI platforms and HA are not required next steps and have no implementation authorization.
 
-**Historical decision:** freeze further development of the conventional framework and replace it
-with the small manual native route. That replacement now passed live acceptance; Step 7 retirement
-is approved as recorded above. Preserve historical runbooks/Git history, backups and applications;
-the old source/tests are removed locally. Do not port their advanced features or reinstall access.
-
-Follow [the permanent engineering principles](../AGENTS.md#engineering-principles): prefer GitHub
-Actions triggers/permissions/concurrency, Docker Compose lifecycle/health checks, Flyway migrations,
-systemd services and standard CLI tools over custom equivalents. Keep tests focused on essential
-behavior and security boundaries, with synthetic fixtures and harmless denial probes. Explain and
-obtain approval before substantial architectural complexity; maintain affected documentation.
-
-Docker delivery and standard Kubernetes training are implemented and operator-verified.
-Use their documented launchers for future approved releases; keep MySQL storage independent
-and rollback migration-compatible. Avoid custom frameworks and speculative recovery layers.
-Completed training does not authorize further remote operations.
-
-## Historical native framework phases and goals
-
-The original phases below describe retired tooling and unimplemented ideas; they are not current
-operating instructions or authorization. The current native route and Step 7 status are above.
-Logging/identity-parent repair commands and advanced transaction/recovery scenarios are no longer
-pending implementation work. Native CD/OIDC remain deferred; Docker delivery and Kubernetes training are complete.
-
-<details>
-<summary>Historical phases, results and deferred acceptance ideas</summary>
-
-## Native/AWS goal and current position
-
-Deliver the exact North Trade backend/frontend artifacts from successful GitHub Actions CI,
-using the same reusable scripts locally and later from manually triggered CD. Preserve customer
-accounts, orders, administrator access, stock, private runtime configuration and database isolation.
-Learn CI/CD through this working stateful project; Jenkins/GitLab remain possible future callers,
-not extra systems to introduce now.
-
-CI exists and has produced verified artifacts. Staging is running on its dedicated VPS/systemd/
-MySQL backend and S3/CloudFront frontend. The operator confirms Google OAuth, catalogue, admin,
-restricted SSH authorization and boot enablement work. The first unified deployment completed;
-its backend was already current, while frontend publication/invalidation and 27 public checks passed.
-The saved operation was completed, its reservation absent and both release pointers correct.
-These live results are operator-reported, not a new agent remote inspection.
-
-Two local follow-up fixes are prepared: JSON progress logging to stderr, and a guarded identity-home
-parent repair to root:root 0711. Operator execution/verification has not been reported. Do not treat
-the earlier local response-parse error as a reason to redeploy, replay finish, abandon or roll back.
-
-## Agreed implementation phases
-
-| Phase | Deliverable | Current evidence and remaining gate |
-| --- | --- | --- |
-| 1 | CI run selection, artifact retrieval and provenance/checksum verification | Implemented; explicit run and latest-successful retrieval verified live and locally inspected. Exact CI binaries, no rebuild. |
-| 2 | Subsequent backend releases and conservative rollback | Implemented and locally tested, including earlier isolated MySQL/Flyway exercise. First unified live run verified the already-current backend; a genuine unified upgrade/rollback remains unconfirmed. |
-| 3 | Private optional environment replacement and configuration-only mode | Implemented/tested locally. Complete secret-free template, protected backups, atomic replacement and guarded recovery. Live unified env/config-only scenarios remain unconfirmed. |
-| 4 | Restricted SSH identities and root-owned helpers | Operator confirms live permitted/forbidden checks passed for both identities and boot enablement succeeded. Initial helper-directory bug repaired. Home-parent traversal follow-up is prepared. |
-| 5 | Unified local entry point, durable operation locking and frontend retention/recovery | Implemented; first live deployment and durable completion confirmed by operator. Logging/home-parent fixes await reported installation; live concurrency/interruption/paired rollback exercises remain. |
-| 6 | Manually triggered native/AWS GitHub Actions CD | Deferred native track; no CD workflow or AWS OIDC provisioning exists. Preserve the acceptance goals below for separate authorization. |
-
-## Local frontend follow-up
-
-Current frontend work has smaller titles, lighter/aligned buttons, Google sign-in and
-product-edit dialogs and separate admin creation/category/order pages. Its latest local check passed
-31 frontend tests and TypeScript/Vite build; browser acceptance is pending. These are not the UI bytes
-in the older verified/deployed CI pair. Review and commit only when requested, then use a new
-successful CI artifact for any approved UI delivery. No pipeline/infrastructure change is needed
-just to document these interfaces; no deployment is authorized by this update.
-
-## Native follow-ups
-
-Frozen reference; these are not the current implementation backlog.
-
-1. Operator installs only the logging helper fix using --helpers-only, retaining its protected backup.
-   Separately run the guarded parent-only 0711 repair. Preserve SSH/sudo policies, keys, credentials,
-   homes and services. No full reprovisioning or application redeployment is required.
-2. Record the targeted read-only verification: saved operation/pointers still correct, installed
-   progress no longer on stdout, JSON status valid, no chdir warning, both identities can traverse.
-3. Preserve existing native/frontend delivery code and verified artifacts while following the Docker
-   roadmap above. Keep private configuration, downloads and generated archives out of Git.
-4. Add the operational-script regression suite to hosted CI before CD relies on it. Current ci.yml
-   has backend and frontend jobs only; local Python/Bash operational tests are not hosted CI jobs.
-5. Run separately authorized config-only, concurrency/interruption and migration-compatible upgrade/
-   rollback exercises. Keep ambiguous operations reserved and never restore/reset the DB automatically.
-
-## Phase 6 acceptance goals
-
-Frozen reference; phase 6 is not scheduled for implementation.
-
-- workflow_dispatch selects one successful trusted main CI run; exact verified artifacts are reused.
-- Reuse deploy-staging.sh, rather than duplicate deployment logic in workflow YAML. No application
-  rebuild in CD and no secret-bearing configuration/artifact transfer from GitHub Actions.
-- Dedicated CI SSH key, pinned host identity and existing closed gateway; CI cannot replace staging.env.
-- AWS OIDC with temporary credentials and least-privilege S3/CloudFront permissions. No permanent AWS
-  keys in workflow source. IAM/OIDC changes need explicit external authorization.
-- GitHub concurrency plus the existing durable VPS reservation protect both Actions and local callers.
-- Report selected run/commit/checksums, backend/frontend verification, invalidation and partial failure.
-  Preserve existing Flyway/database rollback guards and retained artifacts/state.
-- Test denied/failed run selection, missing artifacts, authorization failures and interrupted delivery
-  locally first; perform live delivery only after review/approval. Repository environment approvals
-  and branch-protection availability must be checked before promising those features.
-
-After manual CD is reliable, consider automatic delivery after successful CI on main as a separate
-step. CI passing, a no-op backend exercise or a successful frontend publication is not proof of all
-rollback, disaster-recovery or production-readiness scenarios.
-
-
-</details>
-
-## Operational goals still open
-
-Retained limitations, outside the current framework implementation scope.
-
-Protected pre-deployment DB backups exist, but restore-tested recovery, scheduled backups, retention,
-off-server copies/encryption and recovery objectives are not complete. Existing release/state/archive
-retention intentionally has no cleanup. A code rollback cannot undo committed MySQL DDL or recover
-orders created after a backup. Never bypass migration compatibility or expire every recovery copy.
-
-Health/readiness exists; watchdog/scheduling, alerting and reboot recovery drills remain later work.
-Cooperative script locking cannot fence raw AWS CLI activity or prove a disconnected publisher stopped.
-Confirm workers stopped before acknowledging ambiguous recovery. Full production release/promotion
-criteria and infrastructure-as-code are not implemented. Dependency advisories remain explicitly
-deferred; no update or security fix is implied by these deployment changes.
-
-## Boundaries
-
-Use synthetic fixtures and isolated MySQL for tests, never the running shop or SNPVars database.
-Do not inspect/print credentials without an authorized need, change SSH/sudo rules to bypass a problem, regenerate working keys,
-rebuild approved artifacts or mutate SNPVars. The local Docker stack and [remote Docker environment](docker-remote-deployment.md) reuse the app
-Dockerfiles and remain separate from the accepted manual native CI-artifact route. The operator confirms local/remote Docker and OAuth,
-along with both existing native remote applications. These are operator reports, not a new remote
-check in this documentation synchronization. Kubernetes training is complete in its independent environment. Documentation/roadmap changes authorize no remote provisioning or deployment.
+Tests use disposable synthetic MySQL, never a running shop or SNPVars. Preserve the read-only
+reference boundary. Future work requires its own scope; no additional deployment is pending
+merely because this roadmap lists a limitation.

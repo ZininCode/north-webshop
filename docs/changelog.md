@@ -1,5 +1,28 @@
 # Change history
 
+This is a chronological evidence record, not a current runbook or pending-task queue.
+Statements such as “pending”, “uncommitted” or “not deployed” describe their entry's time;
+later entries and [current status](implementation-status.md) supersede them. Retired scripts
+and commands are historical references only. Do not replay old setup/repair/cleanup.
+
+## 4 December 2026 — Project documentation audit
+
+Reconciled current status, plans, startup/handoff, README and environment/CI/verification guides
+with source, scripts, workflows, Git history and recorded operator evidence. Native Steps 1–7,
+Docker delivery and Kubernetes training are complete; Kubernetes new-version rollback is
+verified, Docker live rollback/DB restore remain unverified. Removed obsolete current setup
+instructions, stale legacy protocol/permission advice and duplicated task narratives; preserved
+historical runbooks, decisions and test provenance. Native/Docker/Kubernetes runtime versions
+are distinguished from newer source commits. Documentation-only local links/anchors, references,
+Bash command syntax and whitespace validation; no application tests, remote operations, code/
+configuration/workflow changes. Validation passed across 25 Markdown documents: 179 local links/anchors, 29 current-guide
+shell blocks parsed without execution, 17 current-guide repository path references and
+git diff --check.
+External URLs were retained but not network-checked. The initial audit was left uncommitted
+for review. Subsequent user-approved final review retained the original Docker archive checksum
+and native measurement method, confirmed documentation-only scope and authorized commit/push
+to main. No additional deployment is authorized.
+
 ## 4 December 2026 — Kubernetes training completed
 
 Operator confirms single-command deployment of bf34334ea1a938b9fdd97b06351f7c3c4682a806,

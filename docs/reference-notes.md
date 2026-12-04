@@ -124,5 +124,5 @@ inside WebshopNew first.
   https://docs.github.com/en/actions/concepts/workflows-and-actions/deployment-environments
 - AWS CodePipeline integrations/source options: https://aws.amazon.com/codepipeline/faqs/
 
-Recheck current support and compatibility when implementation begins. Do not infer framework
+Implementation is complete; recheck current support and compatibility when changing dependencies. Do not infer framework
 versions or GitHub plan capabilities permanently from this planning snapshot.

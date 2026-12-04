@@ -1,7 +1,7 @@
 # Accounts, cart and orders
 
-Updated 2 December 2026 to match the current local frontend. The older staging release remains
-separate; no deployment or data mutation was performed for this documentation update.
+Reviewed 4 December 2026 against current source. Deployment versions differ by environment;
+see [current status](implementation-status.md). No runtime operation in this documentation audit.
 
 ## Current account and administration interface
 
@@ -30,9 +30,10 @@ login, with cancellation and timeout. Mobile/Safari use same-tab OAuth; blocked 
 an explicit fallback. Existing OAuth callback, backend session and CSRF behavior are unchanged.
 No email/password flows, reference data or reference-project changes were introduced.
 
-Latest implementation checks:31 frontend tests and TypeScript/Vite build passed. They cover model/API,
+Recorded bf34334e validation: 31 frontend tests and TypeScript/Vite build passed. They cover model/API,
 static rendering and simulated browser navigation/popup behavior, not real native-dialog interaction
-or live Google authentication. See [manual acceptance](app-verification.md). Changes remain local.
+or live Google authentication. The operator separately confirms deployed Google login, including
+Kubernetes bf34334e. See [remaining scenario acceptance](app-verification.md).
 
 Implemented locally on 29 November 2026. See [current status](implementation-status.md) for
 verification limits. This is demonstration checkout: no real payments, tax calculation,
@@ -40,8 +41,8 @@ shipping charges or shipping-provider integration.
 
 ## Google configuration
 
-**Current result:** the user replaced the client secret and confirmed successful local Google
-sign-in on 29 November 2026. The earlier `invalid_client` issue is resolved; do not recreate the
+**Recorded result:** local Google sign-in was confirmed on 29 November 2026; native, Docker
+and Kubernetes login were subsequently operator-confirmed. The earlier `invalid_client` issue is resolved; do not recreate the
 client or repeat probes just because historical diagnostics mention it. Session/cart/logout and
 the full shopping/admin browser walkthrough remain unchecked.
 
@@ -95,7 +96,8 @@ private requests. Sessions expire after 30 minutes of inactivity; restarting the
 in-memory sessions. The session cookie is HttpOnly and SameSite=Lax.
 
 Staging HTTPS uses `WEBSHOP_SECURE_COOKIE=true`; the local HTTP default remains false.
-Production proxy, HTTPS and cross-origin hosting configuration have not been implemented.
+Native/AWS, remote Docker and Kubernetes HTTPS/proxy/OAuth configurations are implemented
+and operator-verified; they use same-origin API routing, not a separate cross-origin API.
 Do not expose the local development server as production hosting.
 
 If login returns with `login=failed`, the account page now shows an allowlisted OAuth error code.
@@ -200,6 +202,7 @@ Existing ADMIN is a no-op. No password, subject or other account data is printed
 restart is needed: refresh the account page. The helper does not create accounts or change any
 other role. Sign in with the intended Google account first if it does not yet exist.
 
-Prepared 1 December 2026; the agent's sudo check required an interactive password, so this task did
-not perform the remote role assignment. Five offline tests and syntax/transaction checks passed;
-actual remote success remains pending the operator's terminal run.
+The helper has five recorded offline tests and syntax/transaction checks. Its initial interactive
+sudo limitation was historical; the operator subsequently confirmed the authorized staging admin
+works. That report does not prove a specific later helper invocation ran. Do not repeat bootstrap
+or grant a Kubernetes/Docker admin by assuming the native account applies across databases.

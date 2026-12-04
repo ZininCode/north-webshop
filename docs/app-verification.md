@@ -1,12 +1,13 @@
 # Application verification checklist
 
-## Latest frontend evidence and pending browser acceptance
+## Recorded evidence and pending browser acceptance
 
-The latest implementation run passed **31 frontend tests and TypeScript/Vite build**. No tests or
+Recorded validation for bf34334e passed **31 frontend tests and TypeScript/Vite build**. No tests or
 build were rerun for this documentation update. Earlier 26/28-test results are historical subsets,
 not extra tests to add to that count. Current tests use models, static React rendering and simulated
 navigation/popup sessions; native-dialog interaction and real OAuth/CRUD still need a browser.
-Prior operator staging sign-in success describes the deployed version, not all new local controls.
+Operator confirms native/Docker/Kubernetes OAuth and runtime operation, including Kubernetes
+bf34334e. Those reports do not establish every dialog, device or CRUD scenario below.
 
 - [ ] Smaller titles and lighter buttons look correct on desktop/mobile, with readable focus/hover.
 - [ ] Profile Save/Sign out align; product Edit/Delete columns remain aligned with long names.
@@ -28,21 +29,27 @@ The earlier request to restore deleted products/set stock to100 awaits a local-v
 no catalogue reseed, inventory reset or database inspection/mutation was performed by the agent.
 That request is not a reason to run migrations or test against the live database.
 
-Use only synthetic accounts/data in the new webshop database. No reference-project services,
+Use only synthetic accounts/data in an explicitly identified webshop test environment. No reference-project services,
 credentials or databases. See [current results](implementation-status.md); unchecked items below
 are pending, not claims of completion.
 
-## Earlier application evidence and next checks
+## Completed deployment acceptance
 
-These are recorded results from 29 November 2026, not new runs in the documentation update:
+- [x] Native manual transition Steps 1–7, trial/previous-pair rollback and legacy retirement.
+- [x] Local/remote Docker OAuth/runtime, launcher delivery and MySQL preservation.
+- [x] Kubernetes HTTPS/OAuth, frontend scaling/Service registration, Pod self-healing,
+      rolling restart and frontend revision rollback.
+- [x] Kubernetes single-command bf34334e deployment, rollback to 24e961b and redeployment.
 
-| Scope | Historical result |
-| --- | --- |
-| Backend unit/API | Clean URL change: 19 passed, zero failures/errors/skips: `./gradlew test --no-daemon` from backend/ |
-| MySQL integration | 15 passed, zero failures/errors/skips in the preceding `test localIntegrationTest` run; database code unchanged by subsequent diagnostics/routing edits |
-| Frontend | Clean URL change: `npm test` passed 21 tests; `npm run build` passed. Model/API/server markup and simulated history checks, not browser interaction |
-| Google browser login | User reported success after client secret replacement; not observed by the agent |
-| Backend JAR | Rebuilt during CI preparation, including clean URL redirects; first-commit credential scan is historical evidence |
+These are operator reports with native/Docker agent checks separately recorded in the
+[status](implementation-status.md) and environment guides. Docker live rollback and database
+restore/reboot drills remain unverified. No remote verification was repeated in this audit.
+
+## Automated checks and browser limits
+
+Historical GHCR implementation checks passed 32 backend unit/API and 16 isolated MySQL tests;
+bf34334e frontend validation passed 31 tests and TypeScript/Vite. Earlier counts are not added
+to these. Exact commands/provenance are in [status](implementation-status.md) and changelog.
 
 Existing MySQL checks cover schema/seed/constraints, 14-product/eight-category catalogue, exact
 money/snapshots, rollback after a forced mid-write failure, stock races, retry mismatch/concurrent
@@ -60,14 +67,16 @@ owns a temporary MySQL process/database and cleans it up; requires Linux MySQL 8
 and permitted loopback/process execution. Alternative `integrationTest` targets only an explicitly
 supplied disposable DB: tests migrate/seed/delete fixtures there. Never use the live shop/SNPVars DB.
 
-Frontend checks from `frontend/`: `npm test`, `npm run build`. Clean `npm ci` and fresh `npm audit`
-remain pending; record actual results/advisories. Do not rerun unrelated checks for docs-only edits.
+Frontend checks from `frontend/`: `npm test`, `npm run build`. Clean `npm ci` and an npm audit
+were performed in earlier CI preparation; current advisory assessment/remediation remains deferred.
+Record new results if dependencies change. Do not rerun application checks for docs-only edits.
 
 ## Release-preparation gate
 
 - [x] Move Google credential literals to private runtime configuration and restore placeholders,
       preserving working local login. Exclude private IDE/run configuration from tracking/artifacts.
-- [ ] Complete normal clean frontend install and fresh dependency audit; assess findings.
+- [x] Clean frontend install and audit performed during CI preparation (historical).
+- [ ] Reassess current dependency advisories and remediate accepted findings; historical findings remain deferred.
 - [x] After cleanup, run relevant checks and `bootJar` to produce a fresh safe backend artifact.
 - [x] Verify JAR credential content and exclude private/build outputs from the first Git commit.
 

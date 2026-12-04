@@ -7,9 +7,10 @@ Other branch/tag pushes and pull requests do not start publishing. Manual runs o
 skip the jobs. Main is the active development branch; the retained feature/docker branch no longer
 triggers publishing. Main pushes run both native CI and this separate publishing workflow.
 There is no deployment job. The operator verifies successful main publication/SHA in the browser;
-a separate [local WSL launcher](docker-cd.md) checks both public tags and initiates restricted SSH.
+the [Docker launcher](docker-cd.md) checks both public tags and initiates restricted SSH;
+the separate [Kubernetes launcher](kubernetes.md) uses existing administrator SSH/kubectl.
 Docker delivery requires no gh authentication/API access; its key stays in local WSL. Git history/upstream records publication;
-delivery is installed and first live validation passed by operator report; see the linked procedure.
+both delivery paths are implemented and live-verified within their recorded scopes.
 
 | State | Evidence |
 | --- | --- |
@@ -37,11 +38,12 @@ ghcr.io/zinincode/northtrade-frontend:<full-commit-SHA>
 ```
 
 The run summary records both tag and digest references. There is no `latest` tag. Use the pair
-from a successful run; two registry pushes are not atomic. SHA tags identify source, but rebuilds
+from a successful run; two registry pushes are not atomic. Kubernetes overrides the baked
+Docker Nginx configuration through its own ConfigMap. SHA tags identify source, but rebuilds
 can differ because upstream base images use tags. Digest references identify exact image bytes
 for a reviewed deployment. Publishing itself does not change remote environment files or pull
-images on the VPS. The [WSL launcher](docker-cd.md) starts delivery only when explicitly invoked
-by the operator; existing [manual deployment](docker-remote-deployment.md) remains for administration.
+images on the VPS. The [Docker](docker-cd.md) and [Kubernetes](kubernetes.md) launchers start delivery only
+when explicitly invoked. These are manually triggered automated deployments, not automatic CD.
 
 ## GitHub setup and triggers
 
@@ -60,8 +62,7 @@ To inspect the resulting run, use GitHub's Actions tab or:
 gh run list --repo ZininCode/north-webshop --workflow docker-publish.yml --branch main
 ```
 
-Manual dispatch is also available once this workflow is present on the repository's default main
-branch. Select **Actions → Publish Docker images → Run workflow → main**, or:
+The workflow is on main; manual dispatch is available (no separate live-dispatch acceptance recorded). Select **Actions → Publish Docker images → Run workflow → main**, or:
 
 ```sh
 gh workflow run docker-publish.yml --repo ZininCode/north-webshop --ref main
@@ -110,5 +111,7 @@ The earlier feature-branch [run 47317800674](https://github.com/ZininCode/north-
 was independently inspected as successful for ff6ed01. Current main publication must be checked
 against its own SHA and job results; historical success does not establish a newer run. The optional
 manual-dispatch path remains separately unverified. [Local Docker delivery](docker-cd.md) is
-installed and first live delivery passed by operator report. Future deployment requires an explicit
+installed and first live delivery passed by operator report. Kubernetes new-version deployment,
+rollback and redeployment are also operator-verified; this audit did not inspect new hosted run
+metadata/digests. Future deployment requires an explicit
 operator command; pushing source or publishing images never starts it automatically. No workflow enablement or deployment secrets are required.

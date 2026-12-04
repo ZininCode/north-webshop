@@ -34,96 +34,39 @@ This is a new, independent webshop modernization and DevOps learning project.
 Preserve essential security, deployment isolation, health checks and basic rollback capabilities
 when simplifying or extending the project.
 
-Current native direction: script/native is the accepted manual route. Steps 1–6 passed, including
-live trial/previous-pair rollback, operator protected-file checks and post-rollback Google/frontend
-verification. Baseline 783546a / CI 46966168058 is active (native PID 1684134 at latest inspection).
-docs/native-deployment.md owns commands, security/rollback limits and the Step 7 record.
-
-Step 7 retirement is complete. The 58 legacy-only local scripts/tests/config files are
-removed. Operator terminal output confirms removal of /usr/local/libexec/northtrade, the two legacy
-public-key files and /etc/sudoers.d/northtrade-deployment; SSH/sudo validation passed. Protected
-retirement backup: /var/backups/northtrade/legacy-retirement.sJA2XGk6. Step 7 is complete: agent fresh
-admin/new-role access, both legacy-key denials and all three app health/fingerprints passed; PIDs
-unchanged. Do not repeat cleanup. The user accepted completion and approved fast-forward integration
-into main. Main is the active development branch; feature/docker is retained. Future publication
-needs current task authorization.
-Preserve all of script/native and the five useful top-level files listed in the Step 7 record.
-Preserve existing releases (including active /opt/northtrade/releases), backups/state, runtime
-credentials, administrator/new-role access and all running applications. Keep the two locked legacy
-accounts/homes and restrictive SSH block; do not reinstall their access. Legacy runbooks are history.
-Do not repeat deployments, rollback, restore dumps or add replacement scripts. The approved branch
-transition publishes source/images only; it does not authorize later deployment or infrastructure work.
-One operator/no concurrent publishers. Native CD/OIDC remain deferred; Docker delivery and Kubernetes training are complete. Earlier implementation publication does not authorize new Git writes.
-
-## Kubernetes current stage
-
-Kubernetes training is complete. Operator verified HTTPS/OAuth, frontend scaling/self-healing/
-rolling updates and single-command new-version deployment, rollback and redeployment.
-Both manifest images match current runtime bf34334ea1a938b9fdd97b06351f7c3c4682a806.
-docs/kubernetes.md owns routine launcher/rollback and single-node, manually triggered CD,
-backend Recreate/manual rollback limits. Preserve storage/Secrets/Services/Caddy and both
-workflows. Current task authorizes documentation/image-reference commit/push, no deployment.
-Older Kubernetes-later planning is superseded; no completed experiment needs repetition.
-
 ## Current decisions and authorized scope
 
-Latest local UI (2 December): smaller titles/lighter buttons, aligned profile/Edit/Delete actions,
-Google-only sign-in dialog (desktop popup/mobile-Safari same tab/session polling/fallback), modal
-product Edit and separate admin pages. /admin lists products; /admin/products/new creates;
-/admin/categories manages categories; /admin/orders manages existing status actions. Shared links,
-roles/CSRF/expectedStock preserved. Add draft is page-local; the inline/scroll-to-edit approach is
-superseded. Docker commit-review checks passed 32 backend unit/API,16 isolated MySQL and31frontend
-tests plus JAR/TypeScript/Vite builds; provenance/commands are in docs/implementation-status.md.
-Documentation-only upkeep need not rerun these. Scenario-level native-dialog/CRUD/browser checks
-remain manual. UI work is committed; both Docker/OAuth deployments are operator-confirmed working.
-Native/AWS publication needs successful CI artifacts. Inventory
-restore/stock 100 request still needs local-vs-staging target; do not mutate a guessed database.
+Read [current status](docs/implementation-status.md) for implemented features, recorded test
+provenance and last reported runtime versions; [handoff](docs/session-handoff.md) owns next-session
+work. User review authorizes documentation-only commit/push to main for this audit.
+No code/configuration/script/workflow edits or remote deployment are authorized. Earlier Git or
+runtime approvals do not authorize a new action. Main is active; feature/docker is retained.
 
-Current snapshot (3 December 2026): North Trade implements catalogue, Google/customer/admin access,
-browser cart, transactional checkout/orders/history/cancellation and admin management. Preserve
-React/TypeScript/Vite, Java21/Spring .properties/Gradle, standalone JAR, static frontend and Flyway;
-do not scaffold again. Full scenario-level browser acceptance remains distinct from broad user reports.
+Application, native Steps 1–7, Docker delivery and Kubernetes training are complete. Native/AWS
+last verified baseline is 783546a / CI 46966168058; remote Docker 24e961b; Kubernetes bf34334e.
+Both Kubernetes manifest image references match that runtime. Operator verified Kubernetes
+HTTPS/OAuth, three frontend replicas, Service registration, self-healing, rolling updates,
+new-version deployment/rollback/redeployment. Do not repeat completed acceptance exercises.
 
-CI exists at .github/workflows/ci.yml, with backend/frontend jobs only. Active development is on
-main for private ZininCode/north-webshop; feature/docker is retained; inspect Git history/status/upstream for
-current publication state. Earlier operational/UI work is committed. Preserve the worktree. Historical
-commit/push requests do not authorize a new commit/push in a documentation-only task. Operational
-regressions are local tests, not yet hosted CI jobs.
+[Native guide](docs/native-deployment.md), [Docker CD](docs/docker-cd.md) and
+[Kubernetes guide](docs/kubernetes.md) own commands, access and rollback limits. Actions tests/
+builds/publishes; Docker/Kubernetes deployments are automated with manual triggering. Native
+Actions CD/AWS OIDC remain deferred. No new framework, scripts/tests or unsolicited infrastructure.
 
-Historical native phases 1–5, the first unified operation and subsequent repair evidence are
-retained in docs/changelog.md and the marked historical legacy runbooks. They are not pending tasks
-or operational commands. The native replacement supersedes the custom framework. Do not replay old
-finish/abandon/repair/provisioning commands or regenerate keys. Historical test counts overlap; do
-not sum them or call them fresh runs. Deferred dependency vulnerabilities remain unresolved.
+Native legacy retirement removed 58 local files, installed legacy helpers, two legacy public
+keys and legacy sudo rule. Access/denial/health checks passed. Do not repeat cleanup or reinstall
+legacy access. Preserve all of script/native and check-local.sh, grant-staging-admin.sh,
+grant_staging_admin.py, test_staging_admin.py and staging.env.example, plus Docker/Kubernetes
+launchers. Keep locked legacy accounts/homes/restrictive SSH policy, administrator/new-role access,
+releases (including /opt/northtrade/releases), backups/state and runtime credentials. Protected
+retirement backup: /var/backups/northtrade/legacy-retirement.sJA2XGk6. Legacy runbooks are history.
 
-Current GHCR work: .github/workflows/docker-publish.yml runs on main pushes plus optional
-workflow_dispatch. All three publishing jobs require refs/heads/main and an allowed event. Main pushes also
-run unchanged native CI; feature/docker pushes no longer publish. Tests precede linux/amd64
-backend/remote frontend builds; full SHA tags use built-in token with contents:read and publisher-only
-packages:write. Earlier feature publishing run 47317800674 for ff6ed01 was agent-inspected successful.
-Inspect main Actions for the exact integration SHA/results; source push alone does not establish
-registry success. Main manual dispatch is available once the workflow is on default main and remains
-separately unverified. Setup/evidence: docs/docker-publishing.md and implementation status.
-Local WSL Docker delivery is installed and first live delivery passed per operator; Kubernetes training is complete; native/AWS phase 6 and further native framework development are frozen.
-
-Current state/evidence: docs/implementation-status.md; goals: docs/devops-plan.md and project-plan.md;
-chronology: docs/changelog.md; next-session details: docs/session-handoff.md. Keep current documents
-consistent and historical task details in changelog, not contradictory 'latest' notes here.
-
-Current Docker delivery: installed and first live GHCR update passed per operator report, both
-backend/frontend 24e961be4f6dcda077f9e27fd5ef7f046171c3e3 with passing health. 18-line WSL launcher,
-83-line root-owned VPS helper. Browser Actions/SHA verification by operator, both public manifests
-checked before restricted SSH; no Docker gh/API, extra GitHub secrets or deployment job. Existing
-local encrypted key/agent/pin stay in WSL; native gh and both workflows unchanged. Installed
-root-owned helper/configuration/parents, no Docker group/socket, shell/forwarding, arbitrary sudo
-or privileged-file writes for the role. Setup/access accepted; do not regenerate keys/replay setup.
-Native/other-app service PIDs and health independently unchanged after delivery. Operator confirms
-final MySQL metadata verification passed: original container, start timestamp and persistent volume
-preserved. Live Docker delivery verification is complete; live rollback/DB restore are not validated.
-The user authorized final review/commit/push to main, not another deployment. Runtime stays at
-24e961b after source push until a future approved operator invocation. Temporary installer stays
-outside Git; no credentials, backups or generated artifacts in publication. docs/docker-cd.md owns
-routine command/security/rollback; status/handoff own evidence. No new framework/scripts/tests.
+Frontend has a Google-only popup/same-tab sign-in dialog, modal product Edit and separate admin
+pages. No scaffolding or inline/scroll-to-edit reintroduction. Broad user reports do not establish
+all browser scenarios passed. Remaining browser/recovery/security work is in status/checklist;
+inventory restore/stock 100 still needs a target environment. Do not guess or mutate a DB.
+One operator/no concurrent publishers. Preserve all running applications and independently scoped
+native/Docker/Kubernetes storage, credentials and access.
 
 ## Credential and artifact handling
 
@@ -160,9 +103,9 @@ routine command/security/rollback; status/handoff own evidence. No new framework
   policy each session; do not assume persistence or unrestricted access. Approved execution is
   still limited by the user's task scope and the read-only reference boundary.
 
-## Intended app
+## Accepted application scope
 
-- One repository with `backend/`, `frontend/`, `script/`, `docs/`, and later `.github/workflows/`.
+- One repository with `backend/`, `frontend/`, `script/`, `docs/`, `k8s/` and `.github/workflows/`.
 - Recreate the original NZ online shop's recognizable layout and shopping workflows, modernized.
 - Modern Java/Spring Boot backend, Gradle wrapper, MySQL, JPA, Flyway, executable JAR.
 - Confirmed frontend: React with TypeScript and Vite, explicitly requested by the user to

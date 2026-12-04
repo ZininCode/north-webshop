@@ -36,9 +36,12 @@ or dependencies.
 
 ## Deployment use and limits
 
-Future deployment verification can check both local backend `/api/health` and the public
-`https://trade.northgenetics.org/api/health`, requiring HTTP 200 and status UP. The endpoint is deployed and has been checked during native transition acceptance; see the
-[native record](native-deployment.md) for dated agent/operator evidence.
+Native, Docker and Kubernetes delivery check this endpoint; the environment guides own their
+recorded live evidence. Public URLs are `https://trade.northgenetics.org/api/health`,
+`https://docker-trade.northgenetics.org/api/health` and
+`https://k8s-trade.northgenetics.org/api/health`. No fresh HTTP request was made for this audit.
+Kubernetes backend readiness uses `/api/health`, while startup/liveness use TCP to avoid
+restarting the app solely because MySQL is unavailable. [Kubernetes guide](kubernetes.md).
 
 CloudFront/Caddy must preserve the status/body and disable caching, including 503 error caching.
 Do not rewrite API errors to the SPA's index.html. The application cannot override a CDN policy

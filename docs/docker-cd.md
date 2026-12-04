@@ -1,6 +1,7 @@
 # Docker delivery from WSL
 
-GitHub Actions only tests/builds/publishes images on main. The Docker procedure requires no gh
+GitHub Actions tests/builds/publishes images on main. Delivery is automated with manual
+triggering, not automatic continuous deployment. The Docker procedure requires no gh
 CLI login, GitHub API calls, registry login or extra GitHub secrets. Native deployment's existing
 gh-based artifact retrieval is unchanged. The operator verifies successful main publication in
 the browser, copies its full commit SHA and runs the
@@ -241,10 +242,10 @@ retrying; a disconnected SSH session does not prove deployment stopped. Never ov
 mix native/legacy helpers into Docker recovery. GitHub publishing remains independent; a main push
 or successful publication never deploys to the VPS without the operator's local invocation.
 
-## Local validation and outstanding acceptance
+## Recorded validation and remaining acceptance
 
 See [implementation status](implementation-status.md#docker-delivery--live-validated) for
-fresh local checks. Shell/Compose/command-double checks do not establish real SSH confinement,
+historical local checks; no new tests or remote checks in this documentation audit. Shell/Compose/command-double checks do not establish real SSH confinement,
 sudo authorization or live behavior by themselves. Setup/access and first live delivery now have
 separate operator/agent evidence as recorded above. Live rollback, full browser scenarios and DB
 restore remain unverified. No installation scripts or extra test suite are shipped in the repository.

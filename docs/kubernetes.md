@@ -5,7 +5,9 @@ The operator verified deployment of `bf34334ea1a938b9fdd97b06351f7c3c4682a806`,
 rollback to `24e961be4f6dcda077f9e27fd5ef7f046171c3e3`, and redeployment of
 `bf34334ea1a938b9fdd97b06351f7c3c4682a806`. Both manifest image references match
 that current deployed version, whose footer reads “NORTH TRADE · Edition 2”.
-These are operator-reported live results; the agent did not repeat the operations.
+These are the last operator-reported live results; no fresh cluster inspection or repeat
+operation was performed for this documentation audit. Newer documentation commits do not
+change the reported runtime version.
 
 ## Implementation and verified results
 

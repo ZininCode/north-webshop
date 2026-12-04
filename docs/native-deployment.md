@@ -2,14 +2,13 @@
 
 The simplified manual native route is accepted after Steps 1–6: installation, role confinement,
 live trial, previous-pair rollback and final operator protected-file/Google/frontend sign-off passed.
-Baseline 783546a / CI 46966168058 is active. Step 7 retirement is complete: obsolete local files
+Last verified baseline: 783546a / CI 46966168058. Step 7 retirement is complete: obsolete local files
 and the exclusive VPS helpers, legacy keys and sudo rule are removed and access/health verified.
-The [Step 7 record](#step-7-legacy-retirement--complete) owns scope and fresh evidence.
+The [Step 7 record](#step-7-legacy-retirement--complete) owns scope and dated evidence.
 Historical legacy runbooks remain for evidence only; do not invoke or reinstall their removed code.
-Docker deployment and GHCR remain separate. No new deployment/rollback, app restart, database
-restore or AWS change is part of retirement. The user separately accepted completion and authorized
-fast-forward integration into main. Main is the active development branch; feature/docker is retained.
-This source integration does not deploy or change the verified native baseline.
+Docker/Kubernetes delivery and GHCR publishing are separate completed tracks. Main is active;
+feature/docker is retained. No remote check or operation in this documentation audit.
+Source publication does not deploy or change the recorded native baseline.
 
 ## Architecture and scope
 
@@ -115,6 +114,9 @@ journalctl -u northtrade-release@FULL_SHA.service
 These are operator/admin diagnostics, not extra capabilities granted to deployment keys. Keep private
 journal output private. Successful backups do not establish restore-tested recovery. Application
 rollback cannot recover customer writes or reverse schema changes.
+
+<details>
+<summary>Completed Steps 1–7: installation, acceptance and retirement evidence (do not replay)</summary>
 
 ## Verified baseline — Step 1 complete
 
@@ -736,8 +738,10 @@ inspection was permission limited; this does not claim a complete host/schedule/
 Documentation validation passed: 163 local links/anchors, nine Bash blocks and git diff --check.
 
 The user accepted completion and approved fast-forward integration into main; active development
-continues on main and feature/docker is retained. Native commands/security boundaries are unchanged. Native CD/OIDC remain deferred. Next training:
-simple Docker CI/CD, then standard Kubernetes in a separate learning environment.
+continues on main and feature/docker is retained. Native commands/security boundaries are unchanged. Native CD/OIDC remain deferred. Docker delivery and Kubernetes training are now complete;
+see [current plan](devops-plan.md).
+
+</details>
 
 ## Historical VPS transition plan
 
@@ -766,13 +770,13 @@ The original staged gates below are historical; they are not instructions to rep
 5. **Deploy trial — complete.** The record above confirms CI 46494995206,
    trial 2b6783b, public asset/catalogue/OAuth checks and other-app isolation. Protected
    metadata and operator Google/basic UI verification passed. Step 5 is complete; do not rerun deployment.
-6. **Previous-pair rollback executed; final operator checks pending.** The record above confirms
+6. **Original gate: previous-pair rollback/sign-off (subsequently complete).** The record above confirms
    restored baseline artifact/HTTP checks. Complete the protected-file and browser sign-off. Never restore the database automatically.
    Migration/config/history changes block ordinary rollback; if encountered, stop for admin review.
    A failed pre-activation trial leaves the old route available. After activation, any fallback to the
    legacy framework must restore its expected layout/metadata under administrator review; do not
    simply rerun old helpers against the new release records.
-7. **Accept before retiring.** Only after confinement, deployment and real previous-pair rollback pass
+7. **Original acceptance/retirement gate (subsequently complete).** Only after confinement, deployment and real previous-pair rollback pass
    remotely, approve the new process as the routine route. Retire only old deployment access and
    exclusive code/tests in a separately reviewed cleanup; preserve historical runbooks/Git history,
    backups, small admin helpers and unrelated apps. The expected 864-line footprint/89.1% reduction
@@ -787,17 +791,18 @@ are part of this installation.
 ## Local verification and inventory
 
 Run `python3 -m unittest discover -s script/native/tests -p 'test_*.py' -v` and `bash -n` on each
-new shell file. Tests use disposable filesystem trees and synthetic JAR/tar fixtures; real hashing,
+retained shell file when those scripts change. Tests use disposable filesystem trees and synthetic JAR/tar fixtures; real hashing,
 archive checks, symlink activation and flock run locally. Only external service/privilege boundaries
 are doubled. A disposable helper copy substitutes paths, UID and privileged tool calls; production
 has no root-check bypass or environment-selectable deployment targets.
 
-19 focused tests pass: trusted CI selection, integrity, unsafe archives/inputs/permissions, lock
+Historical retirement validation: 19 focused tests passed: trusted CI selection, integrity, unsafe archives/inputs/permissions, lock
 exclusion, successful activation/rollback, failed-start recovery, migration/config/history guards,
 no-op integrity, frontend ordering/cache/invalidation/public verification and transport failures.
 They do not prove real SSH confinement, sudo/systemd execution, MySQL backups or AWS publication.
 Those are supported separately by the recorded VPS acceptance above. No app build/tests were rerun: app and CI
-source are unchanged. ShellCheck and sshd are unavailable locally; sshd -t remains a transition check.
+source are unchanged. ShellCheck/sshd were unavailable in that local run; live sshd validation passed separately
+during the completed transition. No new test or SSH check in this documentation audit.
 
 Exact physical line inventory and configuration-validation results are in
 [current status](implementation-status.md#simplified-native-deployment--local-replacement).

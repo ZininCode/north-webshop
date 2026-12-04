@@ -52,7 +52,7 @@ the downloaded manifests/checksums inspected locally. The first unified live dep
 completed with those release components; see [current status](implementation-status.md). No fresh
 GitHub query was made by the documentation review.
 
-The fresh `npm audit --json` reported 8 vulnerable packages: 2 low, 1 moderate and 5 high.
+The historical `npm audit --json` reported 8 vulnerable packages: 2 low, 1 moderate and 5 high.
 Affected packages: `@babel/core`, `baseline-browser-mapping`, `browserslist`, `esbuild`, `nanoid`,
 `postcss`, `source-map-js`, and `vite`. These are frontend build/development dependencies;
 exposure and compatible updates need assessment. No dependencies were upgraded in this CI task.
@@ -65,15 +65,20 @@ Action references: [checkout](https://github.com/actions/checkout),
 [setup-java](https://github.com/actions/setup-java), [setup-node](https://github.com/actions/setup-node),
 and [upload-artifact](https://github.com/actions/upload-artifact).
 
-## Next CI/CD work
+## Completed delivery integration
 
-ci.yml still has backend/frontend jobs only and is unchanged. The separate
-[Docker publishing workflow](docker-publishing.md) tests/builds/publishes GHCR images on
-main pushes, including documentation pushes. Deployment is separate: an operator invokes the
-[WSL launcher](docker-cd.md) with a selected SHA after verified setup. Main is the active
-development branch. Both workflows run on main pushes; PRs targeting main run native CI only.
+ci.yml has backend/frontend jobs only. The separate [publishing workflow](docker-publishing.md)
+tests/builds/publishes GHCR images on main pushes, including documentation-only pushes.
+PRs to main run CI only. Each workflow also supports manual dispatch; the publishing path's
+manual-dispatch acceptance has not been separately recorded. No Actions run was queried here.
 
-The [small manual native replacement](native-deployment.md) reuses the successful main CI artifacts
-through gh. Its focused operational tests are local evidence, not hosted CI jobs. Legacy phase-6
-plans are frozen reference material; native CD and AWS OIDC remain deferred; manual remote deployment/rollback acceptance has passed. Next training priorities are simple Docker delivery automation,
-then Kubernetes in a separate learning environment. See the [current plan](devops-plan.md).
+[Native delivery](native-deployment.md) uses successful CI artifacts through gh.
+[Docker delivery](docker-cd.md) and [Kubernetes delivery](kubernetes.md) reuse published image
+pairs through their WSL commands. Both are implemented and live-verified within their documented
+scopes, including Kubernetes new-version rollback/redeployment. Deployment is automated with
+manual triggering, not automatic on publication. No deployment SSH secrets or unattended job.
+
+Operational-script tests are local evidence, not hosted CI jobs. Legacy phase-6 plans are
+superseded/frozen; native Actions CD/AWS OIDC remain deferred. Browser scenario acceptance,
+Docker rollback and database restore/recovery remain separate from passing tests/builds.
+See [remaining scope](devops-plan.md#remaining-acceptance-and-deferred-scope).

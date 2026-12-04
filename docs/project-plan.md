@@ -1,157 +1,71 @@
 # Application and delivery plan
 
-Kubernetes training is complete: operator verified HTTPS/OAuth, frontend experiments,
-new-version deployment, rollback and redeployment. Current app version is
-bf34334ea1a938b9fdd97b06351f7c3c4682a806. [Routine launcher and limits](kubernetes.md)
-cover manually triggered delivery, single-node storage, backend Recreate and manual
-rollback. Existing workflows remain unchanged; older later-only planning is superseded.
+Reviewed 4 December 2026. [Current status](implementation-status.md) owns implementation
+and evidence; [DevOps plan](devops-plan.md) owns training phases; [changelog](changelog.md)
+preserves decisions. Plans authorize no external action.
 
-Updated 4 December 2026 from source, Git state and operator-reported Docker/native results. The older
-29 November assumption that staging/deployment did not exist is superseded. Current evidence is
-in [implementation status](implementation-status.md); chronology is in [changelog](changelog.md).
+## Goals and accepted architecture
 
-## Project goals
-
-Maintain North Trade as a modernized NZ webshop and a practical CI/CD learning project. Use one
-Java/Spring backend and one static React frontend, preserving working shop data while learning
-verified artifacts, private configuration, restricted deployment authorization, release activation,
-health verification and guarded recovery. The [DevOps plan](devops-plan.md) defines delivery phases
-1–6 for native/AWS delivery and the current Docker → GHCR/CI/CD → Kubernetes learning sequence. Do not scaffold the implemented app again.
-
-## Confirmed decisions
+North Trade modernizes the original NZ shop and demonstrates practical DevOps with one
+Spring backend, static React frontend and independent MySQL per environment. Preserve the
+recognizable design and transactional shopping behavior; do not scaffold again.
 
 | Area | Decision |
 | --- | --- |
-| Source | Private ZininCode/north-webshop; active development on main; feature/docker retained |
-| Backend | Java 21 / Spring Boot 3.5.16 / Gradle 8.14.4; executable JAR |
-| Frontend | React 19.2.6 / TypeScript 5.9.3 / Vite 7.3.3; Node 22.22.2/npm 10.9.7 |
-| Persistence | Dedicated MySQL; JPA/JDBC, Flyway schema evolution, Hibernate validation |
-| Configuration | Shared/local/google .properties; secrets outside Git and packaged resources |
-| Local execution | Backend 127.0.0.1:8090, Vite 127.0.0.1:3000; opt-in local,google profiles |
-| Docker environments | Completed: local loopback 3001 and remote loopback 8083 behind HTTPS Caddy; persistent independent MySQL volumes, health checks and Google OAuth |
-| Staging execution | Standalone JAR, Java 21/systemd, 127.0.0.1:8082, HTTPS Caddy/CloudFront |
-| Static staging | S3/CloudFront at https://trade.northgenetics.org with SPA routing |
-| Staging database | northtrade_staging, isolated from SNPVars; google profile plus explicit synthetic Flyway location |
-| Releases | Exact successful CI backend/frontend artifacts, commit/run/checksums; no rebuild during deployment |
-| Authorization | Separate upload/control roles and fixed root-owned helpers accepted; legacy key/sudo/helper retirement complete; fresh access and legacy-key denial verified |
+| Source | Private ZininCode/north-webshop; main active, feature/docker retained |
+| Backend | Java 21 / Spring Boot 3.5.16 / Gradle; executable JAR, .properties configuration |
+| Frontend | React/TypeScript/Vite, Node 22; static assets, clean paths/SPA fallback |
+| Data | MySQL 8, JPA/JDBC, Flyway; Hibernate validates, never ddl-auto=update |
+| Auth | Google-only OIDC, backend sessions/CSRF, customer/admin ownership boundaries |
+| Delivery | Separate native/AWS artifacts and Docker/Kubernetes GHCR images; manually triggered deployment |
 
-Version pins describe source, not a fresh support/security audit. Architecture remains Gradle/React/
-.properties; AngularJS/Maven suggestions are historical reference material.
+## Completed implementation
 
-## Implemented application and remaining acceptance
+Catalogue/search/categories/pagination, synthetic seed, Google accounts/profiles, browser
+cart, transactional checkout/history/cancellation, product/category/stock/order administration
+and DB-aware health are implemented. UI uses a Google sign-in dialog, modal product editing
+and dedicated admin pages. Current source includes footer “NORTH TRADE · Edition 2”.
 
-| Area | Implemented / evidence | Remaining acceptance |
-| --- | --- | --- |
-| Catalogue/design | Search, categories, pagination/details; 8 synthetic categories/14 products; operator reports staging catalogue working | Expanded mobile/keyboard/browser walkthrough |
-| Accounts/security | Google-only OIDC, profiles, sessions/CSRF, roles/ownership; local and staging Google login user-confirmed | Scenario-level session/logout/profile and multiple-customer browser checks |
-| Cart/orders | Browser cart; exact server totals/snapshots, transactional stock, idempotency, history/cancellation; automated correctness/concurrency checks | Full browser checkout/retry/cancellation journey |
-| Administration | Local product-list, Add product and Categories pages plus existing orders; modal product Edit; staging admin user-confirmed on the older deployed build | New-route refresh/keyboard, modal save/cancel/errors and CRUD/stale-stock/order walkthrough |
-| Health | Public GET /api/health, bounded MySQL readiness, minimal status JSON, no-store | Broader outage/watchdog/recovery exercises |
-| Delivery | CI builds/artifacts, accepted small manual native deployment and real trial/rollback | Legacy retirement complete; local WSL Docker delivery installed/live validated; native CD/OIDC deferred |
-
-A successful login or deployment does not establish every browser workflow passed. Preserve the
-[browser acceptance checklist](app-verification.md). Dependency vulnerabilities were deferred by the
-user while focusing on CI/CD; they remain unresolved, not an automatic blocker invented by this plan.
+Automated tests cover money/snapshots, atomicity/stock races, duplicate checkout, ownership,
+admin authorization, CSRF and stale stock. Broad runtime/Google reports exist; full browser
+scenario acceptance is tracked separately in [verification checklist](app-verification.md).
 
 ## Shop invariants
 
-Public browsing does not require login. Verified Google issuer/subject identifies customers; new
-accounts receive customer role. Existing admin elevation was explicitly authorized, not inferred
-from email. Database roles and server-derived ownership guard all customer/admin actions. Keep
-HttpOnly/SameSite cookies, staging Secure cookies, CSRF, same-origin API and forwarded-header rules.
+- Google issuer/subject identifies customers; new accounts are customers. Admin bootstrap needs
+  one explicitly identified account, never an inferred email role or automatic promotion.
+- Browser supplies IDs/quantities/delivery details, never authoritative prices, totals or roles.
+  BigDecimal/DECIMAL NZD, immutable snapshots, atomic sorted stock locks and customer-scoped
+  request-key uniqueness protect checkout. Cancellation restores stock once.
+- PLACED may become SHIPPED/CANCELLED; referenced products/categories cannot be deleted.
+  Stock edits reject stale expectedStock. Cart is origin-local, up to 50 products, quantities 1–99.
+- Flyway seed preserves accounts/orders/existing stock; tests own disposable databases.
+  Profiles and private configuration must target the intended environment.
 
-The browser supplies IDs/quantities and delivery details, never authoritative prices/totals/roles.
-Use BigDecimal/DECIMAL NZD, immutable order-line/delivery snapshots, atomic stock deduction, sorted
-product locks and per-customer request-key uniqueness. Same request/payload retries reuse orders;
-conflicting payloads fail. PLACED may become SHIPPED/CANCELLED; cancellation restores stock once.
-Referenced categories/products cannot be deleted. Admin stock edits reject stale original quantities.
+## Completed delivery tracks
 
-Cart persistence remains browser/origin-local, up to 50 distinct products and quantity 1–99.
-Keep synthetic seed repeatable without resetting accounts, orders or existing stock. Local execution
-and remote deployment use the same application; do not enable unrelated local settings on staging.
+| Track | Implementation / verified scope | Canonical guide |
+| --- | --- | --- |
+| Native/AWS | CI artifact pair, restricted SFTP/systemd, S3/CloudFront; real trial/previous-pair rollback and legacy retirement Steps 1–7 passed | [Native](native-deployment.md) |
+| Docker | Local/remote Compose, private independent MySQL volumes, OAuth/HTTPS; restricted WSL launcher delivery and MySQL preservation passed | [Docker CD](docker-cd.md) |
+| Kubernetes | Single-node kubeadm, ConfigMaps/Secrets/Services, MySQL static PV; three frontend replicas, self-healing, rolling updates, image deployment/rollback/redeployment passed | [Kubernetes](kubernetes.md) |
+| GitHub Actions/GHCR | Test/build artifacts and full-SHA linux/amd64 image publishing on main; no deployment job | [CI](ci.md), [publishing](docker-publishing.md) |
 
-## Current delivery architecture
+Last reported runtimes are native 783546a, Docker 24e961b and Kubernetes bf34334e.
+Training is complete. Native/Docker/Kubernetes are independent environments, not migrations
+of one shared database. Routine commands preserve runtime configuration and data.
 
-Docker (completed; URLs and project/volume names are in [README](../README.md#local-docker-compose-optional)):
+## Remaining acceptance and deferred work
 
-```text
-Local browser HTTP :3001 -> Nginx/React -> Spring backend -> Docker MySQL/named volume
-Remote browser HTTPS docker-trade.northgenetics.org -> Caddy -> 127.0.0.1:8083
-    -> Docker Nginx/React -> Spring backend -> separate Docker MySQL/named volume
-```
+- Complete unchecked shopping/admin/session/mobile/accessibility browser scenarios.
+- Validate Docker rollback and DB/reboot/recovery drills; backup automation/retention/off-server
+  copies and monitoring/alerting remain outside completed training.
+- Reassess historical dependency advisories; no security fix is implied by passing CI.
+- Clarify inventory restore/stock-100 target before changing data.
+- Native Actions CD/AWS OIDC, unattended CD and other platforms remain deferred decisions.
 
-Only Docker Nginx is published. CI publishes public GHCR app images; routine deployment uses the
-local WSL launcher and installed restricted helper. [The manual guide](docker-remote-deployment.md)
-retains initial environment/OAuth and historical image-transfer setup.
-Docker delivery: operator verifies successful main Actions publication/SHA in browser -> WSL
-launcher checks both public SHA tags -> local pinned SSH -> root-owned helper -> Compose backend/
-frontend update and health checks. No Docker gh login/API requirement. GitHub publishes only, with no deployment SSH secrets.
-It reuses the installed root-owned Compose/Nginx files and private environment; configuration updates
-remain administrator maintenance. [Setup, permission boundaries and rollback](docker-cd.md).
-Setup/access is complete; first live delivery at 24e961b and health checks passed per operator.
-MySQL volume, native apps and AWS remain outside the helper.
-
-Existing native/AWS staging remains:
-
-```text
-Browser -> CloudFront -> S3 static React / SPA routes
-                    -> uncached API/OAuth/login routes -> HTTPS Caddy -> systemd JAR -> MySQL
-```
-
-Staging is running independently of Docker and North Genetics. Full production release/promotion
-is not claimed. The accepted manual delivery architecture is:
-
-```text
-Explicit successful main CI -> gh -> retained backend/frontend artifact pair
-  backend -> restricted SFTP inbox -> fixed systemd job -> versioned JAR/current symlink
-  frontend -> AWS CLI -> S3 assets then HTML -> CloudFront invalidation/public verification
-```
-
-Runtime credentials stay outside routine delivery. Backend activation retains a protected backup;
-code-only rollback requires unchanged packaged SQL, environment and Flyway history. No custom
-cross-system transaction or automatic DB restore. [Current operating guide](native-deployment.md).
-Legacy protocols/configuration transactions/recovery utilities are historical and removed locally.
-
-## Latest frontend implementation
-
-Shared light-grey buttons and smaller responsive page titles are implemented. Profile and product
-row actions align. Google-only account dialog/popup and centered product-edit modal reuse existing
-backend auth/CRUD semantics. Admin Add product, Categories and Manage orders are ordinary links to
-separate routes; the old inline Add/category blocks and scroll-to-edit workaround are superseded.
-Latest local run:31 frontend tests and TypeScript/Vite build passed. No backend/dependency changes,
-new CI release or deployment is claimed. Manual acceptance remains in app-verification.md.
-
-## Native acceptance and legacy retirement
-
-Steps 1–6 passed, including live role confinement, trial 2b6783b, rollback to baseline 783546a /
-CI 46966168058 and operator protected-file/Google/frontend verification. Step 7 is complete:
-58 obsolete local files and exclusive installed legacy helpers/keys/sudo rule removed. Operator
-privileged output plus agent fresh access/key-denial/health checks passed. Preserve releases/backups/state/credentials and all applications. Exact scope,
-limits and evidence are in the [native guide](native-deployment.md#step-7-legacy-retirement--complete).
-Source/test/config footprint falls from 8,711 to 883 physical lines; the retained env example adds
-19 lines to the earlier 864 estimate. Native Actions CD/OIDC remain deferred. The user accepted
-completion; retirement was published in ff6ed01. Active development and CI/GHCR publishing now
-target main; feature/docker is retained. The approved integration uses fast-forward only and does
-not deploy the application. Inspect Git log/upstream and Actions for publication state.
-
-## Next goals and scope
-
-1. GHCR publishing is implemented for main pushes; earlier feature run 47317800674 was agent-verified
-   successful. Inspect the main run for each published commit. See [publishing instructions](docker-publishing.md).
-2. Use the accepted single-command Docker delivery for future approved releases; keep rollback/
-   restore/browser acceptance separate. No GitHub deployment job or key setup is needed.
-3. Kubernetes training is complete, including deployment, rollback and redeployment.
-4. Preserve completed legacy retirement, verified access/health and the accepted
-   native route and historical evidence. See the
-   [audit and strategy](devops-plan.md#native-deployment-complexity-audit-and-freeze) and
-   [engineering principles](../AGENTS.md#engineering-principles).
-5. Keep browser, backup/restore and monitoring acceptance distinct from successful deployment;
-   revisit deferred dependencies separately. Plans do not authorize remote changes.
-
-Both Docker/OAuth deployments and both existing native remote applications are operator-confirmed
-working. Preserve all environments and SNPVars' read-only boundary. No real payments, password
-registration/reset, support mailboxes, exports, visitor tracking, genetics/AI features, queues or
-microservices. Terraform and additional CI platforms remain separate decisions.
-
-Inventory follow-up: restoring deleted samples and setting every stock value to100 remains pending
-confirmation of local versus staging target. Preserve existing catalogue/account/order data meanwhile.
+Use the accepted routes for future approved releases; do not expand the retired native
+framework. [Complexity audit and freeze](devops-plan.md#native-deployment-complexity-audit-and-freeze)
+remain binding. No payment gateway, passwords/reset, support mailboxes, exports, visitor
+tracking, genetics/AI functions, queues or microservices are planned. Broader production
+readiness is not established by completing deployment training.
