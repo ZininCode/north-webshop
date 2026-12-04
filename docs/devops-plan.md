@@ -21,8 +21,9 @@ apps. [Current evidence](implementation-status.md#simplified-native-deployment--
 records exact measurements: 8,711 → 883 script/test/config lines, including Python 7,429 → 490 and
 Shell 1,190 → 306. The preserved env example explains the 19-line difference from the earlier estimate.
 
-The user accepted completion and authorized final Git review/commit/push to feature/docker.
-No new deployment/rollback, app restart, database/AWS change or main merge is authorized.
+The user accepted completion and approved fast-forward integration into main. Main is the active
+development branch; feature/docker remains retained. No deployment/rollback, app restart or
+database/AWS change is authorized by this source integration.
 Fresh administrator/new-role access, legacy-key denial and health passed after cleanup.
 Use standard tools and retained tests. Do not expand the native framework or add recovery scripts.
 
@@ -31,16 +32,15 @@ Use standard tools and retained tests. Do not expand the native framework or add
 | Step | State / next outcome |
 | --- | --- |
 | Local and remote Docker Compose | Completed: Google OAuth, remote HTTPS, persistent MySQL volumes and health checks; runtime operation confirmed by the operator |
-| GHCR | feature/docker push-triggered workflow implemented: tested backend/remote frontend, SHA tags and job-scoped package write; operator reports publication succeeded on attempt two after temporary Maven Central rate limiting |
-| Automated Docker CI/CD | Tests/build/publish run automatically on feature/docker pushes; simple Compose-based VPS deployment is next, subject to separate review/authorization |
+| GHCR | main push-triggered workflow implemented: tested backend/remote frontend, SHA tags and job-scoped package write; operator reports publication succeeded on attempt two after temporary Maven Central rate limiting |
+| Automated Docker CI/CD | Tests/build/publish run automatically on main pushes; simple Compose-based VPS deployment is next, subject to separate review/authorization |
 | Kubernetes | Later, after Docker CI/CD: learn workloads, services/ingress, configuration/secrets and persistent storage in a separate learning environment |
 
-[GHCR workflow/setup](docker-publishing.md) uses feature/docker pushes, so no main merge or default-
-branch registration is required to start it. Optional manual dispatch retains GitHub's default-
-branch requirement. All jobs guard the feature/docker ref; native CI is unchanged. Record the
-live-run results separately from passing local validation. The operator reports successful GHCR
-publication on the second attempt after temporary Maven Central rate limiting. No run URL, source
-SHA or digests were supplied for independent inspection; optional manual dispatch remains unverified.
+[GHCR workflow/setup](docker-publishing.md) uses main pushes; all three jobs guard refs/heads/main
+and push/workflow_dispatch events. Native CI remains unchanged and runs on main pushes/PRs. The
+retained feature/docker branch no longer publishes. Earlier feature run 47317800674 for ff6ed01
+was independently inspected as successful; main publication requires its own successful run. Manual
+dispatch can select main once the workflow is on default main; that path remains separately unverified.
 The publishing guide owns image names, tagging and publishing instructions. Keep runtime secrets
 out of images/registry/Git and preserve database volumes. Current architecture/URLs and manual
 commands are in [README](../README.md#local-docker-compose-optional) and

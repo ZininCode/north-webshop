@@ -44,14 +44,15 @@ removed. Operator terminal output confirms removal of /usr/local/libexec/northtr
 public-key files and /etc/sudoers.d/northtrade-deployment; SSH/sudo validation passed. Protected
 retirement backup: /var/backups/northtrade/legacy-retirement.sJA2XGk6. Step 7 is complete: agent fresh
 admin/new-role access, both legacy-key denials and all three app health/fingerprints passed; PIDs
-unchanged. Do not repeat cleanup. The user accepted completion and authorized commit/push of this
-transition to feature/docker; main merge remains unauthorized. Future publication needs new approval.
+unchanged. Do not repeat cleanup. The user accepted completion and approved fast-forward integration
+into main. Main is the active development branch; feature/docker is retained. Future publication
+needs current task authorization.
 Preserve all of script/native and the five useful top-level files listed in the Step 7 record.
 Preserve existing releases (including active /opt/northtrade/releases), backups/state, runtime
 credentials, administrator/new-role access and all running applications. Keep the two locked legacy
 accounts/homes and restrictive SSH block; do not reinstall their access. Legacy runbooks are history.
-Do not repeat deployments, rollback, restore dumps or add replacement scripts. The current
-feature/docker publication is approved; do not merge main or infer approval for later changes.
+Do not repeat deployments, rollback, restore dumps or add replacement scripts. The approved branch
+transition publishes source/images only; it does not authorize later deployment or infrastructure work.
 One operator/no concurrent publishers. Native CD/OIDC remain deferred; Docker CI/CD then Kubernetes
 remain the training direction. Earlier implementation publication does not authorize new Git writes.
 
@@ -74,8 +75,8 @@ browser cart, transactional checkout/orders/history/cancellation and admin manag
 React/TypeScript/Vite, Java21/Spring .properties/Gradle, standalone JAR, static frontend and Flyway;
 do not scaffold again. Full scenario-level browser acceptance remains distinct from broad user reports.
 
-CI exists at .github/workflows/ci.yml, with backend/frontend jobs only. Docker work is maintained
-on feature/docker for private ZininCode/north-webshop; inspect Git history/status/upstream for
+CI exists at .github/workflows/ci.yml, with backend/frontend jobs only. Active development is on
+main for private ZininCode/north-webshop; feature/docker is retained; inspect Git history/status/upstream for
 current publication state. Earlier operational/UI work is committed. Preserve the worktree. Historical
 commit/push requests do not authorize a new commit/push in a documentation-only task. Operational
 regressions are local tests, not yet hosted CI jobs.
@@ -86,16 +87,14 @@ or operational commands. The native replacement supersedes the custom framework.
 finish/abandon/repair/provisioning commands or regenerate keys. Historical test counts overlap; do
 not sum them or call them fresh runs. Deferred dependency vulnerabilities remain unresolved.
 
-Current GHCR work: .github/workflows/docker-publish.yml runs on feature/docker pushes plus
-optional workflow_dispatch. Every job requires that exact ref and an allowed event. Push execution
-needs no main merge/default-branch registration; optional manual dispatch retains that GitHub
-prerequisite. Native CI remains unchanged. Tests precede linux/amd64 backend/remote frontend builds;
-full SHA tags use built-in token with contents:read and publisher-only packages:write. The earlier
-feature/docker publication authorization applied to that completed task; future staging, commits
-and pushes require current user authorization. Inspect Git/upstream
-for source-publication state. The user reports GHCR publishing succeeded on its second attempt
-after temporary Maven Central rate limiting; this is operator evidence, not an agent-inspected run.
-Do not infer registry success from a source push. Setup/evidence: docs/docker-publishing.md and implementation status.
+Current GHCR work: .github/workflows/docker-publish.yml runs on main pushes plus optional
+workflow_dispatch. All three jobs require refs/heads/main and an allowed event. Main pushes also
+run unchanged native CI; feature/docker pushes no longer publish. Tests precede linux/amd64
+backend/remote frontend builds; full SHA tags use built-in token with contents:read and publisher-only
+packages:write. Earlier feature publishing run 47317800674 for ff6ed01 was agent-inspected successful.
+Inspect main Actions for the exact integration SHA/results; source push alone does not establish
+registry success. Main manual dispatch is available once the workflow is on default main and remains
+separately unverified. Setup/evidence: docs/docker-publishing.md and implementation status.
 Automatic VPS delivery and Kubernetes remain future steps; native/AWS phase 6 and further native framework development are frozen.
 
 Current state/evidence: docs/implementation-status.md; goals: docs/devops-plan.md and project-plan.md;

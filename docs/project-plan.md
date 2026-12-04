@@ -16,7 +16,7 @@ health verification and guarded recovery. The [DevOps plan](devops-plan.md) defi
 
 | Area | Decision |
 | --- | --- |
-| Source | Private ZininCode/north-webshop; Docker work on feature/docker, separate from main |
+| Source | Private ZininCode/north-webshop; active development on main; feature/docker retained |
 | Backend | Java 21 / Spring Boot 3.5.16 / Gradle 8.14.4; executable JAR |
 | Frontend | React 19.2.6 / TypeScript 5.9.3 / Vite 7.3.3; Node 22.22.2/npm 10.9.7 |
 | Persistence | Dedicated MySQL; JPA/JDBC, Flyway schema evolution, Hibernate validation |
@@ -115,13 +115,14 @@ privileged output plus agent fresh access/key-denial/health checks passed. Prese
 limits and evidence are in the [native guide](native-deployment.md#step-7-legacy-retirement--complete).
 Source/test/config footprint falls from 8,711 to 883 physical lines; the retained env example adds
 19 lines to the earlier 864 estimate. Native Actions CD/OIDC remain deferred. The user accepted
-completion and authorized final review/commit/push to feature/docker; main merge is unauthorized.
-Core implementation was published in a00ee19; inspect Git log/upstream for retirement publication.
+completion; retirement was published in ff6ed01. Active development and CI/GHCR publishing now
+target main; feature/docker is retained. The approved integration uses fast-forward only and does
+not deploy the application. Inspect Git log/upstream and Actions for publication state.
 
 ## Next goals and scope
 
-1. GHCR publishing is implemented and operator-reported successful on the second attempt after
-   temporary Maven Central rate limiting. See [publishing instructions](docker-publishing.md).
+1. GHCR publishing is implemented for main pushes; earlier feature run 47317800674 was agent-verified
+   successful. Inspect the main run for each published commit. See [publishing instructions](docker-publishing.md).
 2. Next design simple Docker CI/CD using standard Actions/Compose functionality, published image
    references, health checks and basic rollback; VPS automation is not implemented yet.
 3. Follow with standard Kubernetes in a separate learning environment after Docker CI/CD is reliable.

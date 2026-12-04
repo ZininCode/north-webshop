@@ -1,17 +1,19 @@
-# GHCR image publishing from feature/docker
+# GHCR image publishing from main
 
 [docker-publish.yml](../.github/workflows/docker-publish.yml) is separate from unchanged native
-[ci.yml](../.github/workflows/ci.yml). It runs on pushes to `feature/docker` and retains optional
-`workflow_dispatch`. Every job also requires `refs/heads/feature/docker` and one of those events.
+[ci.yml](../.github/workflows/ci.yml). It runs on pushes to `main` and retains optional
+`workflow_dispatch`. Every job also requires `refs/heads/main` and one of those events.
 Other branch/tag pushes and pull requests do not start publishing. Manual runs on another ref
-skip the jobs. No main merge or default-branch registration is needed for the push trigger.
+skip the jobs. Main is the active development branch; the retained feature/docker branch no longer
+triggers publishing. Main pushes run both native CI and this separate publishing workflow.
 There is no VPS deployment step. Git history/upstream tracking records workflow publication.
 
 | State | Evidence |
 | --- | --- |
 | Implemented | Local workflow, test gates, branch restrictions, SHA tags and remote frontend build configuration |
 | Validated locally | Workflow lint/model checks, tests/builds and image/configuration/credential checks; results in implementation status |
-| GitHub result (operator report) | Publishing succeeded on the second attempt after temporary Maven Central rate limiting; run metadata not independently inspected |
+| Earlier feature-branch result (agent-inspected) | [Run 47317800674](https://github.com/ZininCode/north-webshop/actions/runs/47317800674) succeeded for ff6ed01 before the main-only trigger change |
+| Current main result | Inspect the [main publishing runs](https://github.com/ZininCode/north-webshop/actions/workflows/docker-publish.yml?query=branch%3Amain) for the exact pushed commit and both image digests |
 
 ## What the workflow does
 
@@ -39,8 +41,8 @@ images on the VPS; the existing [manual deployment](docker-remote-deployment.md)
 
 ## GitHub setup and triggers
 
-Push the reviewed commit to `feature/docker` normally; this triggers tests, builds and GHCR
-publishing without merging into main. The workflow file comes from the pushed branch.
+Push the reviewed commit to `main` normally; this triggers tests, builds and GHCR
+publishing. The workflow file comes from the pushed main commit.
 [GitHub push-event documentation](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#push).
 Every later push to this branch repeats the pipeline, including documentation-only pushes.
 Only image publication is automatic; the VPS and running containers are never changed.
@@ -48,22 +50,20 @@ Only image publication is automatic; the VPS and running containers are never ch
 To inspect the resulting run, use GitHub's Actions tab or:
 
 ```sh
-gh run list --repo ZininCode/north-webshop --workflow docker-publish.yml --branch feature/docker
+gh run list --repo ZininCode/north-webshop --workflow docker-publish.yml --branch main
 ```
 
-Manual dispatch is retained as an optional future route. GitHub requires the workflow on the
-default branch before workflow_dispatch can be used, even with `--ref`. No such registration
-or main change is part of this task; it is unnecessary for branch pushes. If separately registered,
-choose **Actions → Publish Docker images → Run workflow → feature/docker**, or:
+Manual dispatch is also available once this workflow is present on the repository's default main
+branch. Select **Actions → Publish Docker images → Run workflow → main**, or:
 
 ```sh
-gh workflow run docker-publish.yml --repo ZininCode/north-webshop --ref feature/docker
+gh workflow run docker-publish.yml --repo ZininCode/north-webshop --ref main
 ```
 
 [GitHub manual workflow documentation](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
 
 For each publication selected for deployment, record the run URL, source SHA and both published image digests
-from a successful feature/docker run. Confirm backend, frontend and publish jobs actually ran,
+from a successful main run. Confirm backend, frontend and publish jobs actually ran,
 and both full-SHA tags exist in GHCR. A run whose jobs were skipped is not publication evidence.
 Keep live-run evidence separate from the local validation below; a successful Git push alone
 does not prove registry authentication or successful image publication.
@@ -98,7 +98,8 @@ Local validation uses actionlint plus workflow guard/permission/dependency and s
 checks, backend/frontend tests/builds, and local image builds with both remote and default Nginx
 configurations. Image inspection checks architecture, config contents/syntax and credential
 exclusion. Exact results are in [implementation status](implementation-status.md).
-The operator reports successful publication on attempt two after temporary Maven Central rate
-limiting; no run URL, SHA or digests were supplied for independent inspection. No retry mechanism
-or dependency change is implied by that report. The optional manual-dispatch path
-remains separately unverified. No VPS changes or deployment are authorized by this pipeline.
+The earlier feature-branch [run 47317800674](https://github.com/ZininCode/north-webshop/actions/runs/47317800674)
+was independently inspected as successful for ff6ed01. Current main publication must be checked
+against its own SHA and job results; historical success does not establish a newer run. The optional
+manual-dispatch path remains separately unverified. No VPS changes or deployment are authorized
+by this pipeline.

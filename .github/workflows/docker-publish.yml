@@ -2,7 +2,7 @@ name: Publish Docker images
 
 on:
   push:
-    branches: [feature/docker]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   backend:
     name: Backend tests
-    if: github.ref == 'refs/heads/feature/docker' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     defaults:
@@ -47,7 +47,7 @@ jobs:
 
   frontend:
     name: Frontend tests
-    if: github.ref == 'refs/heads/feature/docker' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     defaults:
@@ -73,7 +73,7 @@ jobs:
   publish:
     name: Build and publish linux/amd64 images
     needs: [backend, frontend]
-    if: github.ref == 'refs/heads/feature/docker' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:

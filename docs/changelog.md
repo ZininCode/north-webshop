@@ -1,5 +1,22 @@
 # Change history
 
+## Main development and publishing policy — 4 December 2026
+
+The user approved publishing a preparation commit on feature/docker, then fast-forwarding/pushing
+main and verifying CI/GHCR on main. Main is the active development branch; feature/docker is retained.
+Docker publishing changes only its push branch and all three exact-ref job guards from feature/docker
+to main. Native CI, permissions, test/build/publish commands and application source stay unchanged.
+Updated current branch/trigger notes in README, deployment guides, architecture/project/DevOps plans,
+implementation status, startup/agent guidance and handoff. Corrected README's stale pending-native-
+cutover paragraph; native Steps 1–7 remain accepted and complete. Historical records are unchanged.
+Earlier feature publishing run 47317800674 for ff6ed01 was independently inspected as successful.
+Main result evidence is the hosted run for the integration SHA, not the preparation branch push.
+Final local validation passed: actionlint 1.7.12 with ShellCheck disabled on both workflows,
+162 local documentation links/anchors, removed-script reference review, credential-pattern check
+and git diff --check. Application/operational tests were not rerun.
+No extra scripts/tests/refactoring or VPS/AWS deployment; no branch deletion. Git log/upstream and
+Actions own exact integration commit and publication results.
+
 ## Native transition accepted; final publication review — 4 December 2026
 
 The user accepted the native simplification and completed transition, and explicitly authorized

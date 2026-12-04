@@ -8,7 +8,8 @@ The [Step 7 record](#step-7-legacy-retirement--complete) owns scope and fresh ev
 Historical legacy runbooks remain for evidence only; do not invoke or reinstall their removed code.
 Docker deployment and GHCR remain separate. No new deployment/rollback, app restart, database
 restore or AWS change is part of retirement. The user separately accepted completion and authorized
-final Git review/commit/push to feature/docker; no main merge.
+fast-forward integration into main. Main is the active development branch; feature/docker is retained.
+This source integration does not deploy or change the verified native baseline.
 
 ## Architecture and scope
 
@@ -734,8 +735,8 @@ these independent post-cleanup checks complete Step 7. Earlier broad unprivilege
 inspection was permission limited; this does not claim a complete host/schedule/container audit.
 Documentation validation passed: 163 local links/anchors, nine Bash blocks and git diff --check.
 
-The user accepted completion and authorized final review/commit/push to feature/docker; main merge
-remains unauthorized. Native CD/OIDC remain deferred. Next training:
+The user accepted completion and approved fast-forward integration into main; active development
+continues on main and feature/docker is retained. Native commands/security boundaries are unchanged. Native CD/OIDC remain deferred. Next training:
 simple Docker CI/CD, then standard Kubernetes in a separate learning environment.
 
 ## Historical VPS transition plan

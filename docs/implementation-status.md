@@ -26,8 +26,8 @@ The 58 obsolete top-level legacy files have been removed; retained files are all
 check-local.sh, grant-staging-admin.sh, grant_staging_admin.py, test_staging_admin.py and
 staging.env.example. Releases, artifacts/ZIP pairs, protected backups/state, runtime credentials,
 new deployment units/roles and historical runbooks are preserved. The user accepted completion and
-authorized final review/commit/push to feature/docker; inspect Git log/upstream for publication state.
-No main merge or further deployment is authorized.
+approved fast-forward integration into main. Main is the active development branch; feature/docker
+is retained. Retirement was published in ff6ed01. No further deployment is authorized.
 
 ### Measured retirement reduction — 4 December 2026
 
@@ -68,10 +68,10 @@ Documentation checks passed: 163 local links/anchors, nine native-guide Bash blo
 `git diff --check`. No deleted source references remain in current instructions; historical commands
 are clearly marked/collapsed.
 
-## GHCR workflow — feature/docker push trigger
+## GHCR workflow — main push trigger
 
-`.github/workflows/docker-publish.yml` runs on pushes to feature/docker and retains optional
-workflow_dispatch. Every job guards the exact feature/docker ref and accepts only those events. Separate backend/frontend test jobs reuse the native CI's pinned
+`.github/workflows/docker-publish.yml` runs on pushes to main and retains optional
+workflow_dispatch. Every job guards refs/heads/main and accepts only those events. Separate backend/frontend test jobs reuse the native CI's pinned
 setup actions, runtime versions and test/build commands; native `ci.yml` is byte-for-byte unchanged.
 Only the publishing job has packages:write, alongside contents:read. It builds linux/amd64 images
 with full commit-SHA tags, source/revision labels and a digest summary for the
@@ -90,13 +90,21 @@ Local validation from the preceding GHCR implementation task on 3 December 2026 
 | Docker builds for backend, remote frontend and default local frontend | Passed for linux/amd64; app build layers reused cache |
 | Image inspection | Remote/default Nginx files match source, remote syntax passed; app JAR/static assets/metadata contain no private files or known local credential literals |
 
-**GitHub result — operator-reported:** publishing succeeded on the second attempt after a temporary
-Maven Central rate-limiting error on the first attempt. No run URL, source SHA or digests were
-provided for agent inspection; this records the user's runtime report, not a new Actions check.
-The branch-specific push trigger needs no main merge; optional manual dispatch still requires
-registration on the default branch and remains separately unverified. Trigger/ref-matrix checks
-and actionlint passed during the earlier trigger follow-up; application/image checks above were
-not rerun. No automatic VPS deployment exists; native CI is unchanged.
+**Earlier hosted result — agent-inspected:** feature-branch publishing
+[run 47317800674](https://github.com/ZininCode/north-webshop/actions/runs/47317800674) completed
+successfully for ff6ed01. The main-only trigger and all three ref guards were changed together for
+the branch transition. Main pushes run native CI plus Docker tests/build/publication; feature pushes
+no longer start either workflow. No automatic VPS deployment exists. Inspect the
+[main CI runs](https://github.com/ZininCode/north-webshop/actions/workflows/ci.yml?query=branch%3Amain)
+and [main publishing runs](https://github.com/ZininCode/north-webshop/actions/workflows/docker-publish.yml?query=branch%3Amain)
+for the exact integration commit and published image references. Manual dispatch on main becomes
+available on default main, but remains separately unverified. Earlier local test counts above were
+not rerun for this workflow/documentation-only transition.
+
+Main-transition local validation: actionlint 1.7.12 (ShellCheck unavailable) passed on both workflows;
+162 local documentation links/anchors, removed-script reference checks, credential-pattern review
+and git diff --check passed. Only four branch/ref substitutions changed workflow behavior; no
+application/operational test reruns or script changes.
 
 See [GHCR setup](docker-publishing.md) for triggering and package settings.
 
@@ -115,11 +123,11 @@ and silent OAuth-input procedures. Images are delivered manually; private env fi
 and credentials are excluded from Git/images/transfers. Fresh templates leave Google disabled;
 working private configurations enable it without changing the persistent catalogue seed settings.
 
-Docker work is on `feature/docker`; use Git history and upstream tracking for publication state.
+Active development is on `main`; `feature/docker` is retained. Use Git history/upstream for publication state.
 The reviewed Docker change does not alter native application source/configuration, migrations,
 deployment scripts, dependencies or `.github/workflows/ci.yml`. CI still has backend/frontend
 jobs for native artifacts, with main-push, pull-request-to-main and manual triggers. The new
-GHCR workflow runs on feature/docker pushes as recorded above; automatic VPS deployment and Kubernetes
+GHCR workflow runs on main pushes as recorded above; automatic VPS deployment and Kubernetes
 remain future steps. Native/AWS phase 6 is documented separately. See [training plan](devops-plan.md).
 
 ## Earlier Docker review
@@ -158,8 +166,8 @@ local-vs-staging clarification; no stock or product data was changed by the agen
 
 ## Current goals
 
-1. Keep the accepted manual native route and completed retirement intact. The current feature/docker
-   publication is approved; main merge needs separate approval. No native deployment/cleanup is pending.
+1. Continue development on main; retain the accepted manual native route and completed retirement.
+   No native deployment/cleanup is pending. Source integration does not deploy to VPS/AWS.
 2. Continue simple Docker CI/CD, then Kubernetes in a separate learning environment.
 3. Keep broader browser/recovery acceptance distinct from successful deployment and basic UI checks.
 4. Revisit deferred dependency findings separately; no security fix or restore-readiness is claimed.

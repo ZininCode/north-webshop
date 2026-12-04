@@ -14,8 +14,8 @@ public keys and legacy sudo rule removed. Operator output confirms SSH/sudo chec
 PIDs. Agent fresh admin/new-role access, both legacy-key denials and all three app health/page
 fingerprint checks passed. Retirement backup: /var/backups/northtrade/legacy-retirement.sJA2XGk6. The
 [Step 7 record](native-deployment.md#step-7-legacy-retirement--complete) owns paths/evidence.
-Do not rerun completed acceptance operations. The user accepted completion and authorized final
-review/commit/push to feature/docker. Inspect Git log/upstream for publication state; no main merge.
+Do not rerun completed acceptance operations. Active development is on main after the approved
+fast-forward integration; feature/docker is retained. Inspect Git log/upstream for publication state.
 
 Keep script/native and the five useful top-level files, all releases/backups/state/artifacts,
 runtime credentials, admin/new-role access and every running app. Locked legacy accounts/homes and
@@ -28,8 +28,8 @@ North Trade catalogue, Google/customer/admin, cart and transactional orders alre
 React/TypeScript/Vite, Java21/Spring .properties/Gradle/MySQL remain accepted; do not scaffold again.
 CI builds separate artifacts. No kernel/reboot/service maintenance is authorized.
 
-The GHCR workflow runs on feature/docker pushes; the operator reports success on the second
-attempt after temporary Maven Central rate limiting. See [setup/evidence](docker-publishing.md).
+The GHCR workflow runs on main pushes; earlier feature run 47317800674 for ff6ed01 was agent-verified
+successful. Check main Actions for the exact integration commit. See [setup/evidence](docker-publishing.md).
 Native CI is unchanged. Simple Docker deployment automation, then standard Kubernetes, are next.
 Further native framework development is frozen; preserve its code, tests and guides. See
 [training plan](devops-plan.md). Keep broader browser/recovery acceptance distinct from deployment.
@@ -41,7 +41,8 @@ docker-trade.northgenetics.org through Caddy to 127.0.0.1:8083. Both use indepen
 MySQL volumes. The operator confirms both Docker/OAuth deployments and both existing native remote
 applications work. See the [manual Docker guide](docker-remote-deployment.md). Private env files,
 image archives/checksums and database exports remain ignored. The publishing workflow is separate;
-no VPS delivery automation exists. Feature/docker pushes trigger image publishing, not VPS delivery.
+no VPS delivery automation exists. Main pushes trigger image publishing, not VPS delivery;
+feature/docker is retained and no longer publishes.
 Historical publication approval does not authorize new Git writes in baseline documentation upkeep.
 
 ## Latest local UI state
@@ -59,11 +60,11 @@ change is authorized by guessing local/staging.
 
 Work in /home/q/app/webshopnew; temporary work may use /tmp. Inspect effective session permissions,
 current Git status and source before edits. Earlier approvals do not authorize unrelated operations.
-Docker work is on feature/docker; inspect Git log/status/upstream for the publication state.
+Active development is on main; inspect Git log/status/upstream for publication state.
 The prior Docker commit is published; inspect Git log/status/upstream for GHCR source publication.
 Steps 1–7 are complete; operator removal evidence and independent post-cleanup access/health
-verification passed. The current feature/docker commit/push is approved. Main merge, deployments,
-AWS/database changes and app restarts remain unauthorized. Preserve administrator and new deployment access.
+verification passed. The user approved fast-forward integration into main and main-only publishing.
+Further deployments, AWS/database changes and app restarts remain unauthorized. Preserve administrator and new deployment access.
 Future tasks require their own authorization; plans do not grant external-write permissions.
 User-supplied operator execution is evidence, not an instruction to repeat it.
 

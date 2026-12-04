@@ -15,7 +15,7 @@ Backend JAR and static frontend output are separate artifacts.
 
 Repository: [ZininCode/north-webshop](https://github.com/ZininCode/north-webshop), created private
 by the user. The first source commit (`ba7c9c1`) was pushed successfully to `main`; SSH origin
-is configured. Docker work is maintained on `feature/docker`, separately from `main`.
+is configured. Active development is on `main`; `feature/docker` is retained as a historical branch.
 GitHub Actions CI is configured in [.github/workflows/ci.yml](.github/workflows/ci.yml);
 see [CI checks and artifacts](docs/ci.md). No automated deployment is configured. SNPVars remains an independent read-only reference.
 
@@ -187,8 +187,7 @@ The [manual deployment guide](docs/docker-remote-deployment.md) covers the expli
 build/save/SSH/load commands and secure OAuth input. Remote images are built locally for
 `linux/amd64` and loaded on the VPS under `/opt/northtrade-docker`; that remains the current
 deployment path. A separate [GHCR publishing workflow](docs/docker-publishing.md) runs on pushes
-to `feature/docker`; the operator reports successful publication on the second attempt after
-temporary Maven Central rate limiting. No automatic
+to `main`; run status and image references are recorded by GitHub Actions. No automatic
 VPS deployment exists. The private `.env.remote` uses separate remote credentials.
 Set `REMOTE_SPRING_PROFILES_ACTIVE=google` for remote login; the synthetic catalogue configuration
 is independent of that profile. Remote Nginx forwards HTTPS metadata and session cookies are Secure.
@@ -199,15 +198,15 @@ existing non-Docker remote applications. These are operator-reported results. Na
 existing databases, the native/AWS deployment flow and its CI workflow remain separate and unchanged.
 
 The new `docker-publish.yml` runs tests then builds/publishes `linux/amd64` backend and remote
-frontend images with full commit-SHA tags on pushes to `feature/docker`, without a main merge.
+frontend images with full commit-SHA tags on pushes to `main`.
 [GitHub setup](docs/docker-publishing.md#github-setup-and-triggers) covers package permissions and
 optional manual dispatch. No PAT/runtime credentials are needed in Actions. Select images from a
 successful run and retain their SHA/digests; VPS deployment automation and Kubernetes remain future work.
 
 This small webshop and practical DevOps training project favors standard platform tools and
 focused tests. The native deployment complexity audit led to a freeze on further framework
-development; existing code and operating guides are preserved while the approved small manual
-native replacement is prepared for separate cutover approval. Next: simple Docker CI/CD, then
+development. The simplified manual native route is accepted, Steps 1–7 are complete, and exclusive
+legacy tooling/access is retired; historical runbooks remain for evidence. Next: simple Docker CI/CD, then
 standard Kubernetes implementations, preserving isolation, health checks and basic rollback.
 See the [engineering principles](AGENTS.md#engineering-principles) and
 [audit and training plan](docs/devops-plan.md#native-deployment-complexity-audit-and-freeze).

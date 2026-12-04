@@ -1,5 +1,16 @@
 # Session handoff — 4 December 2026
 
+## Active development on main
+
+The approved integration uses a fast-forward from the reviewed feature/docker history. Main is the
+active development branch; feature/docker is retained, not deleted. The Docker publisher now accepts
+main pushes/manual dispatch only, including all three job guards; native ci.yml is unchanged.
+Main pushes run CI plus GHCR publication, never VPS/AWS deployment. Inspect Git log/upstream and
+the [main CI](https://github.com/ZininCode/north-webshop/actions/workflows/ci.yml?query=branch%3Amain)
+and [publishing runs](https://github.com/ZininCode/north-webshop/actions/workflows/docker-publish.yml?query=branch%3Amain)
+for the exact integration commit and results. The preparation push to feature/docker starts no
+workflows under the new main-only policy. No new scripts/tests/refactoring or app changes.
+
 ## Native retirement — Steps 1–7 complete
 
 Baseline 783546a / CI 46966168058 remains active after the successful real trial and rollback.
@@ -33,9 +44,9 @@ write was repeated. Docs: 163 local links/anchors, nine Bash blocks and whitespa
 
 Preserve all releases, especially active /opt/northtrade/releases/783546a..., both artifact pairs/ZIPs,
 protected backups/state, credentials, admin/new-role access and all running apps. Historical runbooks
-are marked and collapsed; current docs use native-deployment.md. The user accepted completion and
-authorized final review/commit/push to feature/docker. Inspect Git log/upstream for publication state;
-main merge and further changes remain unauthorized.
+are marked and collapsed; current docs use native-deployment.md. The user accepted completion;
+retirement was published in ff6ed01. The subsequent approved main integration changes source
+publication policy only; no further deployment, cleanup or infrastructure change is authorized.
 Native CD/OIDC remain deferred; Docker CI/CD then Kubernetes remain the next learning steps.
 
 ## Completed Docker work
@@ -53,14 +64,12 @@ uses HTTPS docker-trade.northgenetics.org through Caddy to loopback 8083. Backen
 
 ## GHCR status and engineering direction
 
-The [GHCR workflow](docker-publishing.md), published in `0200cfb`, runs tests and builds/publishes
-linux/amd64 backend/remote frontend images on feature/docker pushes, with full-SHA tags and
-publisher-only package-write permission. Native CI and local frontend defaults are unchanged.
-The operator reports publication succeeded on the second attempt after temporary Maven Central
-rate limiting. No run URL/SHA/digests were supplied for agent inspection. Optional manual dispatch
-remains separately unverified; its default-branch prerequisite does not apply to push execution.
-The publishing guide owns names, tagging, triggers and commands; historical local checks are in
-[implementation status](implementation-status.md), historical GHCR checks, separate from the new native tests above.
+The [GHCR workflow](docker-publishing.md) runs tests/builds/publishes linux/amd64 backend/remote
+frontend images on main pushes, with full-SHA tags and publisher-only package-write permission.
+Native CI and frontend defaults are unchanged. Earlier feature publishing run 47317800674 for
+ff6ed01 was agent-inspected as successful. The main integration needs its own hosted results, linked
+above; optional manual dispatch remains separately unverified. Historical local test evidence stays
+in implementation status/changelog and is not a new run for this branch transition.
 
 The read-only audit found native tooling disproportionate to this project. Further conventional
 framework development remains frozen; Step 7 retired its exclusive code/tests/access. Preserve
@@ -94,4 +103,5 @@ and Flyway. No scaffolding or schema reset. Tests use disposable databases, neve
 Keep .env/.env.remote, private Google configuration, credentials, database data, image archives,
 checksums and build outputs out of Git. The two environment examples are secret-free.
 SNPVars remains read-only. Step 7 cleanup is complete; further VPS mutations require new authorization; no native MySQL, Caddy, DNS, AWS or hosted
-GitHub settings changes are authorized. This replacement adds no workflow changes; native ci.yml and Docker publishing remain unchanged. The source of truth for chronology is [changelog](changelog.md).
+GitHub settings changes are authorized. Native ci.yml remains unchanged; only the Docker publisher branch trigger/ref guards changed for
+the main transition. The source of truth for chronology is [changelog](changelog.md).

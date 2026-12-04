@@ -66,7 +66,8 @@ and [upload-artifact](https://github.com/actions/upload-artifact).
 
 ci.yml still has backend/frontend jobs only and is unchanged. The separate
 [Docker publishing workflow](docker-publishing.md) tests/builds/publishes GHCR images on
-feature/docker pushes, including documentation pushes; it never deploys to the VPS.
+main pushes, including documentation pushes; it never deploys to the VPS. Main is the active
+development branch. Both workflows run on main pushes; PRs targeting main run native CI only.
 
 The [small manual native replacement](native-deployment.md) reuses the successful main CI artifacts
 through gh. Its focused operational tests are local evidence, not hosted CI jobs. Legacy phase-6
