@@ -16,10 +16,11 @@ are needed. The workflow tests/builds; it does not deploy.
 
 Jobs have timeouts, repository permissions are `contents: read`, checkout does not persist Git
 credentials, and actions are pinned to verified commit SHAs. Gradle and npm dependencies are cached.
-Newer runs for the same ref cancel obsolete runs. Pull requests use `pull_request`, not privileged
+Newer pull request runs for the same ref cancel obsolete ones; main runs are never cancelled, so
+image publication is not interrupted. Pull requests use `pull_request`, not privileged
 `pull_request_target`. This CI workflow itself contains no VPS deployment steps or AWS OIDC setup. Restricted deployment
 identities exist for manual native staging. Docker delivery is initiated from the installed, live-validated
-[local WSL launcher](docker-cd.md#routine-single-command-deployment). Both GitHub workflows are unchanged; no Actions
+[local WSL launcher](docker-cd.md#routine-single-command-deployment). No Actions
 deployment job or deployment SSH secrets are used. Docker delivery does not require gh API/login;
 the operator verifies the publishing run/SHA in the browser and the launcher checks public tags.
 
@@ -67,10 +68,12 @@ and [upload-artifact](https://github.com/actions/upload-artifact).
 
 ## Completed delivery integration
 
-ci.yml has backend/frontend jobs only. The separate [publishing workflow](docker-publishing.md)
-tests/builds/publishes GHCR images on main pushes, including documentation-only pushes.
-PRs to main run CI only. Each workflow also supports manual dispatch; the publishing path's
-manual-dispatch acceptance has not been separately recorded. No Actions run was queried here.
+ci.yml has backend and frontend test/build jobs and a [publish job](docker-publishing.md) that
+builds and pushes GHCR images after both pass, on main pushes (including documentation-only
+pushes) and manual main runs. PRs to main skip publishing. Because the publish job is part of the
+run, a main run whose publication fails is not successful, and the native artifact script, which
+requires a successful ci.yml run, will not use it. No Actions run of the merged workflow has been
+queried here.
 
 [Native delivery](native-deployment.md) uses successful CI artifacts through gh.
 [Docker delivery](docker-cd.md) and [Kubernetes delivery](kubernetes.md) reuse published image

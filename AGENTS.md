@@ -42,7 +42,8 @@ work. On 7 December 2026 the user authorized the backend restructure in [the
 plan](docs/backend-restructure-plan.md); it is committed on local branch `refactor/layered-backend`;
 the user-requested Spring Boot 4.2.0 upgrade and small backend fixes continue on local
 `upgrade/spring-boot-4`; the user-approved frontend restructure (React Router, Vitest, ESLint,
-Prettier) continues on local `refactor/frontend-structure`. None is pushed, merged or deployed.
+Prettier) and the user-requested merge of image publishing into ci.yml continue on local
+`refactor/frontend-structure`. None is pushed, merged or deployed.
 Merging, pushing and deployment need a new explicit request. Other
 code/configuration/script/workflow edits and remote deployment are not authorized. Earlier Git or
 runtime approvals do not authorize a new action. Main is active; feature/docker is retained. Backend

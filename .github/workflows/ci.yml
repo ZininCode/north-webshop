@@ -12,7 +12,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Never cancel a main run part-way through publishing images.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   backend:
@@ -112,3 +113,61 @@ jobs:
             frontend/SHA256SUMS
           retention-days: 7
           if-no-files-found: error
+
+  publish:
+    name: Build and publish linux/amd64 images
+    needs: [backend, frontend]
+    # Pull requests only test; main pushes and manual main runs also publish images.
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    defaults:
+      run:
+        shell: bash
+    env:
+      BACKEND_IMAGE: ghcr.io/zinincode/northtrade-backend
+      FRONTEND_IMAGE: ghcr.io/zinincode/northtrade-frontend
+      SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Use temporary registry configuration
+        run: printf 'DOCKER_CONFIG=%s/northtrade-ghcr\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+      - name: Build both images without runtime credentials
+        run: |
+          docker build --platform linux/amd64 \
+            --label "org.opencontainers.image.source=$SOURCE_URL" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag "$BACKEND_IMAGE:$GITHUB_SHA" backend
+          docker build --platform linux/amd64 \
+            --build-arg NGINX_CONFIG=nginx.remote.conf \
+            --label "org.opencontainers.image.source=$SOURCE_URL" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag "$FRONTEND_IMAGE:$GITHUB_SHA" frontend
+      - name: Verify the remote frontend configuration
+        run: |
+          docker run --rm --network none --entrypoint cat "$FRONTEND_IMAGE:$GITHUB_SHA" \
+            /etc/nginx/conf.d/default.conf | cmp - frontend/nginx.remote.conf
+          docker run --rm --network none --add-host backend:127.0.0.1 \
+            "$FRONTEND_IMAGE:$GITHUB_SHA" nginx -t
+      - name: Log in to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - name: Publish commit-SHA tags
+        run: |
+          docker push "$BACKEND_IMAGE:$GITHUB_SHA"
+          docker push "$FRONTEND_IMAGE:$GITHUB_SHA"
+      - name: Record published image references
+        run: |
+          for image in "$BACKEND_IMAGE" "$FRONTEND_IMAGE"; do
+            digest=$(docker image inspect --format '{{index .RepoDigests 0}}' "$image:$GITHUB_SHA")
+            printf -- '- `%s:%s` — `%s`\n' "$image" "$GITHUB_SHA" "$digest" >> "$GITHUB_STEP_SUMMARY"
+          done
+      - name: Log out of GHCR
+        if: always()
+        run: docker logout ghcr.io

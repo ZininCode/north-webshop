@@ -24,9 +24,9 @@ a separate completed acceptance sequence; do not confuse those numbering systems
 ## Current delivery boundary
 
 GitHub Actions CI and GHCR publishing run on main pushes; PRs to main run CI only.
-Both workflows also support manual dispatch, but main publishing dispatch lacks a separate
-recorded live acceptance. All publication jobs guard main and the allowed events; only the
-publisher has package-write permission. Feature/docker is retained and no longer publishes.
+One ci.yml workflow tests, then publishes on main; it also supports manual dispatch, which lacks
+a recorded live acceptance. The publish job guards main and the allowed events and is the only
+job with package-write permission. Feature/docker is retained and no longer publishes.
 
 Docker/Kubernetes launchers automate delivery **after manual operator invocation**. They are
 not fully automated continuous deployment. No new GitHub deployment secrets, runner, registry

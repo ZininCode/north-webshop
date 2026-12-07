@@ -19,9 +19,8 @@ acceptance](docs/implementation-status.md) and the [browser checklist](docs/app-
 | Authentication | Google OpenID Connect, backend sessions and CSRF protection |
 
 Repository: [ZininCode/north-webshop](https://github.com/ZininCode/north-webshop).
-GitHub Actions runs tests and builds separate backend/frontend artifacts; the
-[image publishing workflow](.github/workflows/docker-publish.yml) tests and publishes
-matching SHA-tagged images to GHCR. See [CI checks and artifacts](docs/ci.md).
+GitHub Actions runs tests and builds separate backend/frontend artifacts; on `main`, the same
+[CI workflow](.github/workflows/ci.yml) then publishes matching SHA-tagged images to GHCR. See [CI checks and artifacts](docs/ci.md).
 Docker and Kubernetes delivery is automated through operator-triggered commands.
 This is **automated deployment with manual triggering**, rather than fully automated
 continuous deployment: a successful push publishes artifacts/images but does not deploy them.
@@ -262,8 +261,8 @@ checks work; remote HTTPS terminates at Caddy. The operator confirms runtime ope
 existing non-Docker remote applications. These are operator-reported results. Native startup,
 existing databases, the native/AWS deployment flow and its CI workflow remain separate and unchanged.
 
-The existing `docker-publish.yml` tests/builds/publishes linux/amd64 backend and remote frontend
-SHA-tagged images on main. [Publishing setup](docs/docker-publishing.md#github-setup-and-triggers)
+The publish job in `ci.yml` builds and publishes linux/amd64 backend and remote frontend
+SHA-tagged images on main after the tests pass. [Publishing setup](docs/docker-publishing.md#github-setup-and-triggers)
 owns package permissions and optional dispatch. GitHub only publishes; local operator invocation
 controls delivery. Administrator-only [manual rollback](docs/docker-cd.md#health-state-and-manual-rollback)
 uses the retained previous pair and requires migration compatibility.

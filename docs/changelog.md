@@ -5,6 +5,16 @@ Statements such as “pending”, “uncommitted” or “not deployed” descri
 later entries and [current status](implementation-status.md) supersede them. Retired scripts
 and commands are historical references only. Do not replay old setup/repair/cleanup.
 
+## 7 December 2026 — Image publishing merged into CI
+
+At the user's request, on local branch `refactor/frontend-structure`: the separate
+`docker-publish.yml`, which repeated the backend and frontend tests before publishing, was removed
+and its publish job moved unchanged into `ci.yml`. It runs after both test jobs of the same run,
+only on main pushes and manual main runs, so each main push tests once. Main runs are no longer
+cancelled by newer pushes; pull request runs still are. The cart button now says **Place order**
+and displayed prices end in `:-` without `NZD`. Agent-run check: actionlint 1.7.12 (Docker image)
+reports no errors, only two existing shellcheck info notes. Not yet run on GitHub; not pushed.
+
 ## 7 December 2026 — Frontend restructured
 
 User-approved [plan](frontend-restructure-plan.md), on local branch `refactor/frontend-structure`

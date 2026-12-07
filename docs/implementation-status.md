@@ -102,9 +102,9 @@ remain accepted limitations. No database restoration was tested.
 
 Active branch: `main`; `feature/docker` is retained. [ci.yml](../.github/workflows/ci.yml) runs
 backend/frontend tests and separate artifact builds on main pushes, PRs to main and manual dispatch.
-[docker-publish.yml](../.github/workflows/docker-publish.yml) independently tests, builds linux/amd64
-images and publishes full-SHA GHCR tags on main push or main dispatch. Both workflows publish
-outputs only; Docker/Kubernetes deployment is automated **with manual triggering**, not automatic
+On main push or main dispatch its publish job then builds linux/amd64 images and publishes
+full-SHA GHCR tags (merged from the former separate docker-publish.yml on
+`refactor/frontend-structure`, not yet run on GitHub). The workflow publishes outputs only; Docker/Kubernetes deployment is automated **with manual triggering**, not automatic
 continuous deployment. No deployment SSH key is stored in Actions.
 
 Earlier feature publishing run 47317800674 for ff6ed01 was agent-inspected as successful. Operator

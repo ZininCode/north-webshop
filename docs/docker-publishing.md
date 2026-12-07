@@ -1,11 +1,12 @@
 # GHCR image publishing from main
 
-[docker-publish.yml](../.github/workflows/docker-publish.yml) is separate from unchanged native
-[ci.yml](../.github/workflows/ci.yml). It runs on pushes to `main` and retains optional
-`workflow_dispatch`. Every job also requires `refs/heads/main` and one of those events.
-Other branch/tag pushes and pull requests do not start publishing. Manual runs on another ref
-skip the jobs. Main is the active development branch; the retained feature/docker branch no longer
-triggers publishing. Main pushes run both native CI and this separate publishing workflow.
+Image publishing is the `publish` job of [ci.yml](../.github/workflows/ci.yml). It starts only
+after the backend and frontend test jobs of the same run pass, and only for `refs/heads/main`
+pushes or manual runs on main. Pull requests and manual runs on other refs test and build, but
+skip publishing. Main runs are not cancelled by newer pushes, so a publication is never stopped
+part-way; pull request runs are. Until 7 December 2026 a separate `docker-publish.yml` repeated
+the same tests before publishing; it was merged into ci.yml so each main push tests once.
+Main is the active development branch; the retained feature/docker branch does not publish.
 There is no deployment job. The operator verifies successful main publication/SHA in the browser;
 the [Docker launcher](docker-cd.md) checks both public tags and initiates restricted SSH;
 the separate [Kubernetes launcher](kubernetes.md) uses existing administrator SSH/kubectl.
@@ -14,17 +15,15 @@ both delivery paths are implemented and live-verified within their recorded scop
 
 | State | Evidence |
 | --- | --- |
-| Implemented | Local workflow, test gates, branch restrictions, SHA tags and remote frontend build configuration |
+| Implemented | Publish job in ci.yml, test gates, branch restrictions, SHA tags and remote frontend build configuration |
 | Validated locally | Workflow lint/model checks, tests/builds and image/configuration/credential checks; results in implementation status |
-| Earlier feature-branch result (agent-inspected) | [Run 47317800674](https://github.com/ZininCode/north-webshop/actions/runs/47317800674) succeeded for ff6ed01 before the main-only trigger change |
-| Current main result | Inspect the [main publishing runs](https://github.com/ZininCode/north-webshop/actions/workflows/docker-publish.yml?query=branch%3Amain) for the exact pushed commit and both image digests |
+| Earlier feature-branch result (agent-inspected) | [Run 47317800674](https://github.com/ZininCode/north-webshop/actions/runs/47317800674) of the former separate workflow succeeded for ff6ed01 before the main-only trigger change |
+| Current main result | Inspect the [main CI runs](https://github.com/ZininCode/north-webshop/actions/workflows/ci.yml?query=branch%3Amain) for the exact pushed commit, a successful publish job and both image digests. Runs before the merge are under the former workflow's history |
 
 ## What the workflow does
 
-1. Runs the existing CI's pinned checkout/setup actions, Ubuntu 24.04, Java 21 and Node 22.22.2.
-   Backend checks use `./gradlew test localIntegrationTest bootJar --no-daemon` with Google off
-   and disposable MySQL. Frontend uses `npm ci`, `npm test`, `npm run build`. The commands are
-   copied because the native workflow is not reusable and must remain unchanged.
+1. Waits for the same run's backend and frontend jobs (see [CI](ci.md)); a failing test job
+   skips publishing.
 2. After both test jobs pass, builds both app images for `linux/amd64` with the existing
    Dockerfiles. Frontend uses `--build-arg NGINX_CONFIG=nginx.remote.conf`, verifies the image's
    Nginx file against source, then runs `nginx -t`. Without that option, the Dockerfile still
@@ -59,13 +58,14 @@ VPS helper changes only backend/frontend; native apps, AWS, MySQL/volumes and cr
 To inspect the resulting run, use GitHub's Actions tab or:
 
 ```sh
-gh run list --repo ZininCode/north-webshop --workflow docker-publish.yml --branch main
+gh run list --repo ZininCode/north-webshop --workflow ci.yml --branch main
 ```
 
-The workflow is on main; manual dispatch is available (no separate live-dispatch acceptance recorded). Select **Actions → Publish Docker images → Run workflow → main**, or:
+Manual dispatch on main tests and publishes (no live-dispatch acceptance of the merged workflow is
+recorded). Select **Actions → CI → Run workflow → main**, or:
 
 ```sh
-gh workflow run docker-publish.yml --repo ZininCode/north-webshop --ref main
+gh workflow run ci.yml --repo ZininCode/north-webshop --ref main
 ```
 
 [GitHub manual workflow documentation](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
