@@ -14,14 +14,15 @@ ended 30 June 2026. The backend now uses Spring Boot 4.2.0 with the new modular 
 Jackson 3's `asString()`. Error responses no longer include `type: about:blank` or `instance`; the
 frontend reads only `detail`.
 
-Small fixes in the same branch: clear admin messages for duplicate category names, deleting a
+`server.error.include-*` became `spring.web.error.include-*`; Boot 4 ignores the old keys (both
+values are `never`, also the default, so nothing leaked). Small fixes in the same branch: clear admin messages for duplicate category names, deleting a
 category with products, deleting an ordered product and an unknown category (404); image paths
 may not contain `..` (the frontend pattern also escapes `/`, without which browsers ignored it);
 product lists and details load categories in one query; search relies on the case-insensitive
 collation instead of `lower()`. New tests: `CategoryControllerTest`, `ProductRequestTest`, admin
 error messages and Google sign-in redirect wiring.
 
-Agent-run validation: 41 unit/API and 16 isolated MySQL tests passed, no deprecation warnings;
+Agent-run validation: 39 unit/API and 18 isolated MySQL tests passed, no deprecation warnings;
 `bootJar` built without private files; 45-call API comparison as described in current status;
 identical Flyway checksums in 11.7.2 and 12.11.0; frontend tests and build passed. Not pushed,
 merged, deployed or browser-checked.
