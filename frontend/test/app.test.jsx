@@ -1,5 +1,6 @@
+// @vitest-environment node
 import { currentPath, installNavigation, navigate } from '../src/navigation.ts';
-import test from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ApiError, catalogueHref, createApi, createLoader, money, parseRoute } from '../src/catalogue.ts';
