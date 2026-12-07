@@ -6,12 +6,12 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
-import org.springframework.web.server.ResponseStatusException;
 
 /** Turns exceptions into RFC 9457 problem responses without exposing internal details. */
 @RestControllerAdvice
@@ -36,6 +36,12 @@ public class ApiExceptionHandler {
         return problem(HttpStatus.UNAUTHORIZED, exception.getMessage());
     }
 
+    /** Raised by @PreAuthorize on AdminController for signed-in customers without the admin role. */
+    @ExceptionHandler(AuthorizationDeniedException.class)
+    ProblemDetail notAdministrator() {
+        return problem(HttpStatus.FORBIDDEN, "Administrator access required.");
+    }
+
     @ExceptionHandler({ConstraintViolationException.class, MethodArgumentTypeMismatchException.class,
             HandlerMethodValidationException.class})
     ProblemDetail invalidParameters() {
@@ -56,11 +62,6 @@ public class ApiExceptionHandler {
     @ExceptionHandler(ConcurrencyFailureException.class)
     ProblemDetail concurrentChange() {
         return problem(HttpStatus.CONFLICT, "A concurrent change occurred. Retry with the same checkout key.");
-    }
-
-    @ExceptionHandler(ResponseStatusException.class)
-    ProblemDetail responseStatus(ResponseStatusException exception) {
-        return ProblemDetail.forStatusAndDetail(exception.getStatusCode(), exception.getReason());
     }
 
     private static ProblemDetail problem(HttpStatus status, String detail) {

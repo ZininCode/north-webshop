@@ -15,6 +15,7 @@ import nz.webshop.dto.SavedResponse;
 import nz.webshop.model.OrderStatus;
 import nz.webshop.service.AdminService;
 import nz.webshop.service.OrderService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,9 +26,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Administrator endpoints. Only administrators reach them; see SecurityConfig. */
+/** Administrator endpoints. Admin rights come only from the customers table, never from session authorities. */
 @RestController
 @RequestMapping("/api/admin")
+@PreAuthorize("@accountService.isAdmin(principal.issuer.toString(), principal.subject)")
 public class AdminController {
     private final AdminService admin;
     private final OrderService orders;
@@ -87,7 +89,8 @@ public class AdminController {
     }
 
     @PutMapping("/orders/{id}/status")
-    public OrderResponse changeOrderStatus(@PathVariable @Positive long id, @Valid @RequestBody OrderStatusRequest request) {
+    public OrderResponse changeOrderStatus(@PathVariable @Positive long id,
+                                           @Valid @RequestBody OrderStatusRequest request) {
         return orders.changeStatusByAdmin(id, OrderStatus.valueOf(request.status()));
     }
 }

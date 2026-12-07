@@ -97,7 +97,9 @@ public class OrderService {
 
     @Transactional(readOnly = true)
     public OrderResponse customerOrder(long customerId, long orderId) {
-        return orders.findByIdAndCustomerId(orderId, customerId).map(OrderResponse::from).orElseThrow(OrderService::notFound);
+        return orders.findByIdAndCustomerId(orderId, customerId)
+                .map(OrderResponse::from)
+                .orElseThrow(OrderService::notFound);
     }
 
     @Transactional(readOnly = true)

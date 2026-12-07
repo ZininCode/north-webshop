@@ -1,6 +1,6 @@
 package nz.webshop.controller;
 
-import java.util.Map;
+import nz.webshop.dto.HealthResponse;
 import nz.webshop.service.HealthService;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
@@ -17,10 +17,10 @@ public class HealthController {
     }
 
     @GetMapping("/api/health")
-    public ResponseEntity<Map<String, String>> health() {
+    public ResponseEntity<HealthResponse> health() {
         boolean ready = health.isReady();
         return ResponseEntity.status(ready ? HttpStatus.OK : HttpStatus.SERVICE_UNAVAILABLE)
                 .cacheControl(CacheControl.noStore())
-                .body(Map.of("status", ready ? "UP" : "DOWN"));
+                .body(new HealthResponse(ready ? "UP" : "DOWN"));
     }
 }

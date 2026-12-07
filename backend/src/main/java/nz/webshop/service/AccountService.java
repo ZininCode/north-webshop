@@ -22,7 +22,9 @@ public class AccountService {
     /** Creates the customer on first sign-in. New customers never get the admin role. */
     @Transactional
     public void register(String issuer, String subject, String email, String fullName) {
-        String displayName = fullName == null ? "Customer" : fullName.substring(0, Math.min(MAX_NAME_LENGTH, fullName.length()));
+        String displayName = fullName == null
+                ? "Customer"
+                : fullName.substring(0, Math.min(MAX_NAME_LENGTH, fullName.length()));
         customers.register(issuer, subject, email, displayName);
     }
 

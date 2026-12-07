@@ -22,7 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import({SecurityConfig.class, ApiExceptionHandler.class})
 class AdminControllerTest {
     @Autowired MockMvc mvc;
-    @MockitoBean AccountService accounts;
+    @MockitoBean(name = "accountService") AccountService accounts;
     @MockitoBean AdminService admin;
     @MockitoBean OrderService orders;
 
@@ -30,7 +30,8 @@ class AdminControllerTest {
     void ordinaryGoogleCustomerCannotUseAdminEndpointsEvenWithAnAdminAuthority() throws Exception {
         mvc.perform(get("/api/admin/products")
                         .with(TestLogins.alice().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"))))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.detail").value("Administrator access required."));
         mvc.perform(post("/api/admin/categories").with(TestLogins.alice()).with(csrf())
                 .contentType("application/json").content("{\"name\":\"Example\"}")).andExpect(status().isForbidden());
         verifyNoInteractions(admin, orders);

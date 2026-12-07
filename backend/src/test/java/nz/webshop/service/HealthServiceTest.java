@@ -54,7 +54,7 @@ class HealthServiceTest {
         when(database.getConnection()).thenThrow(new SQLException("synthetic sensitive connection details"));
         var response = new HealthController(health).health();
         assertThat(response.getStatusCode().value()).isEqualTo(503);
-        assertThat(response.getBody()).containsExactly(entry("status", "DOWN"));
+        assertThat(response.getBody().status()).isEqualTo("DOWN");
         assertThat(response.getHeaders().getCacheControl()).isEqualTo("no-store");
     }
 

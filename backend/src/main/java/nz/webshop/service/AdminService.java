@@ -17,7 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Product and category management. Access is restricted to administrators in SecurityConfig.
+ * Product and category management. Access is restricted to administrators by AdminController.
  * Deleting a product or category that is still referenced fails with a database constraint (HTTP 409).
  */
 @Service
