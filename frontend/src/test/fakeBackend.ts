@@ -21,7 +21,8 @@ export interface Call {
   body?: unknown;
 }
 
-type Answer = unknown | Reply | ((call: Call) => unknown);
+/** JSON to return, a Reply, or a function of the request that returns either. */
+type Answer = ((call: Call) => unknown) | Reply | object | string | number | boolean | null;
 
 /**
  * Replaces fetch with answers keyed by "METHOD /path?query". Signed out and a CSRF token are
