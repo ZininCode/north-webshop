@@ -27,7 +27,7 @@ src/
   cart.ts                  read/save the cart, checkout retry key
   money.ts                 cents, totals and 24.90:- display
   google-sign-in.ts        unchanged
-  useLoad.ts               one data-loading hook
+  hooks.ts                 useLoad (page data) and useAction (button and form actions)
   styles.css               same rules, readable formatting
 ```
 
@@ -50,6 +50,10 @@ Each step is one commit and leaves the app working.
 7. New tests: cart page, checkout and its retry key, order history with cancel, admin order
    buttons.
 8. Documentation: README, architecture (frontend section), status and changelog.
+
+Steps 3–6 were done as one commit, because they rewrote the same code; the existing tests moved to
+the new modules in that commit. React 19.2.6 became 19.2.9 (same minor version) because React
+Router 8.5.3 needs at least 19.2.7.
 
 ## Checks
 
