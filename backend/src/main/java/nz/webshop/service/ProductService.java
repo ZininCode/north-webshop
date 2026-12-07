@@ -1,6 +1,5 @@
 package nz.webshop.service;
 
-import java.util.Locale;
 import nz.webshop.dto.PageResponse;
 import nz.webshop.dto.ProductResponse;
 import nz.webshop.exception.NotFoundException;
@@ -25,7 +24,7 @@ public class ProductService {
     }
 
     public ProductResponse product(long id) {
-        return products.findById(id)
+        return products.findWithCategoryById(id)
                 .map(ProductResponse::from)
                 .orElseThrow(() -> new NotFoundException("Product not found"));
     }
@@ -38,12 +37,13 @@ public class ProductService {
         if (categoryId != null) {
             filter = filter.and((root, criteria, cb) -> cb.equal(root.get("category").get("id"), categoryId));
         }
-        String search = query.strip().toLowerCase(Locale.ROOT);
+        // The column collation (utf8mb4_0900_ai_ci) already ignores case and accents.
+        String search = query.strip();
         if (!search.isEmpty()) {
             String pattern = "%" + escapeLike(search) + "%";
             filter = filter.and((root, criteria, cb) -> cb.or(
-                    cb.like(cb.lower(root.get("name")), pattern, '!'),
-                    cb.like(cb.lower(root.get("description")), pattern, '!')));
+                    cb.like(root.get("name"), pattern, '!'),
+                    cb.like(root.get("description"), pattern, '!')));
         }
         var sort = Sort.by("name").and(Sort.by("id"));
         return PageResponse.from(products.findAll(filter, PageRequest.of(page, size, sort)).map(ProductResponse::from));

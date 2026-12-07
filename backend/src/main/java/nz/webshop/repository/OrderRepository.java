@@ -14,6 +14,8 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     Optional<Order> findByIdAndCustomerId(long id, long customerId);
 
+    boolean existsByLinesProductId(long productId);
+
     List<Order> findByCustomerIdOrderByIdDesc(long customerId, Pageable pageable);
 
     List<Order> findAllByOrderByIdDesc(Pageable pageable);

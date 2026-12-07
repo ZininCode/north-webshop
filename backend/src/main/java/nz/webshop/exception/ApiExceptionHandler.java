@@ -55,8 +55,7 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     ProblemDetail constraintViolation() {
-        return problem(HttpStatus.CONFLICT,
-                "This change conflicts with existing records. Referenced products/categories cannot be deleted.");
+        return problem(HttpStatus.CONFLICT, "This change conflicts with existing records.");
     }
 
     @ExceptionHandler(ConcurrencyFailureException.class)

@@ -171,6 +171,33 @@ class SignedInApiMySqlTest {
     }
 
     @Test
+    void adminErrorsExplainWhatWentWrong() throws Exception {
+        db.update("UPDATE customers SET role = 'ADMIN' WHERE id = ?", other);
+        orders.checkout(customer, cart(line(1, 1)));
+        mvc.perform(post("/api/admin/categories").with(login("bob")).with(csrf()).contentType("application/json")
+                        .content("{\"name\":\"home & LIVING\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("A category with this name already exists."));
+        mvc.perform(delete("/api/admin/categories/1").with(login("bob")).with(csrf()))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("This category still has products. Move or delete them first."));
+        mvc.perform(delete("/api/admin/products/1").with(login("bob")).with(csrf()))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value(
+                        "This product has been ordered and cannot be deleted. Set its stock to 0 instead."));
+        String product = """
+                {"name":"Synthetic","description":"Synthetic product","price":"1.00","stock":1,
+                 "imagePath":"/assets/mug.svg","categoryId":999999}""";
+        mvc.perform(post("/api/admin/products").with(login("bob")).with(csrf()).contentType("application/json")
+                        .content(product))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.detail").value("Category not found."));
+        mvc.perform(post("/api/admin/products").with(login("bob")).with(csrf()).contentType("application/json")
+                        .content(product.replace("/assets/mug.svg", "/assets/../index.html")))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void realSessionCsrfTokenCanBeUsedAndMissingTokenIsDenied() throws Exception {
         var result = mvc.perform(get("/api/auth/csrf").with(login("alice"))).andExpect(status().isOk()).andReturn();
         var session = (MockHttpSession) result.getRequest().getSession(false);
