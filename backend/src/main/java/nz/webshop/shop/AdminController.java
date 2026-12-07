@@ -3,7 +3,6 @@ package nz.webshop.shop;
 import java.util.Map;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import static nz.webshop.shop.ShopDtos.*;
 
@@ -13,33 +12,33 @@ public class AdminController {
     private final AdminService admin;
     public AdminController(AdminService admin) { this.admin = admin; }
     @GetMapping("/products")
-    public Object products(Authentication auth, @RequestParam(defaultValue="0") @Min(0) @Max(10000) int page) {
-        return admin.products(auth, page);
+    public Object products(@RequestParam(defaultValue="0") @Min(0) @Max(10000) int page) {
+        return admin.products(page);
     }
     @PostMapping("/categories")
-    public Object createCategory(Authentication auth, @Valid @RequestBody CategoryInput input) {
-        admin.createCategory(auth, input); return Map.of("saved", true);
+    public Object createCategory(@Valid @RequestBody CategoryInput input) {
+        admin.createCategory(input); return Map.of("saved", true);
     }
     @PutMapping("/categories/{id}")
-    public Object updateCategory(Authentication auth, @PathVariable @Positive long id, @Valid @RequestBody CategoryInput input) {
-        admin.updateCategory(auth, id, input); return Map.of("saved", true);
+    public Object updateCategory(@PathVariable @Positive long id, @Valid @RequestBody CategoryInput input) {
+        admin.updateCategory(id, input); return Map.of("saved", true);
     }
     @DeleteMapping("/categories/{id}")
-    public void deleteCategory(Authentication auth, @PathVariable @Positive long id) { admin.deleteCategory(auth, id); }
+    public void deleteCategory(@PathVariable @Positive long id) { admin.deleteCategory(id); }
     @PostMapping("/products")
-    public Object createProduct(Authentication auth, @Valid @RequestBody ProductInput input) {
-        admin.createProduct(auth, input); return Map.of("saved", true);
+    public Object createProduct(@Valid @RequestBody ProductInput input) {
+        admin.createProduct(input); return Map.of("saved", true);
     }
     @PutMapping("/products/{id}")
-    public Object updateProduct(Authentication auth, @PathVariable @Positive long id, @Valid @RequestBody ProductInput input) {
-        admin.updateProduct(auth, id, input); return Map.of("saved", true);
+    public Object updateProduct(@PathVariable @Positive long id, @Valid @RequestBody ProductInput input) {
+        admin.updateProduct(id, input); return Map.of("saved", true);
     }
     @DeleteMapping("/products/{id}")
-    public void deleteProduct(Authentication auth, @PathVariable @Positive long id) { admin.deleteProduct(auth, id); }
+    public void deleteProduct(@PathVariable @Positive long id) { admin.deleteProduct(id); }
     @GetMapping("/orders")
-    public Object orders(Authentication auth, @RequestParam(defaultValue="0") @Min(0) @Max(10000) int page) { return admin.orders(auth, page); }
+    public Object orders(@RequestParam(defaultValue="0") @Min(0) @Max(10000) int page) { return admin.orders(page); }
     @GetMapping("/orders/{id}")
-    public Object order(Authentication auth, @PathVariable @Positive long id) { return admin.order(auth, id); }
+    public Object order(@PathVariable @Positive long id) { return admin.order(id); }
     @PutMapping("/orders/{id}/status")
-    public Object status(Authentication auth, @PathVariable @Positive long id, @Valid @RequestBody State input) { return admin.status(auth, id, input.status()); }
+    public Object status(@PathVariable @Positive long id, @Valid @RequestBody State input) { return admin.status(id, input.status()); }
 }

@@ -3,6 +3,7 @@ package nz.webshop;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.*;
 import java.util.concurrent.*;
+import nz.webshop.service.AccountService;
 import nz.webshop.shop.*;
 import static nz.webshop.shop.ShopDtos.*;
 import org.junit.jupiter.api.*;
@@ -13,9 +14,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.security.oauth2.core.oidc.*;
-import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.OidcLoginRequestPostProcessor;
 import org.springframework.web.server.ResponseStatusException;
 import static org.assertj.core.api.Assertions.*;
@@ -29,7 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class SignedInApiMySqlTest {
  @Autowired JdbcTemplate db;
  @Autowired Orders orders;
- @Autowired Accounts accounts;
+ @Autowired AccountService accounts;
  @Autowired MockMvc mvc;
  @Autowired ObjectMapper json;
  long customer, other;
@@ -154,9 +152,8 @@ class SignedInApiMySqlTest {
   }
  }
  @Test void issuerAndSubjectDefineIdentityAndEmailDoesNotGrantAdmin() {
-  var token=OidcIdToken.withTokenValue("synthetic").issuer("https://accounts.google.com").subject("new-subject").claim("email","alice@example.invalid").claim("email_verified",true).build();
-  var user=new DefaultOidcUser(List.of(new SimpleGrantedAuthority("ROLE_USER")),token);
-  accounts.register(user);accounts.register(user);
+  accounts.register("https://accounts.google.com","new-subject","alice@example.invalid",null);
+  accounts.register("https://accounts.google.com","new-subject","alice@example.invalid",null);
   assertThat(db.queryForObject("SELECT COUNT(*) FROM customers WHERE subject='new-subject'",Integer.class)).isEqualTo(1);
   assertThat(db.queryForObject("SELECT role FROM customers WHERE subject='new-subject'",String.class)).isEqualTo("CUSTOMER");
  }
