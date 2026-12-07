@@ -19,8 +19,8 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
     @Modifying
     @Query(value = """
             INSERT INTO customers (issuer, subject, email, display_name)
-            VALUES (:issuer, :subject, :email, :displayName)
-            ON DUPLICATE KEY UPDATE email = VALUES(email)
+            VALUES (:issuer, :subject, :email, :displayName) AS incoming
+            ON DUPLICATE KEY UPDATE email = incoming.email
             """, nativeQuery = true)
     void register(String issuer, String subject, String email, String displayName);
 }

@@ -37,7 +37,7 @@ class AccountControllerTest {
     void profileChangesNeedSignInAndCsrf() throws Exception {
         String body = "{\"displayName\":\"Alice\",\"recipient\":\"Example\",\"address\":\"Test Road\"}";
         mvc.perform(put("/api/account").with(csrf()).contentType("application/json").content(body))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
         mvc.perform(put("/api/account").with(TestLogins.alice()).contentType("application/json").content(body))
                 .andExpect(status().isForbidden());
         verify(accounts, never()).updateProfile(anyLong(), any());

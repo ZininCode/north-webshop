@@ -62,7 +62,9 @@ class SignedInApiMySqlTest {
     @AfterEach
     void cleanup() {
         resetData();
-        db.update("DELETE FROM products WHERE category_id IN (SELECT id FROM categories WHERE name = 'Synthetic new category')");
+        db.update("""
+                DELETE FROM products
+                WHERE category_id IN (SELECT id FROM categories WHERE name = 'Synthetic new category')""");
         db.update("DELETE FROM categories WHERE name = 'Synthetic new category'");
     }
 
@@ -95,7 +97,11 @@ class SignedInApiMySqlTest {
     void aDatabaseFailureAfterTheFirstStockDeductionRollsBackAllWrites() {
         db.execute("""
                 CREATE TRIGGER fail_synthetic_order_line BEFORE INSERT ON order_lines FOR EACH ROW
-                BEGIN IF NEW.product_id = 2 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Synthetic checkout failure'; END IF; END""");
+                BEGIN
+                    IF NEW.product_id = 2 THEN
+                        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Synthetic checkout failure';
+                    END IF;
+                END""");
         try {
             assertThatThrownBy(() -> orders.checkout(customer, cart(line(1, 2), line(2, 1))))
                     .isInstanceOf(DataAccessException.class);
@@ -112,7 +118,8 @@ class SignedInApiMySqlTest {
     void ownershipCsrfAndAdministratorBoundaries() throws Exception {
         long id = orders.checkout(customer, cart(line(1, 1))).id();
         mvc.perform(get("/api/orders/" + id).with(login("bob"))).andExpect(status().isNotFound());
-        mvc.perform(post("/api/orders/" + id + "/cancel").with(login("bob")).with(csrf())).andExpect(status().isNotFound());
+        mvc.perform(post("/api/orders/" + id + "/cancel").with(login("bob")).with(csrf()))
+                .andExpect(status().isNotFound());
         mvc.perform(get("/api/admin/products").with(login("alice"))).andExpect(status().isForbidden());
         mvc.perform(put("/api/account").with(login("alice")).contentType("application/json").content("{}"))
                 .andExpect(status().isForbidden());
@@ -149,12 +156,15 @@ class SignedInApiMySqlTest {
 
         mvc.perform(post("/api/admin/categories").with(login("bob")).with(csrf()).contentType("application/json")
                 .content("{\"name\":\"Synthetic new category\"}")).andExpect(status().isOk());
-        long category = db.queryForObject("SELECT id FROM categories WHERE name = 'Synthetic new category'", Long.class);
+        long category = db.queryForObject(
+                "SELECT id FROM categories WHERE name = 'Synthetic new category'", Long.class);
         mvc.perform(post("/api/admin/products").with(login("bob")).with(csrf()).contentType("application/json")
                 .content(product.replace("\"categoryId\":1", "\"categoryId\":" + category))).andExpect(status().isOk());
         long newProduct = db.queryForObject("SELECT id FROM products WHERE category_id = ?", Long.class, category);
-        mvc.perform(delete("/api/admin/products/" + newProduct).with(login("bob")).with(csrf())).andExpect(status().isOk());
-        mvc.perform(delete("/api/admin/categories/" + category).with(login("bob")).with(csrf())).andExpect(status().isOk());
+        mvc.perform(delete("/api/admin/products/" + newProduct).with(login("bob")).with(csrf()))
+                .andExpect(status().isOk());
+        mvc.perform(delete("/api/admin/categories/" + category).with(login("bob")).with(csrf()))
+                .andExpect(status().isOk());
         mvc.perform(put("/api/admin/orders/" + orderId + "/status").with(login("bob")).with(csrf())
                         .contentType("application/json").content("{\"status\":\"SHIPPED\"}"))
                 .andExpect(jsonPath("$.status").value("SHIPPED"));
@@ -171,7 +181,8 @@ class SignedInApiMySqlTest {
                 .contentType("application/json").content(body)).andExpect(status().isOk());
         mvc.perform(put("/api/account").session(session).with(login("alice")).contentType("application/json")
                 .content(body)).andExpect(status().isForbidden());
-        mvc.perform(get("/api/auth/me").with(login("bob"))).andExpect(jsonPath("$.customer.displayName").value("Test customer"));
+        mvc.perform(get("/api/auth/me").with(login("bob")))
+                .andExpect(jsonPath("$.customer.displayName").value("Test customer"));
     }
 
     @Test
@@ -180,7 +191,8 @@ class SignedInApiMySqlTest {
         race(() -> orders.cancelByCustomer(customer, id), () -> orders.cancelByCustomer(customer, id));
         orders.cancelByCustomer(customer, id);
         assertThat(stock(1)).isEqualTo(18);
-        assertThatThrownBy(() -> orders.changeStatusByAdmin(id, OrderStatus.SHIPPED)).isInstanceOf(ConflictException.class);
+        assertThatThrownBy(() -> orders.changeStatusByAdmin(id, OrderStatus.SHIPPED))
+                .isInstanceOf(ConflictException.class);
 
         long shipped = orders.checkout(customer, cart(line(1, 1))).id();
         orders.changeStatusByAdmin(shipped, OrderStatus.SHIPPED);
@@ -210,8 +222,10 @@ class SignedInApiMySqlTest {
     void issuerAndSubjectDefineIdentityAndEmailDoesNotGrantAdmin() {
         accounts.register("https://accounts.google.com", "new-subject", "alice@example.invalid", null);
         accounts.register("https://accounts.google.com", "new-subject", "alice@example.invalid", null);
-        assertThat(db.queryForObject("SELECT COUNT(*) FROM customers WHERE subject = 'new-subject'", Integer.class)).isEqualTo(1);
-        assertThat(db.queryForObject("SELECT role FROM customers WHERE subject = 'new-subject'", String.class)).isEqualTo("CUSTOMER");
+        assertThat(db.queryForObject("SELECT COUNT(*) FROM customers WHERE subject = 'new-subject'", Integer.class))
+                .isEqualTo(1);
+        assertThat(db.queryForObject("SELECT role FROM customers WHERE subject = 'new-subject'", String.class))
+                .isEqualTo("CUSTOMER");
     }
 
     private void resetData() {
@@ -223,7 +237,9 @@ class SignedInApiMySqlTest {
     }
 
     private long customer(String subject) {
-        db.update("INSERT INTO customers (issuer, subject, email, display_name) VALUES ('https://accounts.google.com', ?, ?, 'Test customer')",
+        db.update("""
+                INSERT INTO customers (issuer, subject, email, display_name)
+                VALUES ('https://accounts.google.com', ?, ?, 'Test customer')""",
                 subject, subject + "@example.invalid");
         return db.queryForObject("SELECT id FROM customers WHERE subject = ?", Long.class, subject);
     }

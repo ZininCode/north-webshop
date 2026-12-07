@@ -34,16 +34,16 @@ class ProductControllerTest {
         for (String params : List.of("page=-1", "page=10001", "size=0", "size=49", "categoryId=0", "page=abc",
                 "q=" + "a".repeat(121))) {
             mvc.perform(get("/api/products?" + params)).andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.detail").value("Invalid catalogue parameters."));
+                    .andExpect(jsonPath("$.detail").value("Invalid request parameters."));
         }
         verifyNoInteractions(products);
     }
 
     @Test
     void noWriteOrAdminEndpointsArePublic() throws Exception {
-        mvc.perform(post("/api/products")).andExpect(status().isForbidden());
-        mvc.perform(post("/api/products").with(csrf())).andExpect(status().isForbidden());
-        mvc.perform(get("/api/admin/products")).andExpect(status().isForbidden());
+        mvc.perform(post("/api/products")).andExpect(status().isForbidden()); // missing CSRF token
+        mvc.perform(post("/api/products").with(csrf())).andExpect(status().isUnauthorized()); // not signed in
+        mvc.perform(get("/api/admin/products")).andExpect(status().isUnauthorized());
         verifyNoInteractions(products);
     }
 }

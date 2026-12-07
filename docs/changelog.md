@@ -5,6 +5,21 @@ Statements such as “pending”, “uncommitted” or “not deployed” descri
 later entries and [current status](implementation-status.md) supersede them. Retired scripts
 and commands are historical references only. Do not replay old setup/repair/cleanup.
 
+## 7 December 2026 — Pre-existing backend issues fixed
+
+On branch `refactor/layered-backend`, at the user's request: requests without a signed-in user
+now return 401 instead of 403 (missing CSRF tokens and non-admin customers stay 403; the
+frontend shows the same sign-in message for both); the parameter error detail is now
+`Invalid request parameters.` instead of `Invalid catalogue parameters.`; the sign-in upsert
+uses MySQL's row alias (`AS incoming`, MySQL 8.0.19+) instead of deprecated `VALUES()`;
+deprecated `content().json(…, true)` test assertions use `JsonCompareMode.STRICT`; long test
+lines are wrapped; README explains that local sign-in must start on `127.0.0.1`, not `localhost`
+(a sign-in started on `localhost` fails with `authorization_request_not_found`, reproduced locally).
+
+Agent-run validation: backend `test localIntegrationTest` 36 unit/API and 16 isolated MySQL
+tests passed with no compiler deprecation warnings; frontend `npm test` 31 passed and
+`npm run build` passed. Not pushed, merged or deployed.
+
 ## 7 December 2026 — Backend restructured into standard layers
 
 User-approved restructure on branch `refactor/layered-backend`, following

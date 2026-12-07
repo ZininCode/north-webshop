@@ -7,6 +7,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.flywaydb.core.Flyway;
@@ -26,7 +27,7 @@ class PublicApiMySqlTest {
     @Test
     void anonymousReadinessChecksTheRealIsolatedMySql() throws Exception {
         mvc.perform(get("/api/health")).andExpect(status().isOk())
-                .andExpect(content().json("{\"status\":\"UP\"}", true))
+                .andExpect(content().json("{\"status\":\"UP\"}", JsonCompareMode.STRICT))
                 .andExpect(header().string("Cache-Control", "no-store"));
     }
 
@@ -37,7 +38,8 @@ class PublicApiMySqlTest {
 
     @Test
     void migrationsSeedAndValidateAnActualMySqlSchema() throws Exception {
-        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM flyway_schema_history WHERE success = 1", Integer.class)).isGreaterThanOrEqualTo(2);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM flyway_schema_history WHERE success = 1", Integer.class))
+                .isGreaterThanOrEqualTo(2);
         mvc.perform(get("/api/products/1")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.price").value("24.90"))
                 .andExpect(jsonPath("$.currency").value("NZD"))
@@ -81,7 +83,8 @@ class PublicApiMySqlTest {
                 .andExpect(jsonPath("$.category.name").value("Dresses"))
                 .andExpect(jsonPath("$.price").value("109.00"))
                 .andExpect(jsonPath("$.imagePath").value("/assets/product-photos/midi-dress.png"));
-        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM products WHERE id BETWEEN 7 AND 14", Integer.class)).isEqualTo(8);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM products WHERE id BETWEEN 7 AND 14", Integer.class))
+                .isEqualTo(8);
     }
 
     @Test

@@ -40,7 +40,7 @@ public class SecurityConfig {
                     .logoutSuccessHandler((request, response, authentication) -> response.setStatus(204)))
             .requestCache(cache -> cache.disable())
             .exceptionHandling(errors -> errors
-                    .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.FORBIDDEN)));
+                    .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)));
 
         if (googleLogin.getIfAvailable() != null) {
             var googleUsers = new OidcUserService();

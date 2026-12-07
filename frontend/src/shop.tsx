@@ -20,7 +20,7 @@ export async function request<T>(path: string, method = 'GET', body?: unknown, s
   const response = await fetch(path, { method, headers, credentials: 'same-origin', cache: 'no-store', signal, body: body === undefined ? undefined : JSON.stringify(body) });
   if (!response.ok) {
     const error = await response.json().catch(() => null);
-    throw new Error(error?.detail || (response.status === 403 ? 'Sign in with the required account, then try again.' : 'Request failed. Please try again.'));
+    throw new Error(error?.detail || ([401, 403].includes(response.status) ? 'Sign in with the required account, then try again.' : 'Request failed. Please try again.'));
   }
   const text = await response.text(); return text ? JSON.parse(text) as T : undefined as T;
 }

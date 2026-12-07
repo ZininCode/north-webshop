@@ -30,7 +30,7 @@ class OrderControllerTest {
 
     @Test
     void ordersRequireSignIn() throws Exception {
-        mvc.perform(get("/api/orders")).andExpect(status().isForbidden());
+        mvc.perform(get("/api/orders")).andExpect(status().isUnauthorized());
         verifyNoInteractions(orders);
     }
 

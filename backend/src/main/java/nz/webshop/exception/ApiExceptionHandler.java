@@ -45,7 +45,7 @@ public class ApiExceptionHandler {
     @ExceptionHandler({ConstraintViolationException.class, MethodArgumentTypeMismatchException.class,
             HandlerMethodValidationException.class})
     ProblemDetail invalidParameters() {
-        return problem(HttpStatus.BAD_REQUEST, "Invalid catalogue parameters.");
+        return problem(HttpStatus.BAD_REQUEST, "Invalid request parameters.");
     }
 
     @ExceptionHandler({MethodArgumentNotValidException.class, HttpMessageNotReadableException.class})

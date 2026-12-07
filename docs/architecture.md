@@ -129,10 +129,11 @@ application only validates it. Any implementation can use the same SQL files.
 
 | Situation | Status | Example detail |
 | --- | --- | --- |
-| Invalid query or path parameter | 400 | `Invalid catalogue parameters.` |
+| Invalid query or path parameter | 400 | `Invalid request parameters.` |
 | Invalid request body | 400 | `Check the submitted fields and quantities.` |
 | Business rule broken | 400 | `Duplicate product lines are not allowed.` |
-| Not signed in, or missing CSRF token | 403 | (no `detail`) |
+| Not signed in | 401 | (no `detail`) |
+| Missing or invalid CSRF token | 403 | (no `detail`) |
 | Signed in without admin role on an admin endpoint | 403 | `Administrator access required.` |
 | Missing record | 404 | `Order not found.` |
 | Conflict with current state | 409 | `Insufficient stock for …` |

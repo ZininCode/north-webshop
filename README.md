@@ -179,7 +179,10 @@ http://127.0.0.1:3000/login/oauth2/code/google
 After login, the app returns to `/account`; failures use `/account?login=failed&reason=<safe-code>`.
 The configured Google callback must match the selected environment.
 
-Use this origin consistently. Authorized JavaScript origins can remain empty for this backend
+Use this origin consistently: open `127.0.0.1`, not `localhost`. Browsers treat them as different
+sites, so a sign-in started on `localhost` loses its session cookie when Google returns to
+`127.0.0.1` and fails with `authorization_request_not_found`.
+Authorized JavaScript origins can remain empty for this backend
 OAuth flow. Login returns to `WEBSHOP_FRONTEND_URL` (default `http://127.0.0.1:3000`), with optional
 callback override `WEBSHOP_GOOGLE_REDIRECT_URI`. If changing frontend port (`WEBSHOP_FRONTEND_PORT`),
 update both URLs and Google client configuration. Set `WEBSHOP_PORT` consistently for backend/Vite
