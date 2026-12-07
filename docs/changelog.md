@@ -5,6 +5,27 @@ Statements such as “pending”, “uncommitted” or “not deployed” descri
 later entries and [current status](implementation-status.md) supersede them. Retired scripts
 and commands are historical references only. Do not replay old setup/repair/cleanup.
 
+## 7 December 2026 — Spring Boot 4.2.0 upgrade and small backend fixes
+
+On local branch `upgrade/spring-boot-4` (built on `refactor/layered-backend`), at the user's
+request. Spring Boot 3.5.16 had been in the project since its first commit; 3.5 open-source support
+ended 30 June 2026. The backend now uses Spring Boot 4.2.0 with the new modular starters (`webmvc`,
+`security-oauth2-client`, `flyway`, matching `-test` starters). Code changes were import moves and
+Jackson 3's `asString()`. Error responses no longer include `type: about:blank` or `instance`; the
+frontend reads only `detail`.
+
+Small fixes in the same branch: clear admin messages for duplicate category names, deleting a
+category with products, deleting an ordered product and an unknown category (404); image paths
+may not contain `..` (the frontend pattern also escapes `/`, without which browsers ignored it);
+product lists and details load categories in one query; search relies on the case-insensitive
+collation instead of `lower()`. New tests: `CategoryControllerTest`, `ProductRequestTest`, admin
+error messages and Google sign-in redirect wiring.
+
+Agent-run validation: 41 unit/API and 16 isolated MySQL tests passed, no deprecation warnings;
+`bootJar` built without private files; 45-call API comparison as described in current status;
+identical Flyway checksums in 11.7.2 and 12.11.0; frontend tests and build passed. Not pushed,
+merged, deployed or browser-checked.
+
 ## 7 December 2026 — Pre-existing backend issues fixed
 
 On branch `refactor/layered-backend`, at the user's request: requests without a signed-in user

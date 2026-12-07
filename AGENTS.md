@@ -38,12 +38,14 @@ when simplifying or extending the project.
 
 Read [current status](docs/implementation-status.md) for implemented features, recorded test
 provenance and last reported runtime versions; [handoff](docs/session-handoff.md) owns next-session
-work. On 7 December 2026 the user authorized the backend restructure in
-[the plan](docs/backend-restructure-plan.md); it is committed on local branch
-`refactor/layered-backend`, not pushed, merged or deployed. Merging, pushing and deployment need
-a new explicit request. Other code/configuration/script/workflow edits and remote deployment are
-not authorized. Earlier Git or runtime approvals do not authorize a new action. Main is active;
-feature/docker is retained. Backend layers and their rule are in [architecture](docs/architecture.md).
+work. On 7 December 2026 the user authorized the backend restructure in [the
+plan](docs/backend-restructure-plan.md); it is committed on local branch `refactor/layered-backend`;
+the user-requested Spring Boot 4.2.0 upgrade and small backend fixes continue on local
+`upgrade/spring-boot-4`. Neither is pushed, merged or deployed. Merging, pushing and deployment need
+a new explicit request. Other code/configuration/script/workflow edits and remote deployment are not
+authorized. Earlier Git or runtime approvals do not authorize a new action. Main is active;
+feature/docker is retained. Backend layers and their rule are in
+[architecture](docs/architecture.md).
 
 Application, native Steps 1–7, Docker delivery and Kubernetes training are complete. Native/AWS
 last verified baseline is 783546a / CI 46966168058; remote Docker 24e961b; Kubernetes bf34334e.

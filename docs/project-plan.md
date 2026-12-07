@@ -13,7 +13,7 @@ recognizable design and transactional shopping behavior; do not scaffold again.
 | Area | Decision |
 | --- | --- |
 | Source | Private ZininCode/north-webshop; main active, feature/docker retained |
-| Backend | Java 21 / Spring Boot 3.5.16 / Gradle; executable JAR, .properties configuration |
+| Backend | Java 21 / Spring Boot 4.2.0 / Gradle; executable JAR, .properties configuration |
 | Frontend | React/TypeScript/Vite, Node 22; static assets, clean paths/SPA fallback |
 | Data | MySQL 8, JPA/JDBC, Flyway; Hibernate validates, never ddl-auto=update |
 | Auth | Google-only OIDC, backend sessions/CSRF, customer/admin ownership boundaries |

@@ -95,6 +95,8 @@ An upgrade:
    every existing versioned migration against the target JAR's script and checksum. Missing
    or modified applied migrations, failed history and unreviewed history types stop before service
    disruption. Checksums match Flyway 11.7.2's UTF-8/line-ending-independent signed CRC32 algorithm.
+   Flyway 12.11.0 (Spring Boot 4.2.0) gives the same checksums for all current migrations
+   (agent-checked with both Flyway jars, 7 December 2026).
    Applied repeatables must still be packaged; changed/new enabled repeatables count as pending.
 4. Records previous/candidate release metadata, the exact Flyway history and a private environment
    fingerprint in root-only /run/northtrade-deploy.XXXXXXXX/transaction.json. Actual environment

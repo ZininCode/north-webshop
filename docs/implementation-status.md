@@ -7,7 +7,7 @@ for this documentation audit.
 
 ## Implemented application
 
-Java 21 / Spring Boot 3.5.16 / Gradle 8.14.4, React 19.2.6 / TypeScript 5.9.3 /
+Java 21 / Spring Boot 4.2.0 / Gradle 8.14.4, React 19.2.6 / TypeScript 5.9.3 /
 Vite 7.3.3, Node 22.22.2 and MySQL 8. Flyway owns schema evolution; Hibernate validates.
 Backend executable JAR and static frontend remain separate artifacts. Spring configuration
 uses `.properties`; Kubernetes/Compose use YAML.
@@ -18,8 +18,12 @@ uses `.properties`; Kubernetes/Compose use YAML.
 | Accounts | Google-only OIDC, verified email and issuer/subject identity; profiles, backend sessions, CSRF, customer/admin roles |
 | Shopping | Browser-local cart; exact NZD server totals, immutable order/delivery snapshots, transactional stock locks, duplicate checkout protection |
 | Orders | Own history/details, shipping/cancellation states, stock restored once on cancellation |
-| Admin | Products/modal edit, separate creation/categories/orders pages, stale-stock protection and referenced-record deletion constraints |
+| Admin | Products/modal edit, separate creation/categories/orders pages, stale-stock protection; explicit 409/404 messages for duplicate category names, categories with products, ordered products and unknown categories |
 | Health | Public DB-aware `/api/health`, HTTP 200 UP / 503 DOWN, no-store, bounded DB wait |
+
+Spring Boot 4.2.0 (Spring Framework 7.1, Spring Security 7.2, Hibernate 7.4, Jackson 3, Flyway 12)
+is on local branch `upgrade/spring-boot-4`, built on `refactor/layered-backend`; `main` and all
+deployed environments still run Spring Boot 3.5.16, whose open-source support ended 30 June 2026.
 
 Backend structure (branch `refactor/layered-backend`, 7 December 2026, not merged or deployed):
 standard layers `controller/`, `service/`, `repository/`, `model/`, `dto/`, `exception/` and
@@ -109,6 +113,7 @@ See [CI](ci.md) and [publishing](docker-publishing.md).
 | GHCR implementation, 3 December | `SPRING_PROFILES_ACTIVE= ./gradlew test localIntegrationTest bootJar --no-daemon --rerun-tasks`: 32 unit/API and 16 isolated MySQL tests passed; JAR built |
 | Application bf34334e, 4 December | Frontend `npm test`: 31 passed; `npm run build`: TypeScript/Vite passed |
 | Backend restructure, 7 December (agent-run, branch `refactor/layered-backend`) | `SPRING_PROFILES_ACTIVE= ./gradlew test localIntegrationTest --no-daemon`: 36 unit/API and 16 isolated MySQL tests passed; `bootJar` built. Temporary scratch comparison of 45 API calls against `main` on fresh isolated MySQL: same status codes and JSON except `createdAt`, now an ISO-8601 UTC instant with microseconds (`…47.121877Z` instead of `…47.121+00:00`; same instant in JavaScript). No frontend rerun or browser check. Follow-up fixes (401 when not signed in, neutral parameter message, MySQL row-alias upsert): same backend counts, frontend `npm test` 31 passed and `npm run build` passed. User reports Google sign-in working on the branch when started from `127.0.0.1` |
+| Small fixes and Spring Boot 4.2.0 upgrade, 7 December (agent-run, branch `upgrade/spring-boot-4`) | Same backend command: 41 unit/API and 16 isolated MySQL tests passed with no compiler deprecation warnings; `bootJar` built, contains Spring Boot 4.2.0 and no private Google file or secret. Scratch comparison of 45 API calls before/after the upgrade: same status codes and `detail` messages; error bodies no longer include `type` (`about:blank`) or `instance`. Flyway 11.7.2 and 12.11.0 give identical checksums for all migrations. Frontend `npm test` 31 passed, `npm run build` passed after the image-path pattern fix. No browser or Docker image check |
 | Native retirement, 4 December | 19 synthetic native and five admin-helper tests; seven shell syntax checks passed |
 | Operational implementation checks | Workflow lint/model, synthetic Compose/helper failures, launcher stubs, configuration/image/credential checks recorded in changelog; not hosted operational CI jobs |
 
@@ -120,7 +125,8 @@ Counts overlap earlier runs; do not sum them. Builds/mocks are not browser or li
   multi-account/admin acceptance: [unchecked browser checklist](app-verification.md).
 - Docker live rollback; DB restore, reboot/recovery, scheduled/off-server backups, retention and
   monitoring/alerting drills are unverified or unimplemented; no recovery readiness is claimed.
-- Dependency findings remain deferred. Historical npm audit reported eight vulnerable packages;
+- The backend upgrade moves to a supported Spring Boot line but is not a security assessment.
+  Dependency findings remain deferred. Historical npm audit reported eight vulnerable packages;
   current advisory status needs a fresh assessment, not an assumption that unchanged pins fixed it.
 - Inventory restore/stock-100 request still needs an explicit target environment before any mutation.
 - Native Actions CD/AWS OIDC and unattended delivery remain deferred, not required to complete training.

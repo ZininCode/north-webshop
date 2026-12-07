@@ -10,7 +10,7 @@ acceptance](docs/implementation-status.md) and the [browser checklist](docs/app-
 
 | Area | Technologies |
 | --- | --- |
-| Backend | Java 21, Spring Boot 3.5.16, Gradle 8.14.4, Spring Data JPA, Flyway |
+| Backend | Java 21, Spring Boot 4.2.0, Gradle 8.14.4, Spring Data JPA, Flyway |
 | Frontend | React 19.2.6, TypeScript 5.9.3, Vite 7.3.3, Node 22 |
 | Database | MySQL 8 |
 | Containers and orchestration | Docker, Docker Compose, Kubernetes (kubeadm), containerd, Flannel |

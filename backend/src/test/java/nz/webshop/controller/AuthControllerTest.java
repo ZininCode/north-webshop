@@ -1,14 +1,14 @@
 package nz.webshop.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import nz.webshop.config.SecurityConfig;
 import nz.webshop.dto.CustomerResponse;
 import nz.webshop.model.Role;
 import nz.webshop.service.AccountService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -46,7 +46,7 @@ class AuthControllerTest {
         mvc.perform(post("/api/auth/logout").session(session).with(TestLogins.alice()))
                 .andExpect(status().isForbidden());
         mvc.perform(post("/api/auth/logout").session(session).with(TestLogins.alice())
-                        .header(token.get("headerName").asText(), token.get("token").asText()))
+                        .header(token.get("headerName").asString(), token.get("token").asString()))
                 .andExpect(status().isNoContent());
         assertTrue(session.isInvalid());
     }

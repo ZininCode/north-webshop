@@ -6,7 +6,7 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import nz.webshop.dto.CheckoutLineRequest;
 import nz.webshop.dto.CheckoutRequest;
 import nz.webshop.exception.ConflictException;
@@ -19,7 +19,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -35,7 +35,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /** Checkout, accounts and admin management against an isolated MySQL database with synthetic data. */
 @Tag("mysql")
-@SpringBootTest
+@SpringBootTest(properties = {
+        "spring.security.oauth2.client.registration.google.client-id=synthetic-client-id",
+        "spring.security.oauth2.client.registration.google.client-secret=synthetic-client-secret",
+        "spring.security.oauth2.client.registration.google.scope=openid,profile,email",
+        "spring.security.oauth2.client.registration.google.redirect-uri=http://127.0.0.1:3000/login/oauth2/code/google"})
 @AutoConfigureMockMvc
 class SignedInApiMySqlTest {
     @Autowired JdbcTemplate db;
@@ -204,7 +208,7 @@ class SignedInApiMySqlTest {
         var token = json.readTree(result.getResponse().getContentAsString());
         String body = "{\"displayName\":\"Alice\",\"recipient\":\"Example\",\"address\":\"Example Road\"}";
         mvc.perform(put("/api/account").session(session).with(login("alice"))
-                .header(token.get("headerName").asText(), token.get("token").asText())
+                .header(token.get("headerName").asString(), token.get("token").asString())
                 .contentType("application/json").content(body)).andExpect(status().isOk());
         mvc.perform(put("/api/account").session(session).with(login("alice")).contentType("application/json")
                 .content(body)).andExpect(status().isForbidden());
@@ -243,6 +247,18 @@ class SignedInApiMySqlTest {
         assertThat(results.getFirst()).isEqualTo(results.getLast());
         assertThat(stock(1)).isEqualTo(16);
         assertThat(count("shop_orders")).isEqualTo(1);
+    }
+
+    @Test
+    void googleSignInStartsWithTheConfiguredCallback() throws Exception {
+        var redirect = mvc.perform(get("/oauth2/authorization/google")).andExpect(status().is3xxRedirection())
+                .andReturn().getResponse().getRedirectedUrl();
+        assertThat(redirect).startsWith("https://accounts.google.com/")
+                .contains("client_id=synthetic-client-id")
+                .contains("redirect_uri=http://127.0.0.1:3000/login/oauth2/code/google")
+                .contains("scope=openid%20profile%20email")
+                .contains("state=");
+        mvc.perform(get("/api/auth/me")).andExpect(jsonPath("$.loginAvailable").value(true));
     }
 
     @Test

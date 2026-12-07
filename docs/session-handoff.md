@@ -46,6 +46,10 @@ format. Next, on user request only: a local browser check of browsing, Google si
 cancellation and admin pages; then review, merge to `main` and push. A push triggers CI and
 GHCR publication; deployment stays a separate operator decision.
 
+Local branch `upgrade/spring-boot-4` continues from it with small admin/validation/query fixes and
+the Spring Boot 4.2.0 upgrade (3.5 open-source support ended 30 June 2026). Merging it brings the
+restructure too. Before deploying it, check a Docker image build and run the browser checks.
+
 ## Genuine remaining work
 
 1. [Browser scenario acceptance](app-verification.md): full shopping/admin/multi-account,
