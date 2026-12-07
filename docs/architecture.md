@@ -149,6 +149,22 @@ application only validates it. Any implementation can use the same SQL files.
 The MySQL tests cover exact totals and snapshots, rollback, ownership, CSRF, admin boundaries,
 cancellation, simultaneous checkouts and simultaneous retries.
 
+## Frontend
+
+The React frontend follows the same direction: pages call `api/`, and `api/` calls the backend.
+
+| Part | Responsibility | Folder or file |
+| --- | --- | --- |
+| api | One `request()` (CSRF token, problem `detail` as the error message), DTO types, one file of calls per backend area | `frontend/src/api/` |
+| pages | One component per route; admin pages in `pages/admin/` | `frontend/src/pages/` |
+| components | Shared parts: layout and access guards, header, dialogs, product and order display | `frontend/src/components/` |
+| state | Signed-in user, cart and sign-in dialog | `frontend/src/session.tsx` |
+| rules | Cart limits and storage, checkout retry key, exact money in cents | `cart.ts`, `money.ts` |
+
+Routes are one table in `App.tsx`. Access guards there only choose what to show; the backend
+checks every request again. Data loading uses `useLoad` (cancels older requests and ignores
+their late answers) and actions use `useAction` (busy flag and error message).
+
 ## Equivalents in other stacks
 
 | Layer | Java / Spring Boot | C# / ASP.NET Core | TypeScript / NestJS | Python / FastAPI | Go |

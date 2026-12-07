@@ -11,7 +11,7 @@ acceptance](docs/implementation-status.md) and the [browser checklist](docs/app-
 | Area | Technologies |
 | --- | --- |
 | Backend | Java 21, Spring Boot 4.2.0, Gradle 8.14.4, Spring Data JPA, Flyway |
-| Frontend | React 19.2.6, TypeScript 5.9.3, Vite 7.3.3, Node 22 |
+| Frontend | React 19.2.9, React Router 8.5.3, TypeScript 5.9.3, Vite 7.3.3, Node 22; Vitest, ESLint, Prettier |
 | Database | MySQL 8 |
 | Containers and orchestration | Docker, Docker Compose, Kubernetes (kubeadm), containerd, Flannel |
 | CI and image registry | GitHub Actions, GitHub Container Registry (GHCR), full commit SHA image tags |
@@ -45,6 +45,21 @@ backend/src/main/java/nz/webshop/
 ├── exception/    domain errors mapped to problem responses
 └── config/       security and Google sign-in
 ```
+
+The React frontend mirrors that idea: pages call the `api/` modules, which call the backend.
+
+```
+frontend/src/
+├── api/          request() with CSRF and errors; one file of calls per backend area; DTO types
+├── pages/        one file per page (admin pages in pages/admin/)
+├── components/   header, layout and access guards, product row, dialogs, form fields
+├── session.tsx   signed-in user, cart and sign-in dialog state
+├── cart.ts       cart storage and the checkout retry key
+├── money.ts      exact cents and the 24.90:- price format
+└── hooks.ts      useLoad (page data) and useAction (buttons and forms)
+```
+
+Routes are one table in `frontend/src/App.tsx`. Tests sit next to the code they test.
 
 Design decisions worth knowing:
 
@@ -164,9 +179,12 @@ npm ci
 npm run dev
 ```
 
+Frontend checks: `npm run lint` (ESLint and Prettier), `npm test` (Vitest, TAP output for CI) and
+`npm run build`. `npm run format` rewrites files in the shared style.
+
 Keep both processes running and open **http://127.0.0.1:3000**. Vite proxies `/api`, `/oauth2`
-and `/login/oauth2` to backend. Navigation uses clean paths such as `/products/1`, `/cart` and `/account`. Old hash bookmarks
-are converted to clean paths. Vite supports direct page loads and refreshes. Deployed static hosting
+and `/login/oauth2` to backend. Navigation uses clean paths such as `/products/1`, `/cart` and `/account` (React Router).
+Vite supports direct page loads and refreshes. Deployed static hosting
 serves `index.html` for frontend routes while preserving API/OAuth proxy routes. The dev server is local;
 the staging version is already hosted separately. `npm run preview` serves built frontend output locally.
 

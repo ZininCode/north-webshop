@@ -50,6 +50,11 @@ Local branch `upgrade/spring-boot-4` continues from it with small admin/validati
 the Spring Boot 4.2.0 upgrade (3.5 open-source support ended 30 June 2026). Merging it brings the
 restructure too. Before deploying it, check a Docker image build and run the browser checks.
 
+Local branch `refactor/frontend-structure` continues from `upgrade/spring-boot-4` with the
+user-approved [frontend restructure](frontend-restructure-plan.md). Merging it brings both
+earlier branches. Next, on user request: a browser click-through (sign-in, cart, checkout,
+cancellation, admin pages), then merge and push. `npm run lint` is not yet in CI.
+
 ## Genuine remaining work
 
 1. [Browser scenario acceptance](app-verification.md): full shopping/admin/multi-account,

@@ -5,6 +5,22 @@ Statements such as “pending”, “uncommitted” or “not deployed” descri
 later entries and [current status](implementation-status.md) supersede them. Retired scripts
 and commands are historical references only. Do not replay old setup/repair/cleanup.
 
+## 7 December 2026 — Frontend restructured
+
+User-approved [plan](frontend-restructure-plan.md), on local branch `refactor/frontend-structure`
+(built on `upgrade/spring-boot-4`). The frontend moved from `shop.tsx`, `catalogue.ts` and
+`navigation.ts` to `api/`, `pages/` and `components/` with `session.tsx`, `cart.ts`, `money.ts`
+and `hooks.ts`; no "catalogue" grouping. React Router replaces the custom navigation (the old
+`#!/` bookmark conversion was removed; unknown paths show a not-found page). One API client
+reuses the CSRF token and fetches it again once after a 403. Order pages show prices as
+`24.90:-`; the add-product form no longer assumes category 1. Added Prettier, ESLint, Vitest,
+Testing Library and jsdom; removed the custom esbuild/`node:test` runner. React 19.2.6 became
+19.2.9 because React Router 8.5.3 requires it.
+
+Agent-run validation: lint clean, 41 Vitest tests passed, build passed; production-build smoke
+test against the running local backend (read-only requests). Not pushed, merged, deployed or
+browser-checked.
+
 ## 7 December 2026 — Spring Boot 4.2.0 upgrade and small backend fixes
 
 On local branch `upgrade/spring-boot-4` (built on `refactor/layered-backend`), at the user's
@@ -15,12 +31,13 @@ Jackson 3's `asString()`. Error responses no longer include `type: about:blank` 
 frontend reads only `detail`.
 
 `server.error.include-*` became `spring.web.error.include-*`; Boot 4 ignores the old keys (both
-values are `never`, also the default, so nothing leaked). Small fixes in the same branch: clear admin messages for duplicate category names, deleting a
-category with products, deleting an ordered product and an unknown category (404); image paths
-may not contain `..` (the frontend pattern also escapes `/`, without which browsers ignored it);
-product lists and details load categories in one query; search relies on the case-insensitive
-collation instead of `lower()`. New tests: `CategoryControllerTest`, `ProductRequestTest`, admin
-error messages and Google sign-in redirect wiring.
+values are `never`, also the default, so nothing leaked). Small fixes in the same branch: clear
+admin messages for duplicate category names, deleting a category with products, deleting an ordered
+product and an unknown category (404); image paths may not contain `..` (the frontend pattern also
+escapes `/`, without which browsers ignored it); product lists and details load categories in one
+query; search relies on the case-insensitive collation instead of `lower()`. New tests:
+`CategoryControllerTest`, `ProductRequestTest`, admin error messages and Google sign-in redirect
+wiring.
 
 Agent-run validation: 39 unit/API and 18 isolated MySQL tests passed, no deprecation warnings;
 `bootJar` built without private files; 45-call API comparison as described in current status;
