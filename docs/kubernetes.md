@@ -42,8 +42,8 @@ matching full-SHA linux/amd64 GHCR images. Neither workflow deploys to Kubernete
 
 ## Kubernetes deployment launcher
 
-On **local WSL**, first verify successful main publication and both image references
-for the chosen full SHA in GitHub, then run:
+On **local WSL**, first check in GitHub that the main CI run (including publish) passed for the
+commit to deploy, then run:
 
 ```bash
 cd /home/q/app/webshopnew

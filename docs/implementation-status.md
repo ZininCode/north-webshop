@@ -78,7 +78,7 @@ and [changelog](changelog.md).
 
 ### Docker delivery — live validated
 
-[WSL launcher](../script/deploy-docker.sh): 21 lines; [root-owned VPS helper](../script/deploy-docker-remote.sh):
+[WSL launcher](../script/deploy-docker.sh): 22 lines; [root-owned VPS helper](../script/deploy-docker-remote.sh):
 83 lines. The operator checks successful publication/SHA; the launcher checks public tags and uses
 the restricted SSH role. The helper pulls both app images, updates backend then frontend, waits
 and verifies health. MySQL, env, volumes and other applications are unchanged by routine delivery.
@@ -101,8 +101,8 @@ remain accepted limitations. No database restoration was tested.
 Active branch: `main`; `feature/docker` is retained. [ci.yml](../.github/workflows/ci.yml) runs
 backend/frontend tests and separate artifact builds on main pushes, PRs to main and manual dispatch.
 On main push or main dispatch its publish job then builds linux/amd64 images and publishes
-full-SHA GHCR tags. This replaced the separate `docker-publish.yml` on 7 December 2026; the
-first hosted run of the merged workflow is the push of that date and has not been inspected here.
+full-SHA GHCR tags. This replaced the separate `docker-publish.yml` on 7 December 2026; its
+first hosted run (e4946d7, run 47885157673) passed all three jobs.
 The workflow publishes outputs only; Docker/Kubernetes deployment is automated **with manual
 triggering**, not automatic continuous deployment. No deployment SSH key is stored in Actions.
 
@@ -129,9 +129,10 @@ Counts overlap earlier runs; do not sum them. Builds/mocks are not browser or li
 ## Remaining work and deferred scope
 
 - On 7 December 2026 the user reported testing the restructured app at the local URL and asked to
-  merge and push to `main`; this broad report does not tick individual checklist items. Check the
-  first hosted run of the merged `ci.yml`, including its publish job, before deploying its images.
-  Native, Docker and Kubernetes deployment of it is pending an operator decision.
+  merge and push to `main`; this broad report does not tick individual checklist items. The first
+  hosted run of the merged `ci.yml` (e4946d7, run 47885157673, agent-inspected via the public API)
+  passed backend, frontend and publish. Native, Docker and Kubernetes deployment with the
+  [Quick Deployment](../README.md#quick-deployment) commands is pending; the user runs it.
 - Scenario-level browser/keyboard/mobile, session/logout/profile, checkout/retry/cancellation and
   multi-account/admin acceptance: [unchecked browser checklist](app-verification.md).
 - Docker live rollback; DB restore, reboot/recovery, scheduled/off-server backups, retention and

@@ -33,9 +33,12 @@ manifest app tags match the reported Kubernetes runtime.
 
 ## Next steps, on user request only
 
-1. Check that the first run of the merged `ci.yml` on `main` passed backend, frontend and publish.
-2. Operator deployment: `bash script/deploy-all.sh`, or one environment at a time; without an
-   argument each script deploys the current Git HEAD (added 7 December, not yet used live): [native](native-deployment.md#manual-commands-after-approved-installation),
+1. The first run of the merged `ci.yml` (e4946d7, run 47885157673) passed backend, frontend and
+   publish; check the run for the commit you deploy in the same way.
+2. The user runs deployments from [README Quick Deployment](../README.md#quick-deployment):
+   `bash script/deploy-all.sh`, or one environment at a time; without an argument each script
+   deploys the current Git HEAD (added 7 December, not yet used live). Guides:
+   [native](native-deployment.md#manual-commands-after-approved-installation),
    [Docker](docker-cd.md#routine-single-command-deployment), [Kubernetes](kubernetes.md#kubernetes-deployment-launcher).
    No migrations changed, so rollback to the previous pair stays eligible. After Kubernetes
    delivery, update the image tags in `k8s/` to the deployed SHA.

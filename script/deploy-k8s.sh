@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Operator verifies the successful main publishing run for this SHA before deployment.
+# Operator verifies that the main CI run passed for this SHA before deployment.
 set -euo pipefail
 fail() { echo "ERROR: $*" >&2; exit 1; }
 # Without an argument, deploy the current Git HEAD; give a SHA to deploy an older version.

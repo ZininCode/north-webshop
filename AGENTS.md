@@ -56,6 +56,8 @@ Both Kubernetes manifest image references match that runtime. Operator verified 
 HTTPS/OAuth, three frontend replicas, Service registration, self-healing, rolling updates,
 new-version deployment/rollback/redeployment. Do not repeat completed acceptance exercises.
 
+Routine commands are in [README Quick Deployment](README.md#quick-deployment) (default Git HEAD,
+optional SHA; the user runs live deployments).
 [Native guide](docs/native-deployment.md), [Docker CD](docs/docker-cd.md) and
 [Kubernetes guide](docs/kubernetes.md) own commands, access and rollback limits. Actions tests/
 builds/publishes; Docker/Kubernetes deployments are automated with manual triggering. Native

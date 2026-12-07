@@ -38,8 +38,8 @@ explicitly identified account. No accounts, orders or database files are copied 
 
 ## Routine delivery and maintenance boundary
 
-From the existing agent-enabled **local WSL** terminal, after verifying the successful main
-publishing run and its exact full SHA:
+From the existing agent-enabled **local WSL** terminal, after the main CI run (including publish)
+has passed for the commit to deploy ([Quick Deployment](../README.md#quick-deployment)):
 
 ```bash
 bash /home/q/app/webshopnew/script/deploy-docker.sh    # current Git HEAD, or add FULL_COMMIT_SHA

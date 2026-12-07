@@ -4,7 +4,7 @@ GitHub Actions tests/builds/publishes images on main. Delivery is automated with
 triggering, not automatic continuous deployment. The Docker procedure requires no gh
 CLI login, GitHub API calls, registry login or extra GitHub secrets. Native deployment's existing
 gh-based artifact retrieval is unchanged. The operator verifies successful main publication in
-the browser and runs the [21-line local launcher](../script/deploy-docker.sh), which deploys the
+the browser and runs the [22-line local launcher](../script/deploy-docker.sh), which deploys the
 current Git HEAD or an explicitly given full commit SHA and prints it. It checks that both corresponding public image
 tags exist, then sends only the SHA through restricted SSH to the retained
 [83-line VPS helper](../script/deploy-docker-remote.sh). Public tag existence does **not** prove
@@ -17,8 +17,9 @@ Setup/access is complete. The operator reports the first live run succeeded for
 Operator also confirms final MySQL metadata verification passed: the original container, start
 timestamp and persistent volume were preserved. Final live validation is complete, combining that
 operator report with agent post-deployment native/other-app health/PID checks.
-Do not repeat it for validation. For a future approved release, verify successful main publication
-and copy the matching full SHA in your browser. From the existing agent-enabled WSL terminal:
+Do not repeat it for validation. For a future approved release, check in your browser that the
+main CI run (including publish) passed for the commit you deploy: the current Git HEAD by default, or the SHA you pass.
+From the existing agent-enabled WSL terminal:
 
 ```bash
 bash /home/q/app/webshopnew/script/deploy-docker.sh            # current Git HEAD

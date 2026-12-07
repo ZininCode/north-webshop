@@ -13,7 +13,8 @@ echo "Docker deployment of commit $sha"
 registry=$(mktemp -d)
 trap 'rm -rf -- "$registry"' EXIT
 for image in ghcr.io/zinincode/northtrade-backend ghcr.io/zinincode/northtrade-frontend; do
-  DOCKER_CONFIG=$registry docker manifest inspect "$image:$sha" >/dev/null
+  DOCKER_CONFIG=$registry docker manifest inspect "$image:$sha" >/dev/null ||
+    fail "Image $image:$sha is not published; push and wait for CI first."
 done
 printf 'Both public image tags exist for SHA %s; confirm Actions success in your browser.\n' "$sha"
 # The alias holds only local WSL key/pin paths; the VPS key permits one fixed helper.

@@ -5,6 +5,17 @@ Statements such as “pending”, “uncommitted” or “not deployed” descri
 later entries and [current status](implementation-status.md) supersede them. Retired scripts
 and commands are historical references only. Do not replay old setup/repair/cleanup.
 
+## 7 December 2026 — Quick Deployment section
+
+README now opens with a **Quick Deployment** section: the four commands, default Git HEAD versus an
+explicit SHA, CI-first rule, sequential stop-on-failure for `deploy-all.sh`, access needed per
+environment, public URLs, health-check commands and rollback links. Repeated command blocks in the
+README's environment sections were replaced by links to it; the Docker, remote Docker, Kubernetes
+and DevOps-plan wording that asked the operator to copy a SHA by hand now describes the default.
+Records the agent-inspected result of the first merged `ci.yml` run (e4946d7, run 47885157673: all
+three jobs passed). Script change: `deploy-docker.sh` now names the missing image in its error, like
+`deploy-k8s.sh`; checks are otherwise unchanged. No live deployment.
+
 ## 7 December 2026 — Shorter routine deployment commands
 
 At the user's request: `deploy-native.sh`, `deploy-docker.sh` and `deploy-k8s.sh` take the SHA as an

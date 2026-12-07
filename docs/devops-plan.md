@@ -30,8 +30,9 @@ job with package-write permission. Feature/docker is retained and no longer publ
 
 Docker/Kubernetes launchers automate delivery **after manual operator invocation**. They are
 not fully automated continuous deployment. No new GitHub deployment secrets, runner, registry
-login or public Kubernetes API is needed. The operator verifies successful main publication
-and exact full SHA; public tag existence alone is not provenance or test evidence.
+login or public Kubernetes API is needed. The operator verifies that the main CI run passed for
+the deployed SHA (current Git HEAD by default, or one given explicitly); public tag existence alone is not provenance or test evidence.
+Routine commands: [Quick Deployment](../README.md#quick-deployment).
 
 | Route | Routine operation / rollback |
 | --- | --- |

@@ -8,6 +8,58 @@ recorded scopes. Checkout is a demonstration: no real payments are collected. Se
 evidence and remaining acceptance](docs/implementation-status.md) and the
 [browser checklist](docs/app-verification.md).
 
+## Quick Deployment
+
+Run from the repository root (`/home/q/app/webshopnew`) in WSL.
+
+**Native deployment (AWS + VPS)** — https://trade.northgenetics.org
+```bash
+bash script/deploy-native.sh
+```
+
+**Docker deployment** — https://docker-trade.northgenetics.org
+```bash
+bash script/deploy-docker.sh
+```
+
+**Kubernetes deployment** — https://k8s-trade.northgenetics.org
+```bash
+bash script/deploy-k8s.sh
+```
+
+**Deploy all three environments** (Docker, then Kubernetes, then native)
+```bash
+bash script/deploy-all.sh
+```
+
+- **Version:** by default each script deploys the current Git commit (`HEAD`) and prints its SHA
+  first. To deploy a specific version, add its full 40-character SHA, for example
+  `bash script/deploy-all.sh e4946d72ba39e6acfaffeac6c1b243a5e3d027da`.
+- **CI first:** push to `main` and wait until that commit's **Actions → CI** run has passed all
+  three jobs (backend, frontend, publish). The scripts refuse a commit whose images or CI run are
+  missing, before any server is changed.
+- **All three:** `deploy-all.sh` runs the three scripts one after another for the same SHA and
+  stops at the first failure; later environments are then left untouched.
+- **Access needed:**
+  - Native: `gh auth login` (read access to the repository's Actions), AWS credentials for the
+    `northtrade-staging` profile (or set `AWS_PROFILE`), and the `northtrade-native-upload` /
+    `northtrade-native-control` SSH aliases.
+  - Docker: the `northtrade-docker-control` SSH key loaded in your agent; Docker CLI for the
+    public image check. No GitHub login.
+  - Kubernetes: SSH key for `nz@vmi3456682.contaboserver.net` (kubectl there); Docker CLI for the
+    public image check.
+- **Health check** after deploying (each prints `{"status":"UP"}`):
+
+  ```bash
+  curl -fsS https://trade.northgenetics.org/api/health
+  curl -fsS https://docker-trade.northgenetics.org/api/health
+  curl -fsS https://k8s-trade.northgenetics.org/api/health
+  ```
+
+- **Rollback:** [native](docs/native-deployment.md#security-and-rollback-boundaries),
+  [Docker](docs/docker-cd.md#health-state-and-manual-rollback),
+  [Kubernetes](docs/kubernetes.md#manual-rollback).
+
 ## Stack and repository
 
 | Area | Technologies |
@@ -105,36 +157,12 @@ tests (Vitest and Testing Library) cover money, cart, the API client, data loadi
 sign-in; browser, device/session/CRUD scenario acceptance remains in the
 [checklist](docs/app-verification.md).
 
-## Routine deployment
-
-From the repository root in WSL, after pushing to `main` and waiting for its CI run (backend,
-frontend and publish jobs) to pass:
-
-```bash
-bash script/deploy-all.sh       # Docker, then Kubernetes, then native; stops at the first failure
-bash script/deploy-docker.sh    # or one environment at a time
-bash script/deploy-k8s.sh
-bash script/deploy-native.sh
-```
-
-Each command prints the commit it deploys. Without an argument it uses the current Git HEAD;
-pass a full 40-character SHA (for example `bash script/deploy-k8s.sh FULL_SHA`) to deploy an
-older version. Every script keeps its own checks: published images or a successful CI run must
-exist for that SHA before anything on a server changes. Native needs a `gh` login and AWS
-credentials. Rollback commands are in each environment's guide.
-
 ## Staging deployment
 
 The [accepted manual native route](docs/native-deployment.md) retrieves an explicit successful
 main CI artifact pair, uploads the backend over restricted SFTP, activates through systemd
-and publishes the static frontend to AWS S3/CloudFront. Like Docker and Kubernetes, it runs as one
-command from WSL after the commit's CI run has passed (needs `gh` login and AWS credentials):
-
-```bash
-bash script/deploy-native.sh            # current HEAD, or add FULL_COMMIT_SHA
-```
-
-It reuses an already downloaded, checksum-verified pair for that commit, so a retry or a
+and publishes the static frontend to AWS S3/CloudFront. Command: `bash script/deploy-native.sh`
+([Quick Deployment](#quick-deployment)). It reuses an already downloaded, checksum-verified pair for that commit, so a retry or a
 redeploy works after GitHub's 7-day artifact expiry. It checks health and keeps a protected
 pre-release DB backup with guarded previous-pair rollback. The last verified baseline is
 783546a / CI 46966168058 at https://trade.northgenetics.org.
@@ -271,15 +299,8 @@ from Git and image build contexts; never pass credentials as image build argumen
 
 ## Remote Docker Compose
 
-Routine delivery uses [the WSL launcher](docs/docker-cd.md#routine-single-command-deployment).
-After checking successful main publication and its exact SHA in your browser, run from your
-agent-enabled WSL terminal:
-
-```bash
-bash /home/q/app/webshopnew/script/deploy-docker.sh    # current HEAD, or add FULL_COMMIT_SHA
-```
-
-The 21-line launcher verifies both public SHA tags before restricted SSH; the installed 83-line
+Routine delivery: `bash script/deploy-docker.sh` ([Quick Deployment](#quick-deployment),
+[guide](docs/docker-cd.md#routine-single-command-deployment)). The 22-line launcher verifies both public SHA tags before restricted SSH; the installed 83-line
 root-owned helper pulls and updates only backend/frontend, then checks health. Private key/host pin
 stay in WSL. No gh login/API, extra GitHub secrets or automatic deployment on source push. The
 operator confirms the first live run at 24e961be4f6dcda077f9e27fd5ef7f046171c3e3 passed. MySQL volume,
@@ -317,13 +338,8 @@ automatic Service endpoint registration, Pod self-healing, rolling updates/resta
 version rollback and single-command deployment. The operator also verified deployment
 of a new image version, rollback to the previous version and successful redeployment.
 
-From the repository root in WSL, after verifying successful main image publication:
-
-```bash
-bash script/deploy-k8s.sh               # current HEAD, or add FULL_COMMIT_SHA
-```
-
-The command deploys matching GHCR images, waits for backend/frontend rollouts and checks
+Routine delivery: `bash script/deploy-k8s.sh` ([Quick Deployment](#quick-deployment)). It checks
+that both GHCR images exist, deploys them, waits for backend/frontend rollouts and checks
 public health. Deployment is automated but manually triggered; GitHub Actions does not
 initiate it. Current limits are a single node, backend Recreate downtime/session loss
 and manual, migration-compatible rollback. See [architecture, verified results and
