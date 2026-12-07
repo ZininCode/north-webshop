@@ -19,16 +19,13 @@ describe('CartPage', () => {
     ]);
     fakeBackend({ 'GET /api/auth/me': signedIn, 'GET /api/products/1': mug, 'GET /api/products/2': bottle });
     renderApp('/cart');
-    expect(await screen.findByText('Total: 74.90:- NZD')).toBeDefined();
+    expect(await screen.findByText('Total: 74.90:-')).toBeDefined();
     expect(screen.getByText('74.70:-')).toBeDefined();
     expect(screen.getByText('Only 1 available.')).toBeDefined();
-    expect(screen.getByRole('button', { name: 'Place demonstration order' })).toHaveProperty(
-      'disabled',
-      true,
-    );
+    expect(screen.getByRole('button', { name: 'Place order' })).toHaveProperty('disabled', true);
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Remove' })[1]);
-    expect(await screen.findByText('Total: 74.70:- NZD')).toBeDefined();
+    expect(await screen.findByText('Total: 74.70:-')).toBeDefined();
     expect(JSON.parse(localStorage.getItem('north-cart')!)).toEqual([{ productId: 1, quantity: 3 }]);
   });
 
@@ -50,7 +47,7 @@ describe('CartPage', () => {
       'GET /api/orders/12': placedOrder,
     });
     renderApp('/cart');
-    const placeOrder = await screen.findByRole('button', { name: 'Place demonstration order' });
+    const placeOrder = await screen.findByRole('button', { name: 'Place order' });
     await waitFor(() => expect(placeOrder).toHaveProperty('disabled', false));
 
     fireEvent.click(placeOrder);
@@ -80,7 +77,7 @@ describe('CartPage', () => {
       'POST /api/orders': problem(503, 'Service unavailable.'),
     });
     renderApp('/cart');
-    const placeOrder = await screen.findByRole('button', { name: 'Place demonstration order' });
+    const placeOrder = await screen.findByRole('button', { name: 'Place order' });
     await waitFor(() => expect(placeOrder).toHaveProperty('disabled', false));
     fireEvent.click(placeOrder);
     await screen.findByText('Service unavailable.');

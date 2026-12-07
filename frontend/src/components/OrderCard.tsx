@@ -31,7 +31,7 @@ export function OrderCard({ order, admin, detailsHref, busy, onChange }: OrderCa
     <article>
       <h2>Order #{order.id}</h2>
       <p>
-        {order.status} · {formatPrice(order.total)} {order.currency}
+        {order.status} · {formatPrice(order.total)}
       </p>
       <p>{new Date(order.createdAt).toLocaleString()}</p>
       {'lines' in order && (

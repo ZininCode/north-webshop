@@ -25,11 +25,11 @@ describe('order pages', () => {
       },
     });
     renderApp('/orders');
-    expect(await screen.findByText('PLACED · 1,234.50:- NZD')).toBeDefined();
+    expect(await screen.findByText('PLACED · 1,234.50:-')).toBeDefined();
     expect(screen.getByRole('link', { name: 'View details' }).getAttribute('href')).toBe('/orders/12');
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel order' }));
-    expect(await screen.findByText('CANCELLED · 1,234.50:- NZD')).toBeDefined();
+    expect(await screen.findByText('CANCELLED · 1,234.50:-')).toBeDefined();
     expect(screen.queryByRole('button', { name: 'Cancel order' })).toBeNull();
     expect(calls.some((call) => call.method === 'POST' && call.path === '/api/orders/12/cancel')).toBe(true);
   });

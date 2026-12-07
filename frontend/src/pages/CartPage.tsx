@@ -43,7 +43,7 @@ export function CartPage() {
     }
   }
 
-  function placeDemonstrationOrder(event: FormEvent<HTMLFormElement>) {
+  function placeCartOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     void checkout.run(async () => {
@@ -96,11 +96,11 @@ export function CartPage() {
       })}
       {cart.length > 0 && (
         <>
-          <p>Total: {products.data ? `${formatPrice(fromCents(total))} NZD` : 'Loading prices…'}</p>
+          <p>Total: {products.data ? formatPrice(fromCents(total)) : 'Loading prices…'}</p>
           {status?.authenticated ? (
-            <form onSubmit={placeDemonstrationOrder}>
+            <form onSubmit={placeCartOrder}>
               <DeliveryFields customer={status.customer} />
-              <button disabled={checkout.busy || !available}>Place demonstration order</button>
+              <button disabled={checkout.busy || !available}>Place order</button>
             </form>
           ) : (
             <button type="button" aria-haspopup="dialog" onClick={openSignIn}>
