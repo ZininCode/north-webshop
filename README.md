@@ -105,6 +105,24 @@ tests (Vitest and Testing Library) cover money, cart, the API client, data loadi
 sign-in; browser, device/session/CRUD scenario acceptance remains in the
 [checklist](docs/app-verification.md).
 
+## Routine deployment
+
+From the repository root in WSL, after pushing to `main` and waiting for its CI run (backend,
+frontend and publish jobs) to pass:
+
+```bash
+bash script/deploy-all.sh       # Docker, then Kubernetes, then native; stops at the first failure
+bash script/deploy-docker.sh    # or one environment at a time
+bash script/deploy-k8s.sh
+bash script/deploy-native.sh
+```
+
+Each command prints the commit it deploys. Without an argument it uses the current Git HEAD;
+pass a full 40-character SHA (for example `bash script/deploy-k8s.sh FULL_SHA`) to deploy an
+older version. Every script keeps its own checks: published images or a successful CI run must
+exist for that SHA before anything on a server changes. Native needs a `gh` login and AWS
+credentials. Rollback commands are in each environment's guide.
+
 ## Staging deployment
 
 The [accepted manual native route](docs/native-deployment.md) retrieves an explicit successful
@@ -113,7 +131,7 @@ and publishes the static frontend to AWS S3/CloudFront. Like Docker and Kubernet
 command from WSL after the commit's CI run has passed (needs `gh` login and AWS credentials):
 
 ```bash
-bash script/deploy-native.sh FULL_COMMIT_SHA
+bash script/deploy-native.sh            # current HEAD, or add FULL_COMMIT_SHA
 ```
 
 It reuses an already downloaded, checksum-verified pair for that commit, so a retry or a
@@ -258,10 +276,10 @@ After checking successful main publication and its exact SHA in your browser, ru
 agent-enabled WSL terminal:
 
 ```bash
-bash /home/q/app/webshopnew/script/deploy-docker.sh FULL_COMMIT_SHA
+bash /home/q/app/webshopnew/script/deploy-docker.sh    # current HEAD, or add FULL_COMMIT_SHA
 ```
 
-The 18-line launcher verifies both public SHA tags before restricted SSH; the installed 83-line
+The 21-line launcher verifies both public SHA tags before restricted SSH; the installed 83-line
 root-owned helper pulls and updates only backend/frontend, then checks health. Private key/host pin
 stay in WSL. No gh login/API, extra GitHub secrets or automatic deployment on source push. The
 operator confirms the first live run at 24e961be4f6dcda077f9e27fd5ef7f046171c3e3 passed. MySQL volume,
@@ -302,7 +320,7 @@ of a new image version, rollback to the previous version and successful redeploy
 From the repository root in WSL, after verifying successful main image publication:
 
 ```bash
-bash script/deploy-k8s.sh FULL_COMMIT_SHA
+bash script/deploy-k8s.sh               # current HEAD, or add FULL_COMMIT_SHA
 ```
 
 The command deploys matching GHCR images, waits for backend/frontend rollouts and checks

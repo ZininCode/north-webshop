@@ -4,8 +4,8 @@ GitHub Actions tests/builds/publishes images on main. Delivery is automated with
 triggering, not automatic continuous deployment. The Docker procedure requires no gh
 CLI login, GitHub API calls, registry login or extra GitHub secrets. Native deployment's existing
 gh-based artifact retrieval is unchanged. The operator verifies successful main publication in
-the browser, copies its full commit SHA and runs the
-[18-line local launcher](../script/deploy-docker.sh). It checks that both corresponding public image
+the browser and runs the [21-line local launcher](../script/deploy-docker.sh), which deploys the
+current Git HEAD or an explicitly given full commit SHA and prints it. It checks that both corresponding public image
 tags exist, then sends only the SHA through restricted SSH to the retained
 [83-line VPS helper](../script/deploy-docker-remote.sh). Public tag existence does **not** prove
 Actions succeeded, which branch produced it, or migration compatibility; those are operator checks.
@@ -21,8 +21,11 @@ Do not repeat it for validation. For a future approved release, verify successfu
 and copy the matching full SHA in your browser. From the existing agent-enabled WSL terminal:
 
 ```bash
-bash /home/q/app/webshopnew/script/deploy-docker.sh FULL_COMMIT_SHA
+bash /home/q/app/webshopnew/script/deploy-docker.sh            # current Git HEAD
+bash /home/q/app/webshopnew/script/deploy-docker.sh FULL_SHA   # a specific (older) version
 ```
+
+[script/deploy-all.sh](../script/deploy-all.sh) runs this, then Kubernetes and native, for one SHA.
 
 The key must already be loaded in the local agent. No gh login, API token, registry login or extra
 GitHub secrets are required. The command checks both public tags, sends only that SHA to the fixed

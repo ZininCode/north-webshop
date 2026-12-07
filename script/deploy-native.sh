@@ -5,9 +5,12 @@
 set -euo pipefail
 umask 077
 fail() { echo "ERROR: $*" >&2; exit 1; }
-[[ $# == 1 && $1 =~ ^[0-9a-f]{40}$ ]] || fail 'Usage: bash script/deploy-native.sh FULL_COMMIT_SHA'
-sha=$1
 root=$(cd -- "$(dirname -- "$0")/.." && pwd)
+# Without an argument, deploy the current Git HEAD; give a SHA to deploy an older version.
+[[ $# -le 1 ]] || fail 'Usage: bash script/deploy-native.sh [FULL_COMMIT_SHA]'
+sha=${1:-$(git -C "$root" rev-parse HEAD)}
+[[ $sha =~ ^[0-9a-f]{40}$ ]] || fail 'Usage: bash script/deploy-native.sh [FULL_COMMIT_SHA]'
+echo "Native deployment of commit $sha"
 native=$root/script/native
 store=$root/artifacts/native
 release=$store/release-$sha

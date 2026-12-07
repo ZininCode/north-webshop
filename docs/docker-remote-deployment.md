@@ -42,7 +42,7 @@ From the existing agent-enabled **local WSL** terminal, after verifying the succ
 publishing run and its exact full SHA:
 
 ```bash
-bash /home/q/app/webshopnew/script/deploy-docker.sh FULL_COMMIT_SHA
+bash /home/q/app/webshopnew/script/deploy-docker.sh    # current Git HEAD, or add FULL_COMMIT_SHA
 ```
 
 [Docker CD](docker-cd.md) owns key/agent prerequisites, installed role/helper, locking, health

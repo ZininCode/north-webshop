@@ -34,8 +34,8 @@ manifest app tags match the reported Kubernetes runtime.
 ## Next steps, on user request only
 
 1. Check that the first run of the merged `ci.yml` on `main` passed backend, frontend and publish.
-2. Operator deployment with the routine commands (native is now `script/deploy-native.sh`,
-   committed and pushed 7 December, not yet used live): [native](native-deployment.md#manual-commands-after-approved-installation),
+2. Operator deployment: `bash script/deploy-all.sh`, or one environment at a time; without an
+   argument each script deploys the current Git HEAD (added 7 December, not yet used live): [native](native-deployment.md#manual-commands-after-approved-installation),
    [Docker](docker-cd.md#routine-single-command-deployment), [Kubernetes](kubernetes.md#kubernetes-deployment-launcher).
    No migrations changed, so rollback to the previous pair stays eligible. After Kubernetes
    delivery, update the image tags in `k8s/` to the deployed SHA.
@@ -46,12 +46,12 @@ updated `script/check-local.sh`, and a planned MySQL 8.0 → 8.4 upgrade (8.0 su
 ## Canonical records and commands
 
 - [Current status](implementation-status.md): implementation, evidence and remaining work.
-- [Native guide](native-deployment.md): `bash script/deploy-native.sh FULL_COMMIT_SHA` from WSL
+- [Native guide](native-deployment.md): `bash script/deploy-native.sh [FULL_SHA]` from WSL
   (gh login, AWS profile); successful CI artifacts, restricted SFTP/systemd, AWS frontend
   publication and guarded previous-pair rollback; legacy runbooks are history.
-- [Docker CD](docker-cd.md): `bash script/deploy-docker.sh FULL_COMMIT_SHA` from agent-enabled WSL;
+- [Docker CD](docker-cd.md): `bash script/deploy-docker.sh [FULL_SHA]` from agent-enabled WSL;
   restricted role/helper, existing key/pin/env/volume. Do not reinstall or regenerate access.
-- [Kubernetes](kubernetes.md): `bash script/deploy-k8s.sh FULL_COMMIT_SHA` from WSL;
+- [Kubernetes](kubernetes.md): `bash script/deploy-k8s.sh [FULL_SHA]` from WSL;
   existing administrator SSH/kubectl, rollout waits and public health. Manual image rollback passed.
 - [Changelog](changelog.md): historical decisions, incidents and test provenance.
 

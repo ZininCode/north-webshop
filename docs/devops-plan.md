@@ -10,7 +10,7 @@ Plans grant no permission to deploy, alter infrastructure or mutate data.
 | Phase | Result / evidence |
 | --- | --- |
 | CI artifacts | GitHub Actions backend/frontend tests/builds; separate SHA-named JAR/static artifacts and checksums |
-| Native/AWS delivery | Accepted manual script/native route, one command via `script/deploy-native.sh FULL_SHA`; restricted SFTP/systemd activation, AWS S3/CloudFront publication, health and pre-release backup |
+| Native/AWS delivery | Accepted manual script/native route, one command via `script/deploy-native.sh [FULL_SHA]` (or `deploy-all.sh` for all three); restricted SFTP/systemd activation, AWS S3/CloudFront publication, health and pre-release backup |
 | Native acceptance/retirement | Steps 1–7 complete: controlled trial, previous-pair rollback, protected-file/Google/frontend sign-off, old tooling/access retirement and independent access/health checks |
 | Docker Compose | Local and remote stacks, independent persistent MySQL, remote HTTPS and Google OAuth verified |
 | GHCR publishing | Test-gated main push/manual-dispatch workflow, full-SHA linux/amd64 app images and built-in token; no deployment job |

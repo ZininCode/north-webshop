@@ -56,8 +56,9 @@ The accepted [script/native](../script/native/) route retrieves an explicit succ
 CI artifact pair with gh, uploads by restricted SFTP, activates through systemd and publishes
 static frontend with AWS CLI to S3/CloudFront. It retains a protected pre-release DB backup and
 guarded previous-pair rollback. Since 7 December 2026 [script/deploy-native.sh](../script/deploy-native.sh)
-runs this as one command for an explicit SHA, reusing verified local pairs; it is not yet used
-live. [Native guide](native-deployment.md) owns commands and evidence.
+runs this as one command (current HEAD or an explicit SHA), reusing verified local pairs; it is
+not yet used live. [script/deploy-all.sh](../script/deploy-all.sh) runs Docker, Kubernetes and native
+in turn for one SHA, stopping at the first failure. [Native guide](native-deployment.md) owns commands and evidence.
 
 Steps 1–7 are complete. Fifty-eight legacy-only files and exclusive installed helpers/keys/sudo
 rule were retired; fresh administrator/new-role access, legacy-key denials and other-app health
@@ -77,7 +78,7 @@ and [changelog](changelog.md).
 
 ### Docker delivery — live validated
 
-[WSL launcher](../script/deploy-docker.sh): 18 lines; [root-owned VPS helper](../script/deploy-docker-remote.sh):
+[WSL launcher](../script/deploy-docker.sh): 21 lines; [root-owned VPS helper](../script/deploy-docker-remote.sh):
 83 lines. The operator checks successful publication/SHA; the launcher checks public tags and uses
 the restricted SSH role. The helper pulls both app images, updates backend then frontend, waits
 and verifies health. MySQL, env, volumes and other applications are unchanged by routine delivery.
@@ -90,7 +91,7 @@ Live Docker rollback and DB restore are **not verified**; Kubernetes rollback do
 one Recreate backend and a MySQL StatefulSet with retained static local storage. Private Secrets,
 ConfigMaps, ClusterIP Services, probes and resource budgets are implemented. Both app image tags
 match the reported runtime bf34334e. Caddy supplies public HTTPS; Google OAuth is working.
-[Launcher](../script/deploy-k8s.sh) uses administrator SSH/kubectl and checks public health.
+[Launcher](../script/deploy-k8s.sh) checks that both public images exist, uses administrator SSH/kubectl and checks public health.
 [Kubernetes guide](kubernetes.md) owns verified experiments and routine/manual rollback commands.
 Training is complete; single-node/local disk, backend downtime/session loss and manual rollback
 remain accepted limitations. No database restoration was tested.

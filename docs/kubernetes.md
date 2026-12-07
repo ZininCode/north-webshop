@@ -47,10 +47,14 @@ for the chosen full SHA in GitHub, then run:
 
 ```bash
 cd /home/q/app/webshopnew
-bash script/deploy-k8s.sh FULL_COMMIT_SHA
+bash script/deploy-k8s.sh            # current Git HEAD
+bash script/deploy-k8s.sh FULL_SHA   # a specific (older) version
 ```
 
-Replace FULL_COMMIT_SHA with the actual 40-character lowercase hexadecimal commit SHA.
+Without an argument it deploys the current Git HEAD; pass a full SHA to deploy an older version. The SHA is the 40-character lowercase commit ID and is printed first.
+Since 7 December 2026 the launcher first checks anonymously that both public GHCR images exist
+for that SHA, as the Docker launcher does, so an unpublished commit stops before the backend
+(Recreate) is stopped.
 The [launcher](../script/deploy-k8s.sh) uses existing SSH key/agent and known-host pin
 for `nz@vmi3456682.contaboserver.net`, plus nz's VPS kubectl configuration. It prints
 previous image references, updates backend and waits up to 10 minutes, updates frontend
@@ -59,7 +63,7 @@ Errors stop with nonzero status. It changes no storage, Secrets, Services, repli
 counts or strategies. No new GitHub secrets, registry login or deployment helper.
 
 Keep one deployment/operator at a time. Review Flyway compatibility and retain the
-printed previous image pair. The script checks SHA syntax, not Actions provenance;
+printed previous image pair. The script checks SHA syntax and image existence, not Actions provenance;
 verify publishing success first. After delivery, check browser catalogue/OAuth and
 reconcile repository image references to the accepted runtime version before a later
 manifest apply. A source push publishes images but does not deploy them.

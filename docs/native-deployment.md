@@ -54,12 +54,14 @@ releases; do not repeat the completed trial or rollback as part of retirement.
 After the [CI run](ci.md) for the chosen commit has passed on main, from the repository root in WSL:
 
 ```bash
-bash script/deploy-native.sh FULL_COMMIT_SHA
+bash script/deploy-native.sh            # current Git HEAD
+bash script/deploy-native.sh FULL_SHA   # a specific (older) version
 ```
 
 The [wrapper](../script/deploy-native.sh) adds no deployment logic; it runs the steps below:
 
-1. Accepts only a full 40-character lowercase SHA; there is no "latest" selection.
+1. Uses the given full 40-character lowercase SHA, or the current Git HEAD when none is given,
+   and prints it; there is no "latest successful run" selection.
 2. If `artifacts/native/release-FULL_SHA` already exists, reuses it without GitHub: it requires
    `COMMIT` to equal the SHA and a numeric `RUN_ID`, verifies the backend checksum and runs the
    full frontend archive check. A mismatch stops before any upload. This covers retrying a

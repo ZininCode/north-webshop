@@ -5,6 +5,19 @@ Statements such as “pending”, “uncommitted” or “not deployed” descri
 later entries and [current status](implementation-status.md) supersede them. Retired scripts
 and commands are historical references only. Do not replay old setup/repair/cleanup.
 
+## 7 December 2026 — Shorter routine deployment commands
+
+At the user's request: `deploy-native.sh`, `deploy-docker.sh` and `deploy-k8s.sh` take the SHA as an
+optional argument; without it they deploy the current Git HEAD. Each prints the SHA first. New
+13-line `deploy-all.sh` resolves the SHA once and runs Docker, Kubernetes and native in turn,
+stopping at the first failure. `deploy-k8s.sh` now also checks anonymously that both public images
+exist before SSH, as the Docker launcher does, so an unpushed or unpublished HEAD cannot stop the
+Recreate backend. All other checks are unchanged. Agent-run in a temporary clone with stubbed
+docker/ssh/gh/sftp/aws, started from outside the repository: default HEAD and explicit older SHA,
+too many arguments, invalid SHA, missing images (no SSH), no CI run, deploy-all order and stop on a
+Kubernetes failure; Bash syntax and shellcheck; the image check against real GHCR (e4946d7
+published, an unknown SHA not). No live deployment.
+
 ## 7 December 2026 — Single-command native deployment
 
 At the user's request: `script/deploy-native.sh FULL_COMMIT_SHA` runs the existing native route as
