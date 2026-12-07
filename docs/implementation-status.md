@@ -20,11 +20,12 @@ uses `.properties`; Kubernetes/Compose use YAML.
 | Admin | Products/modal edit, separate creation/categories/orders pages, stale-stock protection; explicit 409/404 messages for duplicate category names, categories with products, ordered products and unknown categories |
 | Health | Public DB-aware `/api/health`, HTTP 200 UP / 503 DOWN, no-store, bounded DB wait |
 
-### Unmerged branch work — 7 December 2026
+### Merged branch work — 7 December 2026
 
-Three stacked local branches, none pushed, merged or deployed. Merging the last one brings all three.
-`main` and all deployed environments still run Spring Boot 3.5.16 (open-source support ended
-30 June 2026) with the earlier `catalogue`/`shop` packages and frontend files.
+Three stacked branches, fast-forwarded into `main` and pushed on 7 December 2026 at the user's
+request; not yet deployed. All deployed environments still run Spring Boot 3.5.16 (open-source support ended
+30 June 2026) with the earlier `catalogue`/`shop` packages and frontend files. No Flyway migration
+or packaged SQL changed, so this is a code-only release for rollback purposes.
 
 | Branch | Contents |
 | --- | --- |
@@ -97,8 +98,8 @@ remain accepted limitations. No database restoration was tested.
 Active branch: `main`; `feature/docker` is retained. [ci.yml](../.github/workflows/ci.yml) runs
 backend/frontend tests and separate artifact builds on main pushes, PRs to main and manual dispatch.
 On main push or main dispatch its publish job then builds linux/amd64 images and publishes
-full-SHA GHCR tags. On `main` this is still the separate `docker-publish.yml`, which repeats the
-tests; branch `refactor/frontend-structure` merges it into `ci.yml` (not yet run on GitHub).
+full-SHA GHCR tags. This replaced the separate `docker-publish.yml` on 7 December 2026; the
+first hosted run of the merged workflow is the push of that date and has not been inspected here.
 The workflow publishes outputs only; Docker/Kubernetes deployment is automated **with manual
 triggering**, not automatic continuous deployment. No deployment SSH key is stored in Actions.
 
@@ -124,9 +125,10 @@ Counts overlap earlier runs; do not sum them. Builds/mocks are not browser or li
 
 ## Remaining work and deferred scope
 
-- Before merging the three branches: a local browser click-through (sign-in, cart, checkout,
-  cancellation, admin pages). After pushing: check the first hosted run of the merged `ci.yml`,
-  including its publish job, before deploying any image from it.
+- On 7 December 2026 the user reported testing the restructured app at the local URL and asked to
+  merge and push to `main`; this broad report does not tick individual checklist items. Check the
+  first hosted run of the merged `ci.yml`, including its publish job, before deploying its images.
+  Native, Docker and Kubernetes deployment of it is pending an operator decision.
 - Scenario-level browser/keyboard/mobile, session/logout/profile, checkout/retry/cancellation and
   multi-account/admin acceptance: [unchecked browser checklist](app-verification.md).
 - Docker live rollback; DB restore, reboot/recovery, scheduled/off-server backups, retention and

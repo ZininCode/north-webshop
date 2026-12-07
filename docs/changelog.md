@@ -5,6 +5,13 @@ Statements such as “pending”, “uncommitted” or “not deployed” descri
 later entries and [current status](implementation-status.md) supersede them. Retired scripts
 and commands are historical references only. Do not replay old setup/repair/cleanup.
 
+## 7 December 2026 — Branches merged and pushed
+
+The user reported testing the restructured app at the local URL and asked to commit and push.
+`main` was fast-forwarded to `refactor/frontend-structure` (bringing `refactor/layered-backend`
+and `upgrade/spring-boot-4`) and pushed to `origin/main`. The push runs the merged `ci.yml`; its
+result was not inspected here. No deployment was made.
+
 ## 7 December 2026 — Documentation brought up to date
 
 At the user's request, on local branch `refactor/frontend-structure`: README (GitHub front page),

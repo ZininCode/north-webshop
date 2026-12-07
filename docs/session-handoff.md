@@ -2,8 +2,8 @@
 
 ## Current state
 
-Work today is on three stacked local branches; none is pushed, merged or deployed. The working
-tree is clean on `refactor/frontend-structure`, which contains all three:
+Work today was on three stacked branches. After the user tested the app locally, they were
+fast-forwarded into `main` and pushed at the user's request; nothing is deployed yet:
 
 1. `refactor/layered-backend`: user-approved layered backend ([plan](backend-restructure-plan.md),
    [architecture](architecture.md)).
@@ -33,11 +33,11 @@ manifest app tags match the reported Kubernetes runtime.
 
 ## Next steps, on user request only
 
-1. Browser click-through at `http://127.0.0.1:3000`: sign-in, cart, checkout, cancellation, admin
-   pages including product edit.
-2. Merge `refactor/frontend-structure` into `main` and push. The push runs the merged `ci.yml`
-   for the first time; check that backend, frontend and publish jobs all pass.
-3. Deployment of the new images is a separate operator decision.
+1. Check that the first run of the merged `ci.yml` on `main` passed backend, frontend and publish.
+2. Operator deployment with the routine commands: [native](native-deployment.md#manual-commands-after-approved-installation),
+   [Docker](docker-cd.md#routine-single-command-deployment), [Kubernetes](kubernetes.md#kubernetes-deployment-launcher).
+   No migrations changed, so rollback to the previous pair stays eligible. After Kubernetes
+   delivery, update the image tags in `k8s/` to the deployed SHA.
 
 Suggested but not requested: `npm run lint` in CI, Dependabot, nginx caching for `assets/`, an
 updated `script/check-local.sh`, and a planned MySQL 8.0 → 8.4 upgrade (8.0 support ended April 2026).
