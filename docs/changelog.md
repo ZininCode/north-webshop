@@ -5,6 +5,18 @@ Statements such as “pending”, “uncommitted” or “not deployed” descri
 later entries and [current status](implementation-status.md) supersede them. Retired scripts
 and commands are historical references only. Do not replay old setup/repair/cleanup.
 
+## 7 December 2026 — Single-command native deployment
+
+At the user's request: `script/deploy-native.sh FULL_COMMIT_SHA` runs the existing native route as
+one command, like the Docker and Kubernetes launchers. It finds the successful main `ci.yml` run for
+that exact SHA, downloads with the unchanged `artifacts.sh` into a temporary folder renamed when
+complete, and deploys with the unchanged `deploy.sh`. An existing `artifacts/native/release-SHA`
+folder is reused without GitHub after its commit, run ID, backend checksum and frontend archive are
+re-verified, so retries and redeploys work after artifact expiry. `script/native/` is unchanged.
+Agent-run: Bash syntax, shellcheck, synthetic stubbed runs of all failure and reuse paths, the
+lookup query against GitHub's public API (run 47885157673 for e4946d7), 19 existing native tests.
+No live deployment.
+
 ## 7 December 2026 — Branches merged and pushed
 
 The user reported testing the restructured app at the local URL and asked to commit and push.

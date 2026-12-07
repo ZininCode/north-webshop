@@ -64,8 +64,8 @@ Actions CD/AWS OIDC remain deferred. No new framework, scripts/tests or unsolici
 Native legacy retirement removed 58 local files, installed legacy helpers, two legacy public
 keys and legacy sudo rule. Access/denial/health checks passed. Do not repeat cleanup or reinstall
 legacy access. Preserve all of script/native and check-local.sh, grant-staging-admin.sh,
-grant_staging_admin.py, test_staging_admin.py and staging.env.example, plus Docker/Kubernetes
-launchers. Keep locked legacy accounts/homes/restrictive SSH policy, administrator/new-role access,
+grant_staging_admin.py, test_staging_admin.py and staging.env.example, plus the native
+(`deploy-native.sh`, user-requested 7 December 2026), Docker and Kubernetes launchers. Keep locked legacy accounts/homes/restrictive SSH policy, administrator/new-role access,
 releases (including /opt/northtrade/releases), backups/state and runtime credentials. Protected
 retirement backup: /var/backups/northtrade/legacy-retirement.sJA2XGk6. Legacy runbooks are history.
 

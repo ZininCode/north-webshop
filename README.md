@@ -109,7 +109,15 @@ sign-in; browser, device/session/CRUD scenario acceptance remains in the
 
 The [accepted manual native route](docs/native-deployment.md) retrieves an explicit successful
 main CI artifact pair, uploads the backend over restricted SFTP, activates through systemd
-and publishes the static frontend to AWS S3/CloudFront. It checks health and keeps a protected
+and publishes the static frontend to AWS S3/CloudFront. Like Docker and Kubernetes, it runs as one
+command from WSL after the commit's CI run has passed (needs `gh` login and AWS credentials):
+
+```bash
+bash script/deploy-native.sh FULL_COMMIT_SHA
+```
+
+It reuses an already downloaded, checksum-verified pair for that commit, so a retry or a
+redeploy works after GitHub's 7-day artifact expiry. It checks health and keeps a protected
 pre-release DB backup with guarded previous-pair rollback. The last verified baseline is
 783546a / CI 46966168058 at https://trade.northgenetics.org.
 

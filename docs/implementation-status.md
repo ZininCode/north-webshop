@@ -55,7 +55,9 @@ Values below are the last verified/reported state, not a fresh live inventory.
 The accepted [script/native](../script/native/) route retrieves an explicit successful main
 CI artifact pair with gh, uploads by restricted SFTP, activates through systemd and publishes
 static frontend with AWS CLI to S3/CloudFront. It retains a protected pre-release DB backup and
-guarded previous-pair rollback. [Native guide](native-deployment.md) owns commands and evidence.
+guarded previous-pair rollback. Since 7 December 2026 [script/deploy-native.sh](../script/deploy-native.sh)
+runs this as one command for an explicit SHA, reusing verified local pairs; it is not yet used
+live. [Native guide](native-deployment.md) owns commands and evidence.
 
 Steps 1–7 are complete. Fifty-eight legacy-only files and exclusive installed helpers/keys/sudo
 rule were retired; fresh administrator/new-role access, legacy-key denials and other-app health

@@ -36,7 +36,8 @@ MySQL client tools and AWS CLI. There is no operational Python in the replacemen
 admin-promotion helpers remain separate and require an explicitly identified account.
 
 The replacement deliberately retires custom upload/SSH protocols, durable cross-system reservations,
-resumable/paired recovery, configuration transactions, automatic run selection, custom Flyway CRC
+resumable/paired recovery, configuration transactions, automatic "latest" run selection (the
+single-command wrapper only maps an explicit SHA to its run), custom Flyway CRC
 validation, infrastructure policy/grant parsers and first-deployment diagnostics/repair commands.
 Their old implementations were retired in Step 7; historical runbooks/Git history preserve evidence.
 They are not replacement requirements.
@@ -48,11 +49,46 @@ and the current Flyway locations; no reseeding or data restoration is authorized
 Installation and acceptance are complete. The commands below apply to separately authorized future
 releases; do not repeat the completed trial or rollback as part of retirement.
 
+### Single command (from 7 December 2026)
+
+After the [CI run](ci.md) for the chosen commit has passed on main, from the repository root in WSL:
+
+```bash
+bash script/deploy-native.sh FULL_COMMIT_SHA
+```
+
+The [wrapper](../script/deploy-native.sh) adds no deployment logic; it runs the steps below:
+
+1. Accepts only a full 40-character lowercase SHA; there is no "latest" selection.
+2. If `artifacts/native/release-FULL_SHA` already exists, reuses it without GitHub: it requires
+   `COMMIT` to equal the SHA and a numeric `RUN_ID`, verifies the backend checksum and runs the
+   full frontend archive check. A mismatch stops before any upload. This covers retrying a
+   partial deployment and redeploying after the 7-day CI artifact expiry.
+3. Otherwise finds the newest successful `ci.yml` run on main for exactly that SHA with one
+   `gh api` call, then calls `artifacts.sh` (which re-checks the run's repository, workflow,
+   branch, event, result and SHA, and verifies checksums) into a temporary
+   `artifacts/native/.download-FULL_SHA` folder, renamed only when complete.
+4. Calls `deploy.sh deploy` on the folder (frontend check, backend checksum, upload, server
+   release with backup/health/guarded rollback, AWS publication and public checks).
+
+`AWS_PROFILE` defaults to `northtrade-staging`; set it to use another operator profile.
+Rollback is unchanged and uses the retained previous folder (below).
+Agent-run validation on 7 December 2026: Bash syntax, shellcheck, and synthetic runs with stubbed
+gh/sftp/ssh/aws (bad SHA, no CI run, interrupted download, fresh download, reuse without gh,
+tampered JAR, tampered frontend archive, folder for another commit, missing RUN_ID): every failure
+stopped before any upload, and valid pairs reached the stubbed upload. The run lookup query,
+checked against GitHub's public API, returns exactly run 47885157673 for e4946d7. Existing 19
+native tests passed. No live deployment.
+
+### Individual steps
+
 Local prerequisites: gh authentication with repository/Actions read access, operator AWS credentials
 scoped to this bucket/distribution, and the two dedicated SSH aliases in
 [ssh.config.example](../script/native/config/ssh.config.example). Keep artifacts outside Git, use
 one artifact store/operator, and run unprivileged. No runtime credentials go into shell arguments,
 artifacts or frontend files. The scripts do not build application binaries.
+
+The wrapper runs these; they remain usable on their own, for example for rollback.
 
 ```bash
 # Explicit successful main CI run, new directory; replace RUN_ID with the reviewed numeric ID.
