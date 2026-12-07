@@ -37,6 +37,15 @@ Main pushes trigger CI and GHCR publication, including documentation pushes. Nei
 deploys. Verify successful publication for the selected SHA before an approved operator deployment.
 Docker/Kubernetes commands automate delivery but require manual invocation; no unattended CD.
 
+## Backend restructure — 7 December 2026
+
+Local branch `refactor/layered-backend` holds the user-approved layered backend
+([plan](backend-restructure-plan.md), [architecture](architecture.md)). Agent-run backend tests
+passed (36 unit/API, 16 isolated MySQL); API responses matched `main` except the `createdAt`
+format. Next, on user request only: a local browser check of browsing, Google sign-in, checkout,
+cancellation and admin pages; then review, merge to `main` and push. A push triggers CI and
+GHCR publication; deployment stays a separate operator decision.
+
 ## Genuine remaining work
 
 1. [Browser scenario acceptance](app-verification.md): full shopping/admin/multi-account,

@@ -5,6 +5,27 @@ Statements such as “pending”, “uncommitted” or “not deployed” descri
 later entries and [current status](implementation-status.md) supersede them. Retired scripts
 and commands are historical references only. Do not replay old setup/repair/cleanup.
 
+## 7 December 2026 — Backend restructured into standard layers
+
+User-approved restructure on branch `refactor/layered-backend`, following
+[the plan](backend-restructure-plan.md). The `catalogue` and `shop` packages were replaced by
+`controller/`, `service/`, `repository/`, `model/`, `dto/` and `exception/`. Customers and orders
+moved from `JdbcTemplate` and `Map` results to Spring Data JPA entities and typed records;
+row locks use `@Lock(PESSIMISTIC_WRITE)` and were confirmed as `SELECT … FOR UPDATE` in the
+Hibernate SQL log. Services throw domain exceptions instead of `ResponseStatusException` and no
+longer receive security types. Admin rights are checked by one `@PreAuthorize` on
+`AdminController`, still reading the database role on each request; an initial filter-level rule
+returned an empty 403 instead of the existing `Administrator access required.` detail and was
+replaced. API paths, status codes, JSON fields, messages, schema, configuration and dependencies
+are unchanged; the only response difference is the `createdAt` format (ISO-8601 instant with
+microseconds), which the frontend parses to the same time.
+
+Agent-run validation: `SPRING_PROFILES_ACTIVE= ./gradlew test localIntegrationTest --no-daemon`
+passed 36 unit/API and 16 isolated MySQL tests after every step (baseline on `main`: 32 and 16);
+`bootJar` built. A temporary scratch test compared 45 API calls between `main` and the branch on
+fresh isolated MySQL databases. Not run: frontend tests, browser checks, CI. Not merged to `main`,
+not pushed and not deployed.
+
 ## 4 December 2026 — Project documentation audit
 
 Reconciled current status, plans, startup/handoff, README and environment/CI/verification guides

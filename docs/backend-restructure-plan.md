@@ -1,7 +1,8 @@
 # Backend restructure plan
 
-Status: approved by the user on 2026-12-07; implemented on branch `refactor/layered-backend`.
-See [implementation status](implementation-status.md) for the verified result.
+Status: approved by the user on 2026-12-07; implemented on branch `refactor/layered-backend`
+(not merged, not deployed). See [implementation status](implementation-status.md) for the
+verified result and [backend architecture](architecture.md) for the resulting design.
 
 ## Goal
 
@@ -72,14 +73,18 @@ rules.
    `@Lock(PESSIMISTIC_WRITE)`, which issue the same `SELECT … FOR UPDATE` as before. The
    customer upsert at login remains one native SQL statement because it must be atomic.
    `ddl-auto=validate` checks the entities against the Flyway schema at startup.
-2. **One database-backed admin rule in `SecurityConfig`** for `/api/admin/**`. The role is read
-   from the `customers` table on each admin request, so a session authority alone never grants
-   admin rights and role changes apply immediately.
+2. **One database-backed admin check.** The role is read from the `customers` table on each
+   admin request, so a session authority alone never grants admin rights and role changes apply
+   immediately. Implemented as one `@PreAuthorize` on `AdminController` (Spring method security)
+   rather than a filter rule in `SecurityConfig`: a filter-level denial returned an empty 403,
+   whereas method security keeps the existing `Administrator access required.` problem detail.
 3. **Controllers resolve the signed-in customer** and pass a plain `customerId` to services.
 4. **Domain exceptions** replace `ResponseStatusException` in services; `ApiExceptionHandler`
    maps them to the same `ProblemDetail` responses as before.
 5. **Frontend contract kept:** `403` for unauthenticated requests, `{"saved": true}` from admin
-   saves, prices and totals as decimal strings, and the same field names.
+   saves, prices and totals as decimal strings, and the same field names. Only the `createdAt`
+   format changed, to a standard ISO-8601 instant (`2026-12-07T11:07:47.121877Z` instead of
+   `2026-12-07T11:07:47.121+00:00`); the frontend's `new Date(...)` reads both as the same time.
 
 ## Steps
 
@@ -89,7 +94,7 @@ Each step is a commit on `refactor/layered-backend` and must pass the backend te
    catalogue controller and service; move DTOs and tests.
 2. Add `OrderStatus`, `Role` and the domain exceptions with `ApiExceptionHandler`.
 3. Accounts: `Customer`, `CustomerRepository`, `AccountService`, `AuthController`,
-   `AccountController`; admin rule in `SecurityConfig`.
+   `AccountController`; one central admin check.
 4. Orders: `Order`, `OrderLine`, `OrderRepository`, `OrderService`, `OrderController`.
 5. Admin: `AdminService` uses the shared repositories.
 6. Clean-up: remove the old packages, consistent formatting, no `Map`/`Object` responses.

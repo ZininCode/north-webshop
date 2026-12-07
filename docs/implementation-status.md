@@ -14,12 +14,19 @@ uses `.properties`; Kubernetes/Compose use YAML.
 
 | Area | Implemented behavior |
 | --- | --- |
-| Catalogue | Search, categories, pagination, product details and stock; repeatable synthetic seed: 14 products/eight categories on a fresh DB |
+| Products | Search, categories, pagination, product details and stock; repeatable synthetic seed: 14 products/eight categories on a fresh DB |
 | Accounts | Google-only OIDC, verified email and issuer/subject identity; profiles, backend sessions, CSRF, customer/admin roles |
 | Shopping | Browser-local cart; exact NZD server totals, immutable order/delivery snapshots, transactional stock locks, duplicate checkout protection |
 | Orders | Own history/details, shipping/cancellation states, stock restored once on cancellation |
 | Admin | Products/modal edit, separate creation/categories/orders pages, stale-stock protection and referenced-record deletion constraints |
 | Health | Public DB-aware `/api/health`, HTTP 200 UP / 503 DOWN, no-store, bounded DB wait |
+
+Backend structure (branch `refactor/layered-backend`, 7 December 2026, not merged or deployed):
+standard layers `controller/`, `service/`, `repository/`, `model/`, `dto/`, `exception/` and
+`config/`, with Spring Data JPA for all tables. Admin rights are checked once with `@PreAuthorize`
+on `AdminController` against the database role. See [backend architecture](architecture.md) and
+the [restructure plan](backend-restructure-plan.md). On `main` the backend still uses the earlier
+`catalogue`/`shop` packages.
 
 Footer “NORTH TRADE · Edition 2” identifies application commit bf34334e. Shared Google
 settings use placeholders/optional private imports outside packaged resources; no credentials
@@ -101,6 +108,7 @@ See [CI](ci.md) and [publishing](docker-publishing.md).
 | --- | --- |
 | GHCR implementation, 3 December | `SPRING_PROFILES_ACTIVE= ./gradlew test localIntegrationTest bootJar --no-daemon --rerun-tasks`: 32 unit/API and 16 isolated MySQL tests passed; JAR built |
 | Application bf34334e, 4 December | Frontend `npm test`: 31 passed; `npm run build`: TypeScript/Vite passed |
+| Backend restructure, 7 December (agent-run, branch `refactor/layered-backend`) | `SPRING_PROFILES_ACTIVE= ./gradlew test localIntegrationTest --no-daemon`: 36 unit/API and 16 isolated MySQL tests passed; `bootJar` built. Temporary scratch comparison of 45 API calls against `main` on fresh isolated MySQL: same status codes and JSON except `createdAt`, now an ISO-8601 UTC instant with microseconds (`…47.121877Z` instead of `…47.121+00:00`; same instant in JavaScript). No frontend rerun or browser check |
 | Native retirement, 4 December | 19 synthetic native and five admin-helper tests; seven shell syntax checks passed |
 | Operational implementation checks | Workflow lint/model, synthetic Compose/helper failures, launcher stubs, configuration/image/credential checks recorded in changelog; not hosted operational CI jobs |
 

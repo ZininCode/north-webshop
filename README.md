@@ -10,7 +10,7 @@ acceptance](docs/implementation-status.md) and the [browser checklist](docs/app-
 
 | Area | Technologies |
 | --- | --- |
-| Backend | Java 21, Spring Boot 3.5.16, Gradle 8.14.4, JPA/JDBC, Flyway |
+| Backend | Java 21, Spring Boot 3.5.16, Gradle 8.14.4, Spring Data JPA, Flyway |
 | Frontend | React 19.2.6, TypeScript 5.9.3, Vite 7.3.3, Node 22 |
 | Database | MySQL 8 |
 | Containers and orchestration | Docker, Docker Compose, Kubernetes (kubeadm), containerd, Flannel |
@@ -26,6 +26,42 @@ Docker and Kubernetes delivery is automated through operator-triggered commands.
 This is **automated deployment with manual triggering**, rather than fully automated
 continuous deployment: a successful push publishes artifacts/images but does not deploy them.
 Deployment credentials stay outside GitHub Actions.
+
+## Backend architecture
+
+The backend uses the standard Spring Boot layers. Calls only go down:
+
+```
+Browser (React) ──HTTP/JSON──▶ controller ──▶ service ──▶ repository ──▶ MySQL
+```
+
+```
+backend/src/main/java/nz/webshop/
+├── controller/   HTTP only: URLs, validation, status codes
+├── service/      business rules and transactions
+├── repository/   database access (Spring Data JPA)
+├── model/        tables and fixed values
+├── dto/          JSON request and response records
+├── exception/    domain errors mapped to problem responses
+└── config/       security and Google sign-in
+```
+
+Design decisions worth knowing:
+
+- **Stock cannot be oversold.** Checkout locks product rows (`SELECT … FOR UPDATE`) in a fixed
+  order inside one transaction; simultaneous checkouts are covered by MySQL tests.
+- **Repeated checkout submissions create one order.** The browser sends a request key; a retry
+  with the same key and cart returns the original order.
+- **Exact money.** Prices are `DECIMAL`/`BigDecimal`, totals are calculated on the server, and
+  each order line keeps the product's name and price at checkout.
+- **Identity from Google, roles from the database.** Customers are identified by Google issuer
+  and subject; admin rights are read from the database on every admin request.
+- **Schema owned by Flyway.** Hibernate only validates the schema; it never changes it.
+- **Self-checking deployments.** `/api/health` checks the database and drives Docker health checks,
+  Kubernetes probes and automatic rollback in the deployment scripts.
+
+The [backend architecture](docs/architecture.md) lists every endpoint, business rule and table in
+a language-neutral form.
 
 ## Current interface and admin pages
 
@@ -288,6 +324,7 @@ rerun application tests; live OAuth success does not replace full browser scenar
 ## Project documents
 
 - [Current status and remaining work](docs/implementation-status.md)
+- [Backend architecture](docs/architecture.md) and [restructure plan](docs/backend-restructure-plan.md)
 - [Application plan](docs/project-plan.md) and [phased CI/CD plan](docs/devops-plan.md)
 - [Simplified native architecture and VPS transition](docs/native-deployment.md)
 - [Kubernetes deployment, verified results and rollback](docs/kubernetes.md)
