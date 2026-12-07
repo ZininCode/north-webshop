@@ -1,10 +1,12 @@
 # WebshopNew — North Trade
 
-North Trade is a modernized NZ webshop and practical DevOps project: catalogue, Google
-accounts, cart, demonstration checkout, order history/cancellation and administration.
+North Trade is a modernized NZ webshop and practical DevOps project: product search, Google
+accounts, cart, checkout, order history/cancellation and administration. The backend is a
+layered Spring Boot 4 application and the frontend a React/TypeScript single-page app.
 Native/AWS, Docker and Kubernetes delivery are implemented and live-verified within their
-recorded scopes. No real payments are collected. See [current evidence and remaining
-acceptance](docs/implementation-status.md) and the [browser checklist](docs/app-verification.md).
+recorded scopes. Checkout is a demonstration: no real payments are collected. See [current
+evidence and remaining acceptance](docs/implementation-status.md) and the
+[browser checklist](docs/app-verification.md).
 
 ## Stack and repository
 
@@ -12,21 +14,26 @@ acceptance](docs/implementation-status.md) and the [browser checklist](docs/app-
 | --- | --- |
 | Backend | Java 21, Spring Boot 4.2.0, Gradle 8.14.4, Spring Data JPA, Flyway |
 | Frontend | React 19.2.9, React Router 8.5.3, TypeScript 5.9.3, Vite 7.3.3, Node 22; Vitest, ESLint, Prettier |
-| Database | MySQL 8 |
+| Database | MySQL 8.0 |
 | Containers and orchestration | Docker, Docker Compose, Kubernetes (kubeadm), containerd, Flannel |
 | CI and image registry | GitHub Actions, GitHub Container Registry (GHCR), full commit SHA image tags |
 | Hosting and delivery | Ubuntu/Contabo VPS, Nginx, Caddy HTTPS, systemd, AWS S3 and CloudFront |
 | Authentication | Google OpenID Connect, backend sessions and CSRF protection |
 
 Repository: [ZininCode/north-webshop](https://github.com/ZininCode/north-webshop).
-GitHub Actions runs tests and builds separate backend/frontend artifacts; on `main`, the same
-[CI workflow](.github/workflows/ci.yml) then publishes matching SHA-tagged images to GHCR. See [CI checks and artifacts](docs/ci.md).
+One [GitHub Actions workflow](.github/workflows/ci.yml) runs the backend and frontend tests and
+builds separate artifacts; on `main` it then publishes matching SHA-tagged images to GHCR.
+See [CI checks and artifacts](docs/ci.md).
 Docker and Kubernetes delivery is automated through operator-triggered commands.
 This is **automated deployment with manual triggering**, rather than fully automated
 continuous deployment: a successful push publishes artifacts/images but does not deploy them.
 Deployment credentials stay outside GitHub Actions.
 
-## Backend architecture
+The live environments below still run earlier releases (Spring Boot 3.5); the restructured backend
+and frontend and the Spring Boot 4 upgrade are not deployed yet. Each environment's recorded
+version is in [current status](docs/implementation-status.md#deployment-state-and-evidence).
+
+## Architecture
 
 The backend uses the standard Spring Boot layers. Calls only go down:
 
@@ -71,17 +78,18 @@ Design decisions worth knowing:
 - **Identity from Google, roles from the database.** Customers are identified by Google issuer
   and subject; admin rights are read from the database on every admin request.
 - **Schema owned by Flyway.** Hibernate only validates the schema; it never changes it.
-- **Self-checking deployments.** `/api/health` checks the database and drives Docker health checks,
-  Kubernetes probes and automatic rollback in the deployment scripts.
+- **Self-checking deployments.** `/api/health` checks the database. Docker health checks,
+  Kubernetes probes and every deployment script wait for it; the native release script also rolls
+  back automatically when that is safe. Docker and Kubernetes rollback are manual commands.
 
-The [backend architecture](docs/architecture.md) lists every endpoint, business rule and table in
-a language-neutral form.
+The [architecture document](docs/architecture.md) lists every endpoint, business rule and table in
+a language-neutral form, plus the frontend layout.
 
 ## Current interface and admin pages
 
-The current frontend includes: smaller page titles, lighter grey buttons,
-aligned profile/product actions, a Google sign-in dialog and modal product editing. Admin navigation
-uses separate pages:
+The frontend has smaller page titles, lighter grey buttons, aligned profile/product actions, a
+Google sign-in dialog and modal product editing. Prices are shown as `24.90:-`, and the cart's
+checkout button is **Place order**. Unknown addresses show a not-found page. Admin pages:
 
 | Path | Purpose |
 | --- | --- |
@@ -92,10 +100,10 @@ uses separate pages:
 
 These pages remain admin-only. Shared links support navigation between them. The old inline editor/
 scroll workaround is superseded; order contents/prices are not editable. Google sign-in uses a desktop
-popup with session refresh and a same-tab mobile/Safari/blocked-popup fallback. Backend auth is
-unchanged. Recorded validation for bf34334e: **31 frontend tests and TypeScript/Vite build passed**; browser,
-device/session/CRUD scenario acceptance remains in the [checklist](docs/app-verification.md).
-Docker builds include this UI; native/AWS delivery continues to use its separately verified CI artifacts.
+popup with session refresh and a same-tab mobile/Safari/blocked-popup fallback. The 41 frontend
+tests (Vitest and Testing Library) cover money, cart, the API client, data loading, pages and
+sign-in; browser, device/session/CRUD scenario acceptance remains in the
+[checklist](docs/app-verification.md).
 
 ## Staging deployment
 
@@ -259,7 +267,7 @@ is independent of that profile. Remote Nginx forwards HTTPS metadata and session
 Local and remote Docker deployment is complete: Google OAuth, persistent MySQL storage and health
 checks work; remote HTTPS terminates at Caddy. The operator confirms runtime operation and both
 existing non-Docker remote applications. These are operator-reported results. Native startup,
-existing databases, the native/AWS deployment flow and its CI workflow remain separate and unchanged.
+existing databases and the native/AWS deployment flow remain separate.
 
 The publish job in `ci.yml` builds and publishes linux/amd64 backend and remote frontend
 SHA-tagged images on main after the tests pass. [Publishing setup](docs/docker-publishing.md#github-setup-and-triggers)
@@ -305,9 +313,12 @@ is frozen; current delivery uses the documented small scripts. See
 From `frontend/`:
 
 ```sh
-npm test
-npm run build
+npm run lint    # ESLint and Prettier
+npm test        # Vitest
+npm run build   # TypeScript check and production build
 ```
+
+CI runs `npm test` and `npm run build`; run `npm run lint` locally before committing.
 
 From `backend/`, without enabling Google in the test process:
 
@@ -337,15 +348,19 @@ Reports: `backend/build/reports/tests/`; XML under `backend/build/test-results/`
 only when Spring is ready and MySQL responds; otherwise HTTP 503 `{"status":"DOWN"}`.
 The database wait is bounded to two seconds. See [health checks and limitations](docs/health.md).
 
-Recorded test runs and unresolved dependency findings are in [current status](docs/implementation-status.md).
-Operational script tests are local checks, not hosted CI jobs. This documentation audit did not
-rerun application tests; live OAuth success does not replace full browser scenario acceptance.
+Current counts: 39 backend unit/API tests, 18 isolated MySQL tests and 41 frontend tests. Recorded
+runs and unresolved dependency findings are in [current status](docs/implementation-status.md).
+Operational script tests are local checks, not hosted CI jobs; live OAuth success does not replace
+full browser scenario acceptance.
 
 ## Project documents
 
 - [Current status and remaining work](docs/implementation-status.md)
-- [Backend architecture](docs/architecture.md) and [restructure plan](docs/backend-restructure-plan.md)
+- [Architecture](docs/architecture.md); [backend](docs/backend-restructure-plan.md) and
+  [frontend](docs/frontend-restructure-plan.md) restructure plans
 - [Application plan](docs/project-plan.md) and [phased CI/CD plan](docs/devops-plan.md)
+- [CI](docs/ci.md), [image publishing](docs/docker-publishing.md), [Docker delivery](docs/docker-cd.md)
+  and [health checks](docs/health.md)
 - [Simplified native architecture and VPS transition](docs/native-deployment.md)
 - [Kubernetes deployment, verified results and rollback](docs/kubernetes.md)
 - [Browser verification](docs/app-verification.md) and [account/order setup](docs/accounts-and-orders.md)

@@ -11,8 +11,11 @@ are needed. The workflow tests/builds; it does not deploy.
   MySQL server/client binaries and runs `./gradlew test localIntegrationTest bootJar --no-daemon`.
   Google profile is disabled. Tests create their own temporary MySQL processes/databases with
   generated credentials and synthetic fixtures. No live shop or reference database is used.
-- **Frontend tests and build:** Ubuntu 24.04, Node 22.22.2, `npm ci`, `npm test`, `npm run build`.
-  Test output is retained and failures preserve a nonzero exit code through Bash pipefail.
+- **Frontend tests and build:** Ubuntu 24.04, Node 22.22.2, `npm ci`, `npm test` (Vitest, TAP
+  output saved as `test-results.tap`), `npm run build` (TypeScript check, including tests, and Vite
+  build). Failures keep a nonzero exit code through Bash pipefail. `npm run lint` is local only.
+- **Publish (main only):** after both jobs pass, builds and pushes the GHCR images; see
+  [image publishing](docker-publishing.md).
 
 Jobs have timeouts, repository permissions are `contents: read`, checkout does not persist Git
 credentials, and actions are pinned to verified commit SHAs. Gradle and npm dependencies are cached.
@@ -27,7 +30,8 @@ the operator verifies the publishing run/SHA in the browser and the launcher che
 ## Reports and artifacts
 
 Open [repository Actions](https://github.com/ZininCode/north-webshop/actions), choose **CI**, then
-the run matching the pushed commit. Both jobs must be green before treating a build pair as verified.
+the run matching the pushed commit. Backend and frontend jobs (and publish, on main) must be green
+before treating a build pair as verified.
 Tests are automated API/model/database checks, not Google sign-in or interactive browser acceptance.
 
 Reports are uploaded even after a test/build failure when files exist. Each successful job uploads

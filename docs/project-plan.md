@@ -14,8 +14,8 @@ recognizable design and transactional shopping behavior; do not scaffold again.
 | --- | --- |
 | Source | Private ZininCode/north-webshop; main active, feature/docker retained |
 | Backend | Java 21 / Spring Boot 4.2.0 / Gradle; executable JAR, .properties configuration |
-| Frontend | React/TypeScript/Vite, Node 22; static assets, clean paths/SPA fallback |
-| Data | MySQL 8, JPA/JDBC, Flyway; Hibernate validates, never ddl-auto=update |
+| Frontend | React/TypeScript/Vite with React Router, Node 22; Vitest, ESLint, Prettier; static assets, clean paths/SPA fallback |
+| Data | MySQL 8.0, Spring Data JPA, Flyway; Hibernate validates, never ddl-auto=update |
 | Auth | Google-only OIDC, backend sessions/CSRF, customer/admin ownership boundaries |
 | Delivery | Separate native/AWS artifacts and Docker/Kubernetes GHCR images; manually triggered deployment |
 
@@ -49,7 +49,7 @@ scenario acceptance is tracked separately in [verification checklist](app-verifi
 | Native/AWS | CI artifact pair, restricted SFTP/systemd, S3/CloudFront; real trial/previous-pair rollback and legacy retirement Steps 1–7 passed | [Native](native-deployment.md) |
 | Docker | Local/remote Compose, private independent MySQL volumes, OAuth/HTTPS; restricted WSL launcher delivery and MySQL preservation passed | [Docker CD](docker-cd.md) |
 | Kubernetes | Single-node kubeadm, ConfigMaps/Secrets/Services, MySQL static PV; three frontend replicas, self-healing, rolling updates, image deployment/rollback/redeployment passed | [Kubernetes](kubernetes.md) |
-| GitHub Actions/GHCR | Test/build artifacts and full-SHA linux/amd64 image publishing on main; no deployment job | [CI](ci.md), [publishing](docker-publishing.md) |
+| GitHub Actions/GHCR | One CI workflow: test/build artifacts, then full-SHA linux/amd64 image publishing on main; no deployment job | [CI](ci.md), [publishing](docker-publishing.md) |
 
 Last reported runtimes are native 783546a, Docker 24e961b and Kubernetes bf34334e.
 Training is complete. Native/Docker/Kubernetes are independent environments, not migrations
@@ -62,6 +62,7 @@ of one shared database. Routine commands preserve runtime configuration and data
   copies and monitoring/alerting remain outside completed training.
 - Reassess historical dependency advisories; no security fix is implied by passing CI.
 - Clarify inventory restore/stock-100 target before changing data.
+- Plan the MySQL 8.0 → 8.4 LTS upgrade (8.0 support ended April 2026) with backups per environment.
 - Native Actions CD/AWS OIDC, unattended CD and other platforms remain deferred decisions.
 
 Use the accepted routes for future approved releases; do not expand the retired native

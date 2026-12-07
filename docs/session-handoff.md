@@ -1,14 +1,25 @@
-# Session handoff — 4 December 2026
+# Session handoff — 7 December 2026
 
 ## Current state
 
-Documentation audit reviewed; user authorizes documentation-only commit/push to main.
-No remote deployment or code/infrastructure/workflow changes.
-README's existing recruiter-focused edit was preserved and integrated. No code, scripts,
-workflows, configuration, credentials or runtime resources changed in this audit.
+Work today is on three stacked local branches; none is pushed, merged or deployed. The working
+tree is clean on `refactor/frontend-structure`, which contains all three:
 
-Source is on main. Application bf34334e remains the reported Kubernetes runtime; subsequent
-documentation commits are not evidence that a newer runtime image was deployed.
+1. `refactor/layered-backend`: user-approved layered backend ([plan](backend-restructure-plan.md),
+   [architecture](architecture.md)).
+2. `upgrade/spring-boot-4`: small admin/validation/query fixes and Spring Boot 4.2.0.
+3. `refactor/frontend-structure`: user-approved [frontend restructure](frontend-restructure-plan.md);
+   **Place order** and prices without `NZD`; image publishing merged from `docker-publish.yml`
+   into `ci.yml` at the user's request.
+
+Agent-run checks on the last branch: backend 39 unit/API + 18 isolated MySQL tests, frontend lint,
+41 tests and build, actionlint, and local Docker builds of both images. See
+[current status](implementation-status.md#recorded-validation--historical-not-rerun-here).
+
+The user's local dev server on port 3000 serves the working tree, so it shows the new frontend.
+The backend must be restarted (and Gradle refreshed in IntelliJ) to run Spring Boot 4.
+
+Deployed environments are unchanged:
 
 | Environment | Last recorded runtime / result |
 | --- | --- |
@@ -16,11 +27,20 @@ documentation commits are not evidence that a newer runtime image was deployed.
 | Remote Docker | 24e961b; launcher health passed, original MySQL container/volume preserved |
 | Kubernetes | bf34334e; new-version deployment → rollback to 24e961b → redeployment verified by operator |
 
-Kubernetes training, Docker delivery and GHCR publishing implementation are complete.
-HTTPS/Google OAuth work in the reported deployed environments. Kubernetes has three frontend
-replicas/RollingUpdate, one Recreate backend, MySQL StatefulSet/static local PV. Scaling,
-Service registration, Pod self-healing and frontend rolling restart/rollback were verified.
-Both manifest app tags match the reported Kubernetes runtime. No remote checks were repeated.
+Kubernetes training, Docker delivery and GHCR publishing are complete. Kubernetes has three
+frontend replicas/RollingUpdate, one Recreate backend, MySQL StatefulSet/static local PV. Both
+manifest app tags match the reported Kubernetes runtime.
+
+## Next steps, on user request only
+
+1. Browser click-through at `http://127.0.0.1:3000`: sign-in, cart, checkout, cancellation, admin
+   pages including product edit.
+2. Merge `refactor/frontend-structure` into `main` and push. The push runs the merged `ci.yml`
+   for the first time; check that backend, frontend and publish jobs all pass.
+3. Deployment of the new images is a separate operator decision.
+
+Suggested but not requested: `npm run lint` in CI, Dependabot, nginx caching for `assets/`, an
+updated `script/check-local.sh`, and a planned MySQL 8.0 → 8.4 upgrade (8.0 support ended April 2026).
 
 ## Canonical records and commands
 
@@ -33,27 +53,9 @@ Both manifest app tags match the reported Kubernetes runtime. No remote checks w
   existing administrator SSH/kubectl, rollout waits and public health. Manual image rollback passed.
 - [Changelog](changelog.md): historical decisions, incidents and test provenance.
 
-Main pushes trigger CI and GHCR publication, including documentation pushes. Neither workflow
-deploys. Verify successful publication for the selected SHA before an approved operator deployment.
+Main pushes trigger CI and GHCR publication, including documentation pushes. CI does not
+deploy. Verify successful publication for the selected SHA before an approved operator deployment.
 Docker/Kubernetes commands automate delivery but require manual invocation; no unattended CD.
-
-## Backend restructure — 7 December 2026
-
-Local branch `refactor/layered-backend` holds the user-approved layered backend
-([plan](backend-restructure-plan.md), [architecture](architecture.md)). Agent-run backend tests
-passed (36 unit/API, 16 isolated MySQL); API responses matched `main` except the `createdAt`
-format. Next, on user request only: a local browser check of browsing, Google sign-in, checkout,
-cancellation and admin pages; then review, merge to `main` and push. A push triggers CI and
-GHCR publication; deployment stays a separate operator decision.
-
-Local branch `upgrade/spring-boot-4` continues from it with small admin/validation/query fixes and
-the Spring Boot 4.2.0 upgrade (3.5 open-source support ended 30 June 2026). Merging it brings the
-restructure too. Before deploying it, check a Docker image build and run the browser checks.
-
-Local branch `refactor/frontend-structure` continues from `upgrade/spring-boot-4` with the
-user-approved [frontend restructure](frontend-restructure-plan.md). Merging it brings both
-earlier branches. Next, on user request: a browser click-through (sign-in, cart, checkout,
-cancellation, admin pages), then merge and push. `npm run lint` is not yet in CI.
 
 ## Genuine remaining work
 
@@ -73,9 +75,5 @@ and current deployment access. Native retirement is complete: no old helper/key 
 repeat. Keep locked legacy accounts/homes/restrictive SSH policy; all of script/native and useful
 top-level helpers remain. SNPVars is read-only and outside all operational targets.
 
-For this audit, validation is documentation links/anchors, current source references, command
-syntax and whitespace only. Prior 32 backend/16 MySQL, 31 frontend, 19 native/five admin results
-are historical, not fresh or additive. Validation passed across 25 Markdown documents:
-179 local links/anchors, 29 current-guide Bash blocks, 17 repository path references,
-balanced historical disclosures and git diff --check. External URLs were not network-checked.
-No application tests or remote deployment were run.
+Application test counts in older records (32/16 backend, 31 frontend, 19 native/five admin) are
+historical and are not added to current counts.

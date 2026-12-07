@@ -69,7 +69,8 @@ releases (including /opt/northtrade/releases), backups/state and runtime credent
 retirement backup: /var/backups/northtrade/legacy-retirement.sJA2XGk6. Legacy runbooks are history.
 
 Frontend has a Google-only popup/same-tab sign-in dialog, modal product Edit and separate admin
-pages. No scaffolding or inline/scroll-to-edit reintroduction. Broad user reports do not establish
+pages. No scaffolding or inline/scroll-to-edit reintroduction. User display decisions: prices end
+in `:-` (for example `24.90:-`) with no `NZD` suffix, and the checkout button says **Place order**. Broad user reports do not establish
 all browser scenarios passed. Remaining browser/recovery/security work is in status/checklist;
 inventory restore/stock 100 still needs a target environment. Do not guess or mutate a DB.
 One operator/no concurrent publishers. Preserve all running applications and independently scoped
@@ -136,7 +137,8 @@ native/Docker/Kubernetes storage, credentials and access.
 
 Inspect code/tests and `git status --short` before edits once a repository exists. Preserve user
 changes. Use `rg` for search. Keep architecture focused and code in conventional Spring/React
-layers. Treat DTOs, validation, ownership, transactions, and useful failure handling as core work.
+layers: backend `controller/service/repository/model/dto/exception/config`, frontend
+`api/pages/components` (see [architecture](docs/architecture.md)); no catalogue grouping. Treat DTOs, validation, ownership, transactions, and useful failure handling as core work.
 Use Flyway for schema evolution; do not use Hibernate `ddl-auto=update`.
 
 Preserve meaningful tests for ownership/admin authorization, exact money/snapshots, order
@@ -145,6 +147,9 @@ those operational features are authorized. Keep fixtures synthetic. Never point 
 at the running shop database: it migrates/seeds/deletes fixtures. localIntegrationTest owns its
 own temporary MySQL process/database; no Docker is required.
 Run checks appropriate to actual changes; distinguish existing report inspection from a new run.
+Backend: `SPRING_PROFILES_ACTIVE= ./gradlew test localIntegrationTest --no-daemon`. Frontend:
+`npm run lint`, `npm test`, `npm run build`. Workflows: actionlint. CI does not run lint yet;
+adding it needs an explicit request.
 
 Follow the phased plan rather than adding every possible DevOps tool at once. Reuse patterns
 from SNPVars selectively; do not claim that all of its controls are audited or production-verified.

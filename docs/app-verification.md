@@ -2,10 +2,10 @@
 
 ## Recorded evidence and pending browser acceptance
 
-Recorded validation for bf34334e passed **31 frontend tests and TypeScript/Vite build**. No tests or
-build were rerun for this documentation update. Earlier 26/28-test results are historical subsets,
-not extra tests to add to that count. Current tests use models, static React rendering and simulated
-navigation/popup sessions; native-dialog interaction and real OAuth/CRUD still need a browser.
+Recorded validation for bf34334e passed 31 frontend tests and the TypeScript/Vite build. On branch
+`refactor/frontend-structure` (7 December 2026) **41 Vitest tests, lint and build** passed; earlier
+counts are historical, not additive. Tests render pages with Testing Library in jsdom against a
+fake backend; native-dialog interaction and real OAuth/CRUD still need a browser.
 Operator confirms native/Docker/Kubernetes OAuth and runtime operation, including Kubernetes
 bf34334e. Those reports do not establish every dialog, device or CRUD scenario below.
 
@@ -94,14 +94,16 @@ The checklist below tracks browser evidence only; backend checks above do not ti
       the client secret; not observed by the agent.
 - [ ] Verify clean paths for home, products, cart, account, orders and admin, including direct
       loads, refresh, Back/Forward, opening links in another tab and catalogue query filters.
-- [ ] Open an old `#!/` or `#/` bookmark; confirm conversion to the corresponding clean path.
+- [ ] Open an unknown path such as `/nothing`; confirm the not-found page. (Old `#!/` bookmark
+      conversion was removed in the frontend restructure and is no longer checked.)
 - [ ] Restart backend and verify Google success returns to `/account`; verify safe failure-code
       display at `/account?login=failed&reason=access_denied` without triggering credential probes.
 - [ ] Browse catalogue, search/filter/page, open a product, inspect console/network errors.
 - [ ] Add two different products, change quantities/remove, check exact totals, reload the page.
 - [ ] Start Google login, return to account, verify the cart survived. Reload to restore session.
 - [ ] Save name/recipient/address, sign out and back in, confirm saved profile values.
-- [ ] Place a synthetic order; confirm the order detail, total, snapshots and cleared cart.
+- [ ] Use **Place order** for a synthetic order; confirm the order detail, `:-` total without
+      `NZD`, snapshots and cleared cart.
 - [ ] Open history and refresh; verify the order persists in MySQL.
 - [ ] Lose the checkout response or retry the same request/key; confirm one order/stock deduction.
 - [ ] Try a cart with insufficient stock; verify no partial order/deduction and cart retained.

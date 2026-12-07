@@ -30,9 +30,10 @@ login, with cancellation and timeout. Mobile/Safari use same-tab OAuth; blocked 
 an explicit fallback. Existing OAuth callback, backend session and CSRF behavior are unchanged.
 No email/password flows, reference data or reference-project changes were introduced.
 
-Recorded bf34334e validation: 31 frontend tests and TypeScript/Vite build passed. They cover model/API,
-static rendering and simulated browser navigation/popup behavior, not real native-dialog interaction
-or live Google authentication. The operator separately confirms deployed Google login, including
+Recorded bf34334e validation: 31 frontend tests and TypeScript/Vite build passed; the restructured
+frontend on branch `refactor/frontend-structure` passes 41 Vitest tests. They cover money, cart,
+API client, pages and simulated popup sign-in, not real native-dialog interaction or live Google
+authentication. The operator separately confirms deployed Google login, including
 Kubernetes bf34334e. See [remaining scenario acceptance](app-verification.md).
 
 Implemented locally on 29 November 2026. See [current status](implementation-status.md) for

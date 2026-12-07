@@ -5,6 +5,17 @@ Statements such as “pending”, “uncommitted” or “not deployed” descri
 later entries and [current status](implementation-status.md) supersede them. Retired scripts
 and commands are historical references only. Do not replay old setup/repair/cleanup.
 
+## 7 December 2026 — Documentation brought up to date
+
+At the user's request, on local branch `refactor/frontend-structure`: README (GitHub front page),
+status, handoff, `AGENTS.md`, project plan, CI, browser checklist and account guide now describe
+the three unmerged branches together. README: one CI workflow, `npm run lint`/`test`/`build`,
+current test counts (39 unit/API, 18 MySQL, 41 frontend), **Place order** and `:-` prices, a
+note that live environments still run earlier releases, and corrected rollback wording (only the
+native release script rolls back automatically). Status and project plan record MySQL 8.0's end of
+support as unplanned work. The old `#!/` bookmark check was replaced by a not-found page check.
+Documentation only; links and anchors checked, no application tests rerun.
+
 ## 7 December 2026 — Image publishing merged into CI
 
 At the user's request, on local branch `refactor/frontend-structure`: the separate
@@ -676,7 +687,7 @@ database data were transferred. Existing local containers were not restarted.
 
 **Pending operator commands:** confirm daemon architecture, load the transferred archive with sudo,
 and start with `up -d --no-build --pull never --wait --wait-timeout 240`, then verify readiness,
-catalogue and `loginAvailable=false`. Exact commands: [manual Docker guide](docker-remote-deployment.md#manual-load-and-startup).
+catalogue and `loginAvailable=false`. Exact commands: [manual Docker guide](docker-remote-deployment.md#completed-initial-setup--historical-reference).
 No sudo command, remote image load, container startup or database initialization was executed
 by the agent. Port 8083 was free; /opt had 180 GiB available. No existing native applications,
 native MySQL, Caddy, DNS, AWS, Google Cloud or GitHub Actions changes; no commit or push.

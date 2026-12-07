@@ -1,9 +1,8 @@
 # Current implementation status
 
-Reviewed 4 December 2026 against source, configuration, scripts, workflows, Git history and
+Reviewed 7 December 2026 against source, configuration, scripts, workflows, Git history and
 recorded operator results. This is the current snapshot; [changelog](changelog.md) owns
-chronology and historical diagnostics. No remote inspection or application tests were run
-for this documentation audit.
+chronology and historical diagnostics. No remote inspection was run for this review.
 
 ## Implemented application
 
@@ -21,22 +20,17 @@ uses `.properties`; Kubernetes/Compose use YAML.
 | Admin | Products/modal edit, separate creation/categories/orders pages, stale-stock protection; explicit 409/404 messages for duplicate category names, categories with products, ordered products and unknown categories |
 | Health | Public DB-aware `/api/health`, HTTP 200 UP / 503 DOWN, no-store, bounded DB wait |
 
-Spring Boot 4.2.0 (Spring Framework 7.1, Spring Security 7.2, Hibernate 7.4, Jackson 3, Flyway 12)
-is on local branch `upgrade/spring-boot-4`, built on `refactor/layered-backend`; `main` and all
-deployed environments still run Spring Boot 3.5.16, whose open-source support ended 30 June 2026.
+### Unmerged branch work — 7 December 2026
 
-Frontend structure (branch `refactor/frontend-structure`, built on `upgrade/spring-boot-4`,
-7 December 2026, not merged or deployed): `api/`, `pages/`, `components/`, `session.tsx`,
-`cart.ts`, `money.ts`, `hooks.ts`; React Router route table; Vitest with Testing Library; ESLint
-and Prettier. Pages look as before, except order pages now show prices as `24.90:-`. See the
-[frontend plan](frontend-restructure-plan.md) and [architecture](architecture.md#frontend).
+Three stacked local branches, none pushed, merged or deployed. Merging the last one brings all three.
+`main` and all deployed environments still run Spring Boot 3.5.16 (open-source support ended
+30 June 2026) with the earlier `catalogue`/`shop` packages and frontend files.
 
-Backend structure (branch `refactor/layered-backend`, 7 December 2026, not merged or deployed):
-standard layers `controller/`, `service/`, `repository/`, `model/`, `dto/`, `exception/` and
-`config/`, with Spring Data JPA for all tables. Admin rights are checked once with `@PreAuthorize`
-on `AdminController` against the database role. See [backend architecture](architecture.md) and
-the [restructure plan](backend-restructure-plan.md). On `main` the backend still uses the earlier
-`catalogue`/`shop` packages.
+| Branch | Contents |
+| --- | --- |
+| `refactor/layered-backend` | Standard layers `controller/`, `service/`, `repository/`, `model/`, `dto/`, `exception/`, `config/`; Spring Data JPA for all tables; admin rights checked once with `@PreAuthorize` against the database role. See [architecture](architecture.md) and the [plan](backend-restructure-plan.md) |
+| `upgrade/spring-boot-4` | Spring Boot 4.2.0 (Spring Framework 7.1, Spring Security 7.2, Hibernate 7.4, Jackson 3, Flyway 12); explicit admin 409/404 messages, stricter image paths, product lists loaded in one query |
+| `refactor/frontend-structure` | `api/`, `pages/`, `components/`, `session.tsx`, `cart.ts`, `money.ts`, `hooks.ts`; React Router route table; Vitest with Testing Library; ESLint and Prettier ([plan](frontend-restructure-plan.md), [architecture](architecture.md#frontend)). Prices everywhere end in `:-` without `NZD`; the cart button says **Place order**; unknown paths show a not-found page; old `#!/` bookmarks are no longer converted. Image publishing merged into `ci.yml` |
 
 Footer “NORTH TRADE · Edition 2” identifies application commit bf34334e. Shared Google
 settings use placeholders/optional private imports outside packaged resources; no credentials
@@ -103,9 +97,10 @@ remain accepted limitations. No database restoration was tested.
 Active branch: `main`; `feature/docker` is retained. [ci.yml](../.github/workflows/ci.yml) runs
 backend/frontend tests and separate artifact builds on main pushes, PRs to main and manual dispatch.
 On main push or main dispatch its publish job then builds linux/amd64 images and publishes
-full-SHA GHCR tags (merged from the former separate docker-publish.yml on
-`refactor/frontend-structure`, not yet run on GitHub). The workflow publishes outputs only; Docker/Kubernetes deployment is automated **with manual triggering**, not automatic
-continuous deployment. No deployment SSH key is stored in Actions.
+full-SHA GHCR tags. On `main` this is still the separate `docker-publish.yml`, which repeats the
+tests; branch `refactor/frontend-structure` merges it into `ci.yml` (not yet run on GitHub).
+The workflow publishes outputs only; Docker/Kubernetes deployment is automated **with manual
+triggering**, not automatic continuous deployment. No deployment SSH key is stored in Actions.
 
 Earlier feature publishing run 47317800674 for ff6ed01 was agent-inspected as successful. Operator
 live image delivery establishes runtime evidence for the SHAs above; this audit did not query newer
@@ -121,6 +116,7 @@ See [CI](ci.md) and [publishing](docker-publishing.md).
 | Backend restructure, 7 December (agent-run, branch `refactor/layered-backend`) | `SPRING_PROFILES_ACTIVE= ./gradlew test localIntegrationTest --no-daemon`: 36 unit/API and 16 isolated MySQL tests passed; `bootJar` built. Temporary scratch comparison of 45 API calls against `main` on fresh isolated MySQL: same status codes and JSON except `createdAt`, now an ISO-8601 UTC instant with microseconds (`…47.121877Z` instead of `…47.121+00:00`; same instant in JavaScript). No frontend rerun or browser check. Follow-up fixes (401 when not signed in, neutral parameter message, MySQL row-alias upsert): same backend counts, frontend `npm test` 31 passed and `npm run build` passed. User reports Google sign-in working on the branch when started from `127.0.0.1` |
 | Small fixes and Spring Boot 4.2.0 upgrade, 7 December (agent-run, branch `upgrade/spring-boot-4`) | Same backend command: 39 unit/API and 18 isolated MySQL tests passed with no compiler deprecation warnings; `bootJar` built, contains Spring Boot 4.2.0 and no private Google file or secret. Scratch comparison of 45 API calls before/after the upgrade: same status codes and `detail` messages; error bodies no longer include `type` (`about:blank`) or `instance`. Flyway 11.7.2 and 12.11.0 give identical checksums for all migrations. Frontend `npm test` 31 passed, `npm run build` passed after the image-path pattern fix. No browser or Docker image check |
 | Frontend restructure, 7 December (agent-run, branch `refactor/frontend-structure`) | From `frontend/`: `npm run lint` passed (ESLint 0 problems, Prettier clean); `npm test` 41 Vitest tests passed (TAP); `npm run build` passed including the TypeScript check of tests. Production build served by `vite preview` on a spare port against the user's running local backend: nine page routes returned the app, an asset and read-only API calls passed through the proxy, Google sign-in redirected with the `127.0.0.1:3000` callback. No browser click-through |
+| CI merge and frontend wording, 7 December (agent-run, branch `refactor/frontend-structure`) | actionlint 1.7.12 (Docker image) on `ci.yml`: no errors, two existing shellcheck info notes. Frontend lint, 41 tests and build passed after the **Place order**/no-`NZD` change. Local `docker build` of `backend/` and `frontend/` succeeded on the branch; frontend `nginx -t` passed, backend image runs Java 21.0.13; test images removed. No hosted run, Compose start or deployment |
 | Native retirement, 4 December | 19 synthetic native and five admin-helper tests; seven shell syntax checks passed |
 | Operational implementation checks | Workflow lint/model, synthetic Compose/helper failures, launcher stubs, configuration/image/credential checks recorded in changelog; not hosted operational CI jobs |
 
@@ -128,6 +124,9 @@ Counts overlap earlier runs; do not sum them. Builds/mocks are not browser or li
 
 ## Remaining work and deferred scope
 
+- Before merging the three branches: a local browser click-through (sign-in, cart, checkout,
+  cancellation, admin pages). After pushing: check the first hosted run of the merged `ci.yml`,
+  including its publish job, before deploying any image from it.
 - Scenario-level browser/keyboard/mobile, session/logout/profile, checkout/retry/cancellation and
   multi-account/admin acceptance: [unchecked browser checklist](app-verification.md).
 - Docker live rollback; DB restore, reboot/recovery, scheduled/off-server backups, retention and
@@ -135,9 +134,11 @@ Counts overlap earlier runs; do not sum them. Builds/mocks are not browser or li
 - The backend upgrade moves to a supported Spring Boot line but is not a security assessment.
   Dependency findings remain deferred. Historical npm audit reported eight vulnerable packages;
   current advisory status needs a fresh assessment, not an assumption that unchanged pins fixed it.
+- MySQL 8.0 (Compose, Kubernetes, CI) reached end of support in April 2026; an upgrade to 8.4 LTS
+  changes live databases and needs its own plan and backups. Not started.
 - Inventory restore/stock-100 request still needs an explicit target environment before any mutation.
 - Native Actions CD/AWS OIDC and unattended delivery remain deferred, not required to complete training.
-- Main manual publishing dispatch has no separate recorded acceptance; no fresh hosted run inspection
+- Manual publishing dispatch has no separate recorded acceptance; no fresh hosted run inspection
   is included in this audit. Operational script tests remain local, outside hosted CI.
 
 Plans authorize no deployment, maintenance or data mutation. Preserve all working environments.
