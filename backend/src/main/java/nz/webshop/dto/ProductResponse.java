@@ -1,26 +1,13 @@
-package nz.webshop.catalogue;
+package nz.webshop.dto;
 
-import java.util.List;
+import nz.webshop.model.Product;
 
-public final class CatalogueDtos {
-    private CatalogueDtos() {}
-
-    public record CategoryView(Long id, String name) {
-        static CategoryView from(Category category) {
-            return new CategoryView(category.getId(), category.getName());
-        }
+/** Money is sent as a decimal string so the browser never rounds it as a floating-point number. */
+public record ProductResponse(Long id, String name, String description, String price, String currency,
+                              int stock, String imagePath, CategoryResponse category) {
+    public static ProductResponse from(Product product) {
+        return new ProductResponse(product.getId(), product.getName(), product.getDescription(),
+                product.getPrice().toPlainString(), product.getCurrency(), product.getStock(),
+                product.getImagePath(), CategoryResponse.from(product.getCategory()));
     }
-
-    // Money is a decimal string. Browser floating-point conversion is unnecessary for display.
-    public record ProductView(Long id, String name, String description, String price,
-                              String currency, int stock, String imagePath, CategoryView category) {
-        static ProductView from(Product product) {
-            return new ProductView(product.getId(), product.getName(), product.getDescription(),
-                    product.getPrice().toPlainString(), product.getCurrency(), product.getStock(),
-                    product.getImagePath(), CategoryView.from(product.getCategory()));
-        }
-    }
-
-    public record ProductPage(List<ProductView> items, int page, int size, long totalItems,
-                              int totalPages) {}
 }

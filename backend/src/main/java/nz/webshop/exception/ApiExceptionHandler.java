@@ -1,4 +1,4 @@
-package nz.webshop.error;
+package nz.webshop.exception;
 
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
@@ -10,7 +10,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.server.ResponseStatusException;
 
 @RestControllerAdvice
-public class ApiErrors {
+public class ApiExceptionHandler {
     @ExceptionHandler({ConstraintViolationException.class, MethodArgumentTypeMismatchException.class,
             HandlerMethodValidationException.class})
     ProblemDetail invalidRequest(Exception ignored) {

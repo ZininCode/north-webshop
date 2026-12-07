@@ -1,30 +1,37 @@
-package nz.webshop.catalogue;
+package nz.webshop.controller;
 
-import java.util.List;
-import jakarta.validation.constraints.*;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
-import static nz.webshop.catalogue.CatalogueDtos.*;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
+import nz.webshop.dto.PageResponse;
+import nz.webshop.dto.ProductResponse;
+import nz.webshop.service.ProductService;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api")
-@Validated
-public class CatalogueController {
-    private final CatalogueService catalogue;
+@RequestMapping("/api/products")
+public class ProductController {
+    private final ProductService products;
 
-    public CatalogueController(CatalogueService catalogue) { this.catalogue = catalogue; }
-
-    @GetMapping("/categories")
-    public List<CategoryView> categories() { return catalogue.categories(); }
-
-    @GetMapping("/products")
-    public ProductPage products(@RequestParam(defaultValue = "") @Size(max = 120) String q,
-                                @RequestParam(required = false) @Positive Long categoryId,
-                                @RequestParam(defaultValue = "0") @Min(0) @Max(10000) int page,
-                                @RequestParam(defaultValue = "12") @Min(1) @Max(48) int size) {
-        return catalogue.products(q, categoryId, page, size);
+    public ProductController(ProductService products) {
+        this.products = products;
     }
 
-    @GetMapping("/products/{id}")
-    public ProductView product(@PathVariable @Positive long id) { return catalogue.product(id); }
+    @GetMapping
+    public PageResponse<ProductResponse> products(@RequestParam(defaultValue = "") @Size(max = 120) String q,
+                                                  @RequestParam(required = false) @Positive Long categoryId,
+                                                  @RequestParam(defaultValue = "0") @Min(0) @Max(10000) int page,
+                                                  @RequestParam(defaultValue = "12") @Min(1) @Max(48) int size) {
+        return products.products(q, categoryId, page, size);
+    }
+
+    @GetMapping("/{id}")
+    public ProductResponse product(@PathVariable @Positive long id) {
+        return products.product(id);
+    }
 }

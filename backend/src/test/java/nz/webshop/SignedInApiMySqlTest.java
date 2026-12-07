@@ -1,4 +1,4 @@
-package nz.webshop.catalogue;
+package nz.webshop;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.*;
@@ -26,7 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Tag("mysql")
 @SpringBootTest
 @AutoConfigureMockMvc
-class ShopMySqlTest {
+class SignedInApiMySqlTest {
  @Autowired JdbcTemplate db;
  @Autowired Orders orders;
  @Autowired Accounts accounts;

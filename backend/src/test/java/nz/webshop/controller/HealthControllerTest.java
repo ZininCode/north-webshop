@@ -1,6 +1,7 @@
-package nz.webshop.health;
+package nz.webshop.controller;
 
 import nz.webshop.config.SecurityConfig;
+import nz.webshop.service.HealthService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration;

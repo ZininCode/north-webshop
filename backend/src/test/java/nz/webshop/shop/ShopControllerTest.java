@@ -1,8 +1,7 @@
-package nz.webshop.catalogue;
+package nz.webshop.shop;
 
 import java.util.*;
 import nz.webshop.config.SecurityConfig;
-import nz.webshop.shop.*;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;

@@ -1,4 +1,4 @@
-package nz.webshop.health;
+package nz.webshop.service;
 
 import java.sql.Connection;
 import java.time.Duration;

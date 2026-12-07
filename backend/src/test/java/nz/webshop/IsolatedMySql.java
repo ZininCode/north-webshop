@@ -1,4 +1,4 @@
-package nz.webshop.catalogue;
+package nz.webshop;
 
 import java.io.IOException;
 import java.net.InetAddress;

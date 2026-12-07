@@ -1,7 +1,11 @@
-package nz.webshop.catalogue;
+package nz.webshop.service;
 
-import java.util.List;
 import java.util.Locale;
+import nz.webshop.dto.PageResponse;
+import nz.webshop.dto.ProductResponse;
+import nz.webshop.model.Product;
+import nz.webshop.repository.CategoryRepository;
+import nz.webshop.repository.ProductRepository;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
@@ -9,29 +13,25 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import static nz.webshop.catalogue.CatalogueDtos.*;
 
 @Service
 @Transactional(readOnly = true)
-public class CatalogueService {
+public class ProductService {
     private final ProductRepository products;
     private final CategoryRepository categories;
 
-    public CatalogueService(ProductRepository products, CategoryRepository categories) {
+    public ProductService(ProductRepository products, CategoryRepository categories) {
         this.products = products;
         this.categories = categories;
     }
 
-    public List<CategoryView> categories() {
-        return categories.findAll(Sort.by("name")).stream().map(CategoryView::from).toList();
+    public ProductResponse product(long id) {
+        return products.findById(id)
+                .map(ProductResponse::from)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
     }
 
-    public ProductView product(long id) {
-        return ProductView.from(products.findById(id).orElseThrow(
-                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found")));
-    }
-
-    public ProductPage products(String query, Long categoryId, int page, int size) {
+    public PageResponse<ProductResponse> products(String query, Long categoryId, int page, int size) {
         if (categoryId != null && !categories.existsById(categoryId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Category not found");
         }
@@ -46,11 +46,11 @@ public class CatalogueService {
                     cb.like(cb.lower(root.get("name")), pattern, '!'),
                     cb.like(cb.lower(root.get("description")), pattern, '!')));
         }
-        var result = products.findAll(filter, PageRequest.of(page, size, Sort.by("name").and(Sort.by("id"))));
-        return new ProductPage(result.map(ProductView::from).getContent(), page, size,
-                result.getTotalElements(), result.getTotalPages());
+        var sort = Sort.by("name").and(Sort.by("id"));
+        return PageResponse.from(products.findAll(filter, PageRequest.of(page, size, sort)).map(ProductResponse::from));
     }
 
+    /** Search text is matched literally, so % and _ typed by a customer are not wildcards. */
     static String escapeLike(String value) {
         return value.replace("!", "!!").replace("%", "!%").replace("_", "!_");
     }

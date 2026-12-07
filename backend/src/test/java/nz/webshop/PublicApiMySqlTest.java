@@ -1,4 +1,4 @@
-package nz.webshop.catalogue;
+package nz.webshop;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -18,7 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Tag("mysql")
 @SpringBootTest
 @AutoConfigureMockMvc
-class CatalogueMySqlTest {
+class PublicApiMySqlTest {
     @Autowired MockMvc mvc;
     @Autowired JdbcTemplate jdbc;
     @Autowired Flyway flyway;

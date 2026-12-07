@@ -1,6 +1,7 @@
-package nz.webshop.health;
+package nz.webshop.controller;
 
 import java.util.Map;
+import nz.webshop.service.HealthService;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
