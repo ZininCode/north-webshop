@@ -3,16 +3,15 @@ package nz.webshop.service;
 import java.util.Locale;
 import nz.webshop.dto.PageResponse;
 import nz.webshop.dto.ProductResponse;
+import nz.webshop.exception.NotFoundException;
 import nz.webshop.model.Product;
 import nz.webshop.repository.CategoryRepository;
 import nz.webshop.repository.ProductRepository;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @Transactional(readOnly = true)
@@ -28,12 +27,12 @@ public class ProductService {
     public ProductResponse product(long id) {
         return products.findById(id)
                 .map(ProductResponse::from)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
+                .orElseThrow(() -> new NotFoundException("Product not found"));
     }
 
     public PageResponse<ProductResponse> products(String query, Long categoryId, int page, int size) {
         if (categoryId != null && !categories.existsById(categoryId)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Category not found");
+            throw new NotFoundException("Category not found");
         }
         Specification<Product> filter = (root, criteria, cb) -> cb.conjunction();
         if (categoryId != null) {
