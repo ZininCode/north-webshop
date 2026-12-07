@@ -32,17 +32,7 @@ class PublicApiMySqlTest {
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
-        if (Boolean.getBoolean("webshop.test.isolatedMysql")) {
-            var mysql = IsolatedMySql.start();
-            registry.add("spring.datasource.url", mysql::url);
-            registry.add("spring.datasource.username", () -> "webshop_test");
-            registry.add("spring.datasource.password", mysql::password);
-        } else {
-            registry.add("spring.datasource.url", () -> System.getenv("WEBSHOP_TEST_DB_URL"));
-            registry.add("spring.datasource.username", () -> System.getenv("WEBSHOP_TEST_DB_USERNAME"));
-            registry.add("spring.datasource.password", () -> System.getenv("WEBSHOP_TEST_DB_PASSWORD"));
-        }
-        registry.add("spring.flyway.locations", () -> "classpath:db/migration,classpath:db/local");
+        IsolatedMySql.configure(registry);
     }
 
     @Test

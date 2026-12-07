@@ -13,6 +13,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import org.springframework.test.context.DynamicPropertyRegistry;
 
 /** Owns only a newly created temporary directory and its own mysqld child process. */
 final class IsolatedMySql {
@@ -25,6 +26,24 @@ final class IsolatedMySql {
     private IsolatedMySql() throws IOException {
         directory = Files.createTempDirectory("webshop-mysql-", PosixFilePermissions.asFileAttribute(
                 PosixFilePermissions.fromString("rwx------")));
+    }
+
+    /**
+     * Points a Spring test at a fresh isolated MySQL (localIntegrationTest) or at the disposable
+     * database given by WEBSHOP_TEST_DB_* (integrationTest). Never use the running shop database.
+     */
+    static void configure(DynamicPropertyRegistry registry) {
+        if (Boolean.getBoolean("webshop.test.isolatedMysql")) {
+            var mysql = start();
+            registry.add("spring.datasource.url", mysql::url);
+            registry.add("spring.datasource.username", () -> "webshop_test");
+            registry.add("spring.datasource.password", mysql::password);
+        } else {
+            registry.add("spring.datasource.url", () -> System.getenv("WEBSHOP_TEST_DB_URL"));
+            registry.add("spring.datasource.username", () -> System.getenv("WEBSHOP_TEST_DB_USERNAME"));
+            registry.add("spring.datasource.password", () -> System.getenv("WEBSHOP_TEST_DB_PASSWORD"));
+        }
+        registry.add("spring.flyway.locations", () -> "classpath:db/migration,classpath:db/local");
     }
 
     static IsolatedMySql start() {

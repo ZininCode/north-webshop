@@ -3,6 +3,10 @@ package nz.webshop.shop;
 import java.util.List;
 import java.util.Map;
 import org.springframework.jdbc.core.JdbcTemplate;
+import nz.webshop.dto.OrderResponse;
+import nz.webshop.dto.OrderSummaryResponse;
+import nz.webshop.model.OrderStatus;
+import nz.webshop.service.OrderService;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import static org.springframework.http.HttpStatus.*;
@@ -12,8 +16,8 @@ import static nz.webshop.shop.ShopDtos.*;
 @Service
 public class AdminService {
     private final JdbcTemplate db;
-    private final Orders orders;
-    public AdminService(JdbcTemplate db, Orders orders) {
+    private final OrderService orders;
+    public AdminService(JdbcTemplate db, OrderService orders) {
         this.db = db;
         this.orders = orders;
     }
@@ -43,14 +47,14 @@ public class AdminService {
     public void deleteProduct(long id) {
         exists(db.update("DELETE FROM products WHERE id=?", id));
     }
-    public List<Map<String,Object>> orders(int page) {
-        return orders.list(0, true, page);
+    public List<OrderSummaryResponse> orders(int page) {
+        return orders.allOrders(page);
     }
-    public Map<String,Object> order(long id) {
-        return orders.detail(id, 0, true);
+    public OrderResponse order(long id) {
+        return orders.order(id);
     }
-    public Map<String,Object> status(long id, String status) {
-        return orders.transition(id, 0, true, status);
+    public OrderResponse status(long id, String status) {
+        return orders.changeStatusByAdmin(id, OrderStatus.valueOf(status));
     }
     private void exists(int count) {
         if (count == 0) throw new ResponseStatusException(NOT_FOUND, "Resource not found.");
