@@ -2,11 +2,9 @@
 
 North Trade is a modernized NZ webshop and practical DevOps project: product search, Google
 accounts, cart, checkout, order history/cancellation and administration. The backend is a
-layered Spring Boot 4 application and the frontend a React/TypeScript single-page app.
-Native/AWS, Docker and Kubernetes delivery are implemented and live-verified within their
-recorded scopes. Checkout is a demonstration: no real payments are collected. See [current
-evidence and remaining acceptance](docs/implementation-status.md) and the
-[browser checklist](docs/app-verification.md).
+layered Spring Boot 4 application and the frontend a React/TypeScript single-page app. It is
+delivered three ways: native (VPS + AWS), Docker Compose and Kubernetes. Checkout is a
+demonstration: no real payments are collected.
 
 ## Quick Deployment
 
@@ -76,14 +74,8 @@ Repository: [ZininCode/north-webshop](https://github.com/ZininCode/north-webshop
 One [GitHub Actions workflow](.github/workflows/ci.yml) runs the backend and frontend tests and
 builds separate artifacts; on `main` it then publishes matching SHA-tagged images to GHCR.
 See [CI checks and artifacts](docs/ci.md).
-Docker and Kubernetes delivery is automated through operator-triggered commands.
-This is **automated deployment with manual triggering**, rather than fully automated
-continuous deployment: a successful push publishes artifacts/images but does not deploy them.
-Deployment credentials stay outside GitHub Actions.
-
-The live environments below still run earlier releases (Spring Boot 3.5); the restructured backend
-and frontend and the Spring Boot 4 upgrade are not deployed yet. Each environment's recorded
-version is in [current status](docs/implementation-status.md#deployment-state-and-evidence).
+Deployment is **automated with manual triggering**: a successful push publishes artifacts and
+images but does not deploy them, and deployment credentials stay outside GitHub Actions.
 
 ## Architecture
 
@@ -137,11 +129,11 @@ Design decisions worth knowing:
 The [architecture document](docs/architecture.md) lists every endpoint, business rule and table in
 a language-neutral form, plus the frontend layout.
 
-## Current interface and admin pages
+## Interface and admin pages
 
-The frontend has smaller page titles, lighter grey buttons, aligned profile/product actions, a
-Google sign-in dialog and modal product editing. Prices are shown as `24.90:-`, and the cart's
-checkout button is **Place order**. Unknown addresses show a not-found page. Admin pages:
+The frontend has a Google sign-in dialog and modal product editing. Prices are shown as
+`24.90:-`, and the cart's checkout button is **Place order**. Unknown addresses show a
+not-found page. Admin pages:
 
 | Path | Purpose |
 | --- | --- |
@@ -150,26 +142,18 @@ checkout button is **Place order**. Unknown addresses show a not-found page. Adm
 | /admin/categories | Add, rename and delete categories |
 | /admin/orders | View orders/details, ship or cancel placed orders |
 
-These pages remain admin-only. Shared links support navigation between them. The old inline editor/
-scroll workaround is superseded; order contents/prices are not editable. Google sign-in uses a desktop
-popup with session refresh and a same-tab mobile/Safari/blocked-popup fallback. The 41 frontend
-tests (Vitest and Testing Library) cover money, cart, the API client, data loading, pages and
-sign-in; browser, device/session/CRUD scenario acceptance remains in the
-[checklist](docs/app-verification.md).
+These pages are admin-only; order contents and prices are not editable. Google sign-in uses a
+desktop popup with session refresh and a same-tab fallback for mobile, Safari and blocked popups.
 
-## Staging deployment
+## Native deployment
 
-The [accepted manual native route](docs/native-deployment.md) retrieves an explicit successful
-main CI artifact pair, uploads the backend over restricted SFTP, activates through systemd
-and publishes the static frontend to AWS S3/CloudFront. Command: `bash script/deploy-native.sh`
-([Quick Deployment](#quick-deployment)). It reuses an already downloaded, checksum-verified pair for that commit, so a retry or a
-redeploy works after GitHub's 7-day artifact expiry. It checks health and keeps a protected
-pre-release DB backup with guarded previous-pair rollback. The last verified baseline is
-783546a / CI 46966168058 at https://trade.northgenetics.org.
-
-Native transition Steps 1–7, real trial/rollback, Google/frontend sign-off and legacy retirement
-are complete. Historical runbooks preserve evidence; their removed commands must not be used.
-Native Actions CD/AWS OIDC remain deferred. Source publication does not deploy this environment.
+The [native route](docs/native-deployment.md) (https://trade.northgenetics.org) retrieves the
+backend and frontend artifacts of a successful main CI run, uploads the backend over restricted
+SFTP, activates it through systemd and publishes the static frontend to AWS S3/CloudFront.
+Command: `bash script/deploy-native.sh` ([Quick Deployment](#quick-deployment)). An already
+downloaded, checksum-verified pair is reused, so a redeploy works after GitHub's 7-day artifact
+expiry. The script checks health, keeps a protected pre-release database backup and rolls back
+to the previous pair when that is safe.
 
 ## Database and configuration
 
@@ -190,9 +174,9 @@ Configuration under `backend/src/main/resources/`:
 - `application-local.properties`: opt-in synthetic catalogue seed.
 - `application-google.properties`: opt-in Google OAuth settings.
 
-Shared Google properties contain placeholders and optional private imports. Existing local
-credentials were moved to `backend/.private/google.properties` (Git-ignored, outside packaged
-resources). Imports work when launched from backend/ or the project root. Keep that file private;
+Shared Google properties contain placeholders and optional private imports. Local credentials
+belong in `backend/.private/google.properties` (Git-ignored, outside packaged resources).
+Imports work when launched from backend/ or the project root. Keep that file private;
 it is not included in a fresh clone. For another machine, supply environment credentials or create
 the same private override. Private overrides take precedence over the shared placeholder values.
 No credentials belong in frontend variables, docs or shared IDE settings.
@@ -299,27 +283,20 @@ from Git and image build contexts; never pass credentials as image build argumen
 
 ## Remote Docker Compose
 
-Routine delivery: `bash script/deploy-docker.sh` ([Quick Deployment](#quick-deployment),
-[guide](docs/docker-cd.md#routine-single-command-deployment)). The 22-line launcher verifies both public SHA tags before restricted SSH; the installed 83-line
-root-owned helper pulls and updates only backend/frontend, then checks health. Private key/host pin
-stay in WSL. No gh login/API, extra GitHub secrets or automatic deployment on source push. The
-operator confirms the first live run at 24e961be4f6dcda077f9e27fd5ef7f046171c3e3 passed. MySQL volume,
-private environment and unrelated applications are preserved; live rollback/DB restore are separate.
-The [manual guide](docs/docker-remote-deployment.md) retains initial setup/maintenance context; do
-not repeat old build/save/load procedures for routine GHCR delivery. The private `.env.remote`
-uses separate remote credentials.
-Set `REMOTE_SPRING_PROFILES_ACTIVE=google` for remote login; the synthetic catalogue configuration
-is independent of that profile. Remote Nginx forwards HTTPS metadata and session cookies are Secure.
-
-Local and remote Docker deployment is complete: Google OAuth, persistent MySQL storage and health
-checks work; remote HTTPS terminates at Caddy. The operator confirms runtime operation and both
-existing non-Docker remote applications. These are operator-reported results. Native startup,
-existing databases and the native/AWS deployment flow remain separate.
+Delivery: `bash script/deploy-docker.sh` ([Quick Deployment](#quick-deployment),
+[guide](docs/docker-cd.md#routine-single-command-deployment)). The launcher verifies both public
+SHA tags before a restricted SSH call; a root-owned helper on the server pulls and updates only
+backend and frontend, then checks health. The private key and host pin stay on the operator's
+machine; no GitHub login or extra GitHub secrets are needed. The MySQL volume, private environment
+and other applications on the server are left untouched. Initial server setup is in the
+[remote Docker guide](docs/docker-remote-deployment.md). The private `.env.remote` uses separate
+remote credentials. Set `REMOTE_SPRING_PROFILES_ACTIVE=google` for remote login. HTTPS
+terminates at Caddy; Nginx forwards HTTPS metadata and session cookies are Secure.
 
 The publish job in `ci.yml` builds and publishes linux/amd64 backend and remote frontend
 SHA-tagged images on main after the tests pass. [Publishing setup](docs/docker-publishing.md#github-setup-and-triggers)
-owns package permissions and optional dispatch. GitHub only publishes; local operator invocation
-controls delivery. Administrator-only [manual rollback](docs/docker-cd.md#health-state-and-manual-rollback)
+covers package permissions and manual runs. GitHub only publishes; the operator starts delivery.
+Administrator-only [manual rollback](docs/docker-cd.md#health-state-and-manual-rollback)
 uses the retained previous pair and requires migration compatibility.
 
 ## Kubernetes Deployment
@@ -333,22 +310,10 @@ ClusterIP Services and a MySQL StatefulSet with independent persistent local sto
 ConfigMaps hold application/Nginx settings; private Secrets supply database and OAuth
 credentials. Resource requests/limits and startup, readiness and liveness probes are configured.
 
-Live verification confirmed horizontal frontend scaling from one to three replicas,
-automatic Service endpoint registration, Pod self-healing, rolling updates/restarts,
-version rollback and single-command deployment. The operator also verified deployment
-of a new image version, rollback to the previous version and successful redeployment.
-
-Routine delivery: `bash script/deploy-k8s.sh` ([Quick Deployment](#quick-deployment)). It checks
-that both GHCR images exist, deploys them, waits for backend/frontend rollouts and checks
-public health. Deployment is automated but manually triggered; GitHub Actions does not
-initiate it. Current limits are a single node, backend Recreate downtime/session loss
-and manual, migration-compatible rollback. See [architecture, verified results and
-routine operations](docs/kubernetes.md).
-
-The project favors standard platform tools and focused checks. The retired native framework
-is frozen; current delivery uses the documented small scripts. See
-[engineering principles](AGENTS.md#engineering-principles) and the
-[audit decision](docs/devops-plan.md#native-deployment-complexity-audit-and-freeze).
+Delivery: `bash script/deploy-k8s.sh` ([Quick Deployment](#quick-deployment)). It checks
+that both GHCR images exist, deploys them, waits for the backend and frontend rollouts and checks
+public health. Limits: a single node, a short backend outage (Recreate strategy, sessions are
+lost) and manual, migration-compatible rollback. See the [Kubernetes guide](docs/kubernetes.md).
 
 ## Check and build
 
@@ -390,25 +355,20 @@ Reports: `backend/build/reports/tests/`; XML under `backend/build/test-results/`
 only when Spring is ready and MySQL responds; otherwise HTTP 503 `{"status":"DOWN"}`.
 The database wait is bounded to two seconds. See [health checks and limitations](docs/health.md).
 
-Current counts: 39 backend unit/API tests, 18 isolated MySQL tests and 41 frontend tests. Recorded
-runs and unresolved dependency findings are in [current status](docs/implementation-status.md).
-Operational script tests are local checks, not hosted CI jobs; live OAuth success does not replace
-full browser scenario acceptance.
+Test suites: backend unit/API tests, isolated MySQL integration tests and frontend Vitest/Testing
+Library tests (money, cart, API client, data loading, pages and sign-in).
 
 ## Project documents
 
-- [Current status and remaining work](docs/implementation-status.md)
-- [Architecture](docs/architecture.md); [backend](docs/backend-restructure-plan.md) and
-  [frontend](docs/frontend-restructure-plan.md) restructure plans
-- [Application plan](docs/project-plan.md) and [phased CI/CD plan](docs/devops-plan.md)
-- [CI](docs/ci.md), [image publishing](docs/docker-publishing.md), [Docker delivery](docs/docker-cd.md)
-  and [health checks](docs/health.md)
-- [Simplified native architecture and VPS transition](docs/native-deployment.md)
-- [Kubernetes deployment, verified results and rollback](docs/kubernetes.md)
-- [Browser verification](docs/app-verification.md) and [account/order setup](docs/accounts-and-orders.md)
-- [Change history and image prompts](docs/changelog.md)
-- [Session handoff](docs/session-handoff.md), [startup/permissions](docs/codex-startup.md)
-- [Agent instructions](AGENTS.md#documentation-and-progress-records), [historical references](docs/reference-notes.md)
+- [Architecture](docs/architecture.md) and [account/order rules](docs/accounts-and-orders.md)
+- [CI](docs/ci.md), [image publishing](docs/docker-publishing.md) and [health checks](docs/health.md)
+- Deployment: [native](docs/native-deployment.md), [Docker](docs/docker-cd.md),
+  [Kubernetes](docs/kubernetes.md)
+- [Browser verification checklist](docs/app-verification.md)
+- Project records (status, plans, history): [status](docs/implementation-status.md),
+  [changelog](docs/changelog.md), [project plan](docs/project-plan.md),
+  [DevOps plan](docs/devops-plan.md)
+- [Agent instructions](AGENTS.md)
 
 Original [backend](https://github.com/ZininCode/WebshopJava) and
-[frontend](https://github.com/ZininCode/WebshopAngularJS) repositories remain references.
+[frontend](https://github.com/ZininCode/WebshopAngularJS) repositories.

@@ -5,6 +5,14 @@ Statements such as “pending”, “uncommitted” or “not deployed” descri
 later entries and [current status](implementation-status.md) supersede them. Retired scripts
 and commands are historical references only. Do not replay old setup/repair/cleanup.
 
+## 7 December 2026 — README without history or plans
+
+At the user's request the README is now a timeless reference: setup, run, build, deployment
+commands and architecture only. Dated notes, verified baselines, operator-reported results,
+deployment state, test counts and remaining/deferred work were removed from it; they stay in
+[current status](implementation-status.md), this changelog and the plans. Dated wording was also
+removed from one sentence each in the Kubernetes and native guides. Documentation only.
+
 ## 7 December 2026 — Quick Deployment section
 
 README now opens with a **Quick Deployment** section: the four commands, default Git HEAD versus an

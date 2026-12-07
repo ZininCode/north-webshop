@@ -185,6 +185,8 @@ installation. Keep secrets backend-only and out of Git, logs, frontend bundles, 
 - When source and documentation disagree, inspect the source and correct the documentation.
   Mark superseded planning recommendations explicitly; plans do not authorize external actions.
 - Keep `README.md` focused on current setup/run/build instructions and link to status and history.
+  It shows on GitHub: no dates, change log, verification evidence, deployment state or
+  remaining/deferred work there (user decision, 7 December 2026); those belong in docs/.
   Keep this guide useful for the next session. Read current status before choosing the next work.
 - Do not put passwords, credentials, customer data or private runtime output in progress records.
   These records are maintained by the agent/developer; no automatic progress-logging service exists.

@@ -49,7 +49,7 @@ and the current Flyway locations; no reseeding or data restoration is authorized
 Installation and acceptance are complete. The commands below apply to separately authorized future
 releases; do not repeat the completed trial or rollback as part of retirement.
 
-### Single command (from 7 December 2026)
+### Single command
 
 After the [CI run](ci.md) for the chosen commit has passed on main, from the repository root in WSL:
 

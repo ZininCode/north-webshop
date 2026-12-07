@@ -52,7 +52,7 @@ bash script/deploy-k8s.sh FULL_SHA   # a specific (older) version
 ```
 
 Without an argument it deploys the current Git HEAD; pass a full SHA to deploy an older version. The SHA is the 40-character lowercase commit ID and is printed first.
-Since 7 December 2026 the launcher first checks anonymously that both public GHCR images exist
+The launcher first checks anonymously that both public GHCR images exist
 for that SHA, as the Docker launcher does, so an unpublished commit stops before the backend
 (Recreate) is stopped.
 The [launcher](../script/deploy-k8s.sh) uses existing SSH key/agent and known-host pin
